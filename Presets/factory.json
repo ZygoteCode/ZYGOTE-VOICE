@@ -1,0 +1,3689 @@
+{
+ "schema": "zygote-voice-bundle",
+ "schemaVersion": 1,
+ "presets": [
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Straight Reading",
+   "category": "Natural Speech",
+   "description": "Goes to the usual pitch of the voice. Your accents stay, a little softer; in files half of what excitement adds to your pitch stays.",
+   "intendedSource": "Audiobooks, courses, documentaries.",
+   "expectedBehavior": "Sets Material Speech, Expression Preservation 80, Emotion Preservation 50.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "expression": 80,
+    "emotion": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Actor",
+   "category": "Natural Speech",
+   "description": "Your accents and a little more of them, and all of the height to which a mood lifts you.",
+   "intendedSource": "Scenes and characters.",
+   "expectedBehavior": "Sets Material Speech, Expression Preservation 125.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "expression": 125
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Newsreader",
+   "category": "Natural Speech",
+   "description": "Calm and even: half of your swell and, in files, none of the height of a mood.",
+   "intendedSource": "Announcements, instructions.",
+   "expectedBehavior": "Sets Material Speech, Expression Preservation 55, Emotion Preservation 0.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "expression": 55,
+    "emotion": 0
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Close To The Microphone",
+   "category": "Natural Speech",
+   "description": "In files your breath comes back on the new voice.",
+   "intendedSource": "Soft speech, night radio.",
+   "expectedBehavior": "Sets Material Speech, Expression Preservation 90, Breath Preservation 85.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "expression": 90,
+    "breath": 85
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Lead Vocal",
+   "category": "Natural Songs",
+   "description": "The melody stays in its key. If the voice does not get there, it moves by whole octaves.",
+   "intendedSource": "Any song.",
+   "expectedBehavior": "Sets Material Singing.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "expression": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Lead Vocal, Large",
+   "category": "Natural Songs",
+   "description": "Your crescendi come back larger than you sang them.",
+   "intendedSource": "Choruses, slow songs.",
+   "expectedBehavior": "Sets Material Singing, Expression Preservation 130.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "expression": 130
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Lead Vocal, Level",
+   "category": "Natural Songs",
+   "description": "Half of your crescendi: less work for the compressor.",
+   "intendedSource": "Dense mixes.",
+   "expectedBehavior": "Sets Material Singing, Expression Preservation 50.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "expression": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Lead Vocal With Air",
+   "category": "Natural Songs",
+   "description": "In files your breath comes back above 1.5 kHz.",
+   "intendedSource": "Ballads.",
+   "expectedBehavior": "Sets Material Singing, Breath Preservation 80.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "breath": 80
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "An Octave Higher",
+   "category": "Natural Songs",
+   "description": "Exactly twelve semitones up, whatever the voice would choose.",
+   "intendedSource": "A low singer for a high voice.",
+   "expectedBehavior": "Sets Material Singing, Pitch Mode As Performed, Transpose 12.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "pitchMode": "As Performed",
+    "transpose": 12
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "An Octave Lower",
+   "category": "Natural Songs",
+   "description": "Exactly twelve semitones down.",
+   "intendedSource": "A high singer for a low voice.",
+   "expectedBehavior": "Sets Material Singing, Pitch Mode As Performed, Transpose -12.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "pitchMode": "As Performed",
+    "transpose": -12
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "A Major Third Above",
+   "category": "Natural Harmonies",
+   "description": "Four semitones over the lead.",
+   "intendedSource": "A second voice in major.",
+   "expectedBehavior": "Sets Material Singing, Pitch Mode As Performed, Transpose 4.",
+   "limitations": "Parallel: it knows no scale, so check every note against the chords. Render it and put it beside the lead. For the natural engine: it needs its networks (page FILE) and, live, a graphics card. ",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "pitchMode": "As Performed",
+    "transpose": 4
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "A Minor Third Above",
+   "category": "Natural Harmonies",
+   "description": "Three semitones over the lead.",
+   "intendedSource": "A second voice in minor.",
+   "expectedBehavior": "Sets Material Singing, Pitch Mode As Performed, Transpose 3.",
+   "limitations": "Parallel: it knows no scale, so check every note against the chords. Render it and put it beside the lead. For the natural engine: it needs its networks (page FILE) and, live, a graphics card. ",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "pitchMode": "As Performed",
+    "transpose": 3
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "A Fourth Below",
+   "category": "Natural Harmonies",
+   "description": "Five semitones under the lead.",
+   "intendedSource": "A calm second voice.",
+   "expectedBehavior": "Sets Material Singing, Pitch Mode As Performed, Transpose -5.",
+   "limitations": "Parallel: it knows no scale, so check every note against the chords. Render it and put it beside the lead. For the natural engine: it needs its networks (page FILE) and, live, a graphics card. ",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "pitchMode": "As Performed",
+    "transpose": -5
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "A Fifth Above",
+   "category": "Natural Harmonies",
+   "description": "Seven semitones over the lead.",
+   "intendedSource": "Open, wide choruses.",
+   "expectedBehavior": "Sets Material Singing, Pitch Mode As Performed, Transpose 7.",
+   "limitations": "Parallel: it knows no scale, so check every note against the chords. Render it and put it beside the lead. For the natural engine: it needs its networks (page FILE) and, live, a graphics card. ",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "pitchMode": "As Performed",
+    "transpose": 7
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "A Major Sixth Below",
+   "category": "Natural Harmonies",
+   "description": "Nine semitones under the lead.",
+   "intendedSource": "Warm second voices.",
+   "expectedBehavior": "Sets Material Singing, Pitch Mode As Performed, Transpose -9.",
+   "limitations": "Parallel: it knows no scale, so check every note against the chords. Render it and put it beside the lead. For the natural engine: it needs its networks (page FILE) and, live, a graphics card. ",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "pitchMode": "As Performed",
+    "transpose": -9
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "My Good Voice",
+   "category": "Natural Mending",
+   "description": "Give the good ones as the target: the voice is theirs, the performance is the one of the bad recording.",
+   "intendedSource": "A bad recording of somebody whose good recordings you have.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Same Person on.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "samePerson": true
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Keep What Is Good",
+   "category": "Natural Mending",
+   "description": "In files only what is certainly ruined is made anew.",
+   "intendedSource": "A recording with a few bad moments.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 15.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 15
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Say It All Anew",
+   "category": "Natural Mending",
+   "description": "In files nothing of the old wave stays.",
+   "intendedSource": "Telephones, dictaphones, answering machines.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 100.",
+   "limitations": "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Bad Recording, Another Voice",
+   "category": "Natural Repair And Change",
+   "description": "Heard through the damage, said in the other voice.",
+   "intendedSource": "Messages, calls, old tapes.",
+   "expectedBehavior": "Sets Restoration on.",
+   "limitations": "What cannot be understood in the recording cannot be said again. For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "similarity": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Bad Song, Another Voice",
+   "category": "Natural Repair And Change",
+   "description": "The same, and the melody stays in its key.",
+   "intendedSource": "Rehearsals, old demos.",
+   "expectedBehavior": "Sets Restoration on, Material Singing.",
+   "limitations": "What cannot be understood in the recording cannot be said again. For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "material": "Singing"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Phone Call, Another Voice",
+   "category": "Natural Repair And Change",
+   "description": "The same for speech: it goes to the usual pitch of the voice.",
+   "intendedSource": "Calls and answering machines.",
+   "expectedBehavior": "Sets Restoration on, Material Speech.",
+   "limitations": "What cannot be understood in the recording cannot be said again. For the natural engine: it needs its networks (page FILE) and, live, a graphics card. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "material": "Speech"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Faithful Repair",
+   "category": "Restoration",
+   "description": "Repairs only what the network is sure of; everything else is left exactly as it is.",
+   "intendedSource": "A recording with small faults.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 22.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 22
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Everyday Repair",
+   "category": "Restoration",
+   "description": "The most likely voice behind the recording.",
+   "intendedSource": "Any recording that sounds worse than the voice did.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Full Recomposition",
+   "category": "Restoration",
+   "description": "The most alive result: movement that the damage has flattened is given back.",
+   "intendedSource": "A recording that is nearly lost.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 100, Natural Texture 70.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 100,
+    "texture": 70
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Telephone",
+   "category": "Restoration",
+   "description": "Makes the bands above 3.4 kHz anew, a little quieter than they may have been.",
+   "intendedSource": "Calls and answering machines.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 60, Missing Bands 75, Enhance 25.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 60,
+    "lost": 75,
+    "enhance": 25
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Video Call",
+   "category": "Restoration",
+   "description": "Undoes the narrow, watery sound of a call codec.",
+   "intendedSource": "Meetings recorded from the call.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 65, Enhance 30, Material Speech.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 65,
+    "enhance": 30,
+    "material": "Speech"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Voice Note",
+   "category": "Restoration",
+   "description": "Low bitrate and a small microphone.",
+   "intendedSource": "Messages from a messenger.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 60, Enhance 40, Material Speech.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 60,
+    "enhance": 40,
+    "material": "Speech"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Muffled Microphone",
+   "category": "Restoration",
+   "description": "Brings back the highs that are still there and makes the lost ones anew.",
+   "intendedSource": "A microphone in a pocket, behind a mask or turned away.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 55, Enhance 20.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 55,
+    "enhance": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Clipped Take",
+   "category": "Restoration",
+   "description": "Takes the crackle of overload out of the envelopes; the colour stays that of the take.",
+   "intendedSource": "A good take that was too loud.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Natural Texture 60.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 50,
+    "enhance": 0,
+    "texture": 60
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Low Bitrate",
+   "category": "Restoration",
+   "description": "Fills the holes of a lossy codec.",
+   "intendedSource": "Old downloads, internet radio.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 55, Missing Bands 90.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 55,
+    "lost": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Over-Cleaned Voice",
+   "category": "Restoration",
+   "description": "Gives back what went with the noise.",
+   "intendedSource": "Speech that a noise reduction has eaten into.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 75, Missing Bands 85.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 75,
+    "lost": 85
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Squashed Voice",
+   "category": "Restoration",
+   "description": "A calmer balance of vowels and consonants.",
+   "intendedSource": "Speech after a hard compressor.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Enhance 15.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 50,
+    "enhance": 15
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Archive Speech",
+   "category": "Restoration",
+   "description": "Careful with an old voice: little is invented.",
+   "intendedSource": "Old interviews and tapes.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 35, Missing Bands 50, Enhance 25, Material Speech.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 35,
+    "lost": 50,
+    "enhance": 25,
+    "material": "Speech"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Archive Singing",
+   "category": "Restoration",
+   "description": "As careful, for songs.",
+   "intendedSource": "Old song recordings.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 35, Missing Bands 45, Enhance 15, Material Singing.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 35,
+    "lost": 45,
+    "enhance": 15,
+    "material": "Singing"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Missing Highs Only",
+   "category": "Restoration",
+   "description": "What is there is hardly touched; above it new sound begins.",
+   "intendedSource": "A clean recording with a low sampling rate.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 40.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 40,
+    "lost": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "No Invention",
+   "category": "Restoration",
+   "description": "Repairs what is there, never adds a band that is not.",
+   "intendedSource": "Documents and evidence of what was said.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 40, Missing Bands 0.",
+   "limitations": "It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 40,
+    "lost": 0
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Studio Polish",
+   "category": "Quick Enhancement",
+   "description": "Half of the way to the average colour of a studio, gentle dynamics.",
+   "intendedSource": "Any voice, first choice.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 0, Enhance 50.",
+   "limitations": "Needs no network. A recording that already sounds like a studio is left alone. It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 0,
+    "enhance": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Podcast Polish",
+   "category": "Quick Enhancement",
+   "description": "Brings both to the same colour and an even loudness.",
+   "intendedSource": "Two people, two microphones.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 0, Enhance 75, Material Speech.",
+   "limitations": "Needs no network. A recording that already sounds like a studio is left alone. It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 0,
+    "enhance": 75,
+    "material": "Speech"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Singer Polish",
+   "category": "Quick Enhancement",
+   "description": "A light hand: colour first, dynamics hardly.",
+   "intendedSource": "A dry vocal before the mix.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 0, Enhance 35, Material Singing.",
+   "limitations": "Needs no network. A recording that already sounds like a studio is left alone. It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 0,
+    "enhance": 35,
+    "material": "Singing"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Strong Polish",
+   "category": "Quick Enhancement",
+   "description": "All of the way.",
+   "intendedSource": "A boomy room microphone or a thin headset.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 0, Enhance 100.",
+   "limitations": "Needs no network. A recording that already sounds like a studio is left alone. It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 0,
+    "enhance": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Hint Of Polish",
+   "category": "Quick Enhancement",
+   "description": "Only the worst bumps go.",
+   "intendedSource": "A good microphone in the wrong place.",
+   "expectedBehavior": "Sets Restoration on, Voice Change False, Faithful / Clean 0, Enhance 20.",
+   "limitations": "Needs no network. A recording that already sounds like a studio is left alone. It removes neither noise nor room: clean those first. The voice change is off.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "convertOn": false,
+    "restore": 0,
+    "enhance": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Phone Call To Voice",
+   "category": "Repair Then Change",
+   "description": "Repairs the call first, so that the words are understood, then changes the voice.",
+   "intendedSource": "A caller who becomes somebody else.",
+   "expectedBehavior": "Sets Restoration on, Faithful / Clean 60, Enhance 20, Material Speech, Identity Similarity 97.",
+   "limitations": "Two steps in a row: what the repair gets wrong, the voice change hears too. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "restore": 60,
+    "enhance": 20,
+    "material": "Speech",
+    "similarity": 97
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Damaged Song To Voice",
+   "category": "Repair Then Change",
+   "description": "The melody stays in the key.",
+   "intendedSource": "A vocal extracted from an old mix.",
+   "expectedBehavior": "Sets Restoration on, Faithful / Clean 60, Material Singing, Identity Similarity 96.",
+   "limitations": "Two steps in a row: what the repair gets wrong, the voice change hears too. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "restore": 60,
+    "material": "Singing",
+    "similarity": 96
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Clean Source, Same Colour",
+   "category": "Repair Then Change",
+   "description": "Evens out the microphones before the change.",
+   "intendedSource": "Several badly matched recordings that go to one target.",
+   "expectedBehavior": "Sets Restoration on, Faithful / Clean 30, Enhance 60, Identity Similarity 97.",
+   "limitations": "Two steps in a row: what the repair gets wrong, the voice change hears too. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "restore": 30,
+    "enhance": 60,
+    "similarity": 97
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Rescue And Replace",
+   "category": "Repair Then Change",
+   "description": "Everything that can be made anew is made anew.",
+   "intendedSource": "A ruined take that is only good for its words and timing.",
+   "expectedBehavior": "Sets Restoration on, Faithful / Clean 100, Natural Texture 40.",
+   "limitations": "Two steps in a row: what the repair gets wrong, the voice change hears too. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "restoreOn": true,
+    "restore": 100,
+    "similarity": 100,
+    "texture": 40
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Natural Conversation",
+   "category": "Speech",
+   "description": "Moves to the target voice and keeps the ease of the talk: small breaths and quick consonants stay yours.",
+   "intendedSource": "Everyday talk.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 92, Articulation Preservation 40, Breath Preservation 80.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 92,
+    "articulation": 40,
+    "breath": 80
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Podcast Voice",
+   "category": "Speech",
+   "description": "Close to the target with an even timbre over a long talk.",
+   "intendedSource": "Podcasts, one speaker at a microphone.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 95, Timbre Consistency 55, Articulation Preservation 35, Expression Preservation 90.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 95,
+    "stability": 55,
+    "articulation": 35,
+    "expression": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Radio Presenter",
+   "category": "Speech",
+   "description": "The whole timbre of the target, with a little less swing in the loudness.",
+   "intendedSource": "Radio and streams with a full voice.",
+   "expectedBehavior": "Sets Material Speech, Timbre Consistency 50, Expression Preservation 85, Emotion Preservation 105.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 100,
+    "stability": 50,
+    "expression": 85,
+    "emotion": 105
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Streaming Voice",
+   "category": "Speech",
+   "description": "Quick to follow, forgiving with laughter and sudden loud words.",
+   "intendedSource": "Games and live chat.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 90, Timbre Consistency 30, Articulation Preservation 45, Emotion Preservation 90.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 90,
+    "stability": 30,
+    "articulation": 45,
+    "emotion": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Commercial Voice",
+   "category": "Speech",
+   "description": "Bright delivery: effort and loudness go further than you did.",
+   "intendedSource": "Short spots and announcements.",
+   "expectedBehavior": "Sets Material Speech, Emotion Preservation 120, Expression Preservation 115, Articulation Preservation 40.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 100,
+    "emotion": 120,
+    "expression": 115,
+    "articulation": 40
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Interview",
+   "category": "Speech",
+   "description": "Restrained change that never draws attention to itself.",
+   "intendedSource": "Two people who take turns, each on a track of their own.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 85, Timbre Consistency 60, Breath Preservation 85.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 85,
+    "stability": 60,
+    "breath": 85
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Lecture",
+   "category": "Speech",
+   "description": "Steady timbre, consonants as clear as yours, little of the target's accent.",
+   "intendedSource": "Long, clear explanation.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 94, Accent of the Voice 25, Timbre Consistency 65, Articulation Preservation 50.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 94,
+    "accent": 25,
+    "stability": 65,
+    "articulation": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "News Reader",
+   "category": "Speech",
+   "description": "Intonation moves a little towards the range of the target, timbre stays calm.",
+   "intendedSource": "Neutral reading.",
+   "expectedBehavior": "Sets Material Speech, Prosody Preservation 80, Timbre Consistency 60, Emotion Preservation 85.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 100,
+    "prosody": 80,
+    "stability": 60,
+    "emotion": 85
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Sports Commentary",
+   "category": "Speech",
+   "description": "Follows every rise in effort, holds nothing back.",
+   "intendedSource": "Excited, fast and loud speech.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 92, Emotion Preservation 125, Expression Preservation 110, Timbre Consistency 20, Articulation Preservation 50.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 92,
+    "emotion": 125,
+    "expression": 110,
+    "stability": 20,
+    "articulation": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Voice Message",
+   "category": "Speech",
+   "description": "Mild settings that cope with a simple source.",
+   "intendedSource": "Short clips recorded on the phone.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 88, Natural Texture 70, Timbre Consistency 60.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 88,
+    "texture": 70,
+    "stability": 60
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Close Talk",
+   "category": "Speech",
+   "description": "Leaves breath and mouth sounds of the performance in place.",
+   "intendedSource": "Quiet voice near the microphone.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 95, Breath Preservation 95, Emotion Preservation 90, Natural Texture 95.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 95,
+    "breath": 95,
+    "emotion": 90,
+    "texture": 95
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Fast Speech",
+   "category": "Speech",
+   "description": "Lets the change move as fast as the words.",
+   "intendedSource": "Quick talkers.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 95, Timbre Consistency 10, Articulation Preservation 60.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 95,
+    "stability": 10,
+    "articulation": 60
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Slow Speech",
+   "category": "Speech",
+   "description": "Smooth change of timbre with long vowels in mind.",
+   "intendedSource": "Calm, slow talkers.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 98, Timbre Consistency 70, Articulation Preservation 20.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 98,
+    "stability": 70,
+    "articulation": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Whisper Preservation",
+   "category": "Speech",
+   "description": "Whispers and sighs stay entirely yours; only voiced sounds change.",
+   "intendedSource": "Whispered passages.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 95, Breath Preservation 100, Articulation Preservation 40, Emotion Preservation 90.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 95,
+    "breath": 100,
+    "articulation": 40,
+    "emotion": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Quiet Speaker",
+   "category": "Speech",
+   "description": "Raises neither level nor effort, keeps the softness.",
+   "intendedSource": "Soft voices with little energy.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 92, Emotion Preservation 80, Expression Preservation 95, Breath Preservation 90.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 92,
+    "emotion": 80,
+    "expression": 95,
+    "breath": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Neutral Speech",
+   "category": "Speech",
+   "description": "Everything at the middle of the road.",
+   "intendedSource": "First step for any speech.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 95, Timbre Consistency 45, Prosody Preservation 95.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 95,
+    "stability": 45,
+    "prosody": 95
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Presentation",
+   "category": "Speech",
+   "description": "Projection of the speaker goes along, timbre stays steady.",
+   "intendedSource": "A talk in front of people.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 97, Emotion Preservation 110, Timbre Consistency 55, Expression Preservation 105.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 97,
+    "emotion": 110,
+    "stability": 55,
+    "expression": 105
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Phone Reference",
+   "category": "Speech",
+   "description": "Highs are filled in from similar voices; sounds are said your way, because such a reference tells little about them.",
+   "intendedSource": "A target that was recorded over the telephone.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 90, Timbre Adaptation 80, Accent of the Voice 20, Timbre Consistency 70.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 90,
+    "timbre": 80,
+    "accent": 20,
+    "stability": 70
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Broadcast Narration",
+   "category": "Narration",
+   "description": "Full target timbre, even over minutes.",
+   "intendedSource": "Reports and features.",
+   "expectedBehavior": "Sets Material Speech, Timbre Consistency 65, Expression Preservation 90.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 100,
+    "stability": 65,
+    "expression": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Documentary Narration",
+   "category": "Narration",
+   "description": "Calm, warm reading with the pauses untouched.",
+   "intendedSource": "Nature and history films.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 98, Timbre Consistency 70, Emotion Preservation 90, Breath Preservation 85.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 98,
+    "stability": 70,
+    "emotion": 90,
+    "breath": 85
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Audiobook",
+   "category": "Narration",
+   "description": "The least drift: timbre is held from chapter to chapter.",
+   "intendedSource": "Hours of reading.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 96, Timbre Consistency 80, Articulation Preservation 30, Breath Preservation 85.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 96,
+    "stability": 80,
+    "articulation": 30,
+    "breath": 85
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Cinematic Narration",
+   "category": "Narration",
+   "description": "Larger than life: effort and loudness are carried further.",
+   "intendedSource": "Film openings.",
+   "expectedBehavior": "Sets Material Speech, Emotion Preservation 115, Expression Preservation 120, Timbre Consistency 55.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 100,
+    "emotion": 115,
+    "expression": 120,
+    "stability": 55
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Trailer Narration",
+   "category": "Narration",
+   "description": "A larger body and a little lower than the match.",
+   "intendedSource": "Trailers and teasers.",
+   "expectedBehavior": "Sets Material Speech, Formant Trim -1, Transpose -1.5, Emotion Preservation 120, Expression Preservation 115.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 100,
+    "formant": -1,
+    "transpose": -1.5,
+    "emotion": 120,
+    "expression": 115
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Children's Story",
+   "category": "Narration",
+   "description": "Wide intonation stays wide, characters may change quickly.",
+   "intendedSource": "Reading to children.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 94, Timbre Consistency 25, Emotion Preservation 115.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 94,
+    "prosody": 100,
+    "stability": 25,
+    "emotion": 115
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Poetry Reading",
+   "category": "Narration",
+   "description": "Every shade of loudness and breath is kept.",
+   "intendedSource": "Verse.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 93, Expression Preservation 110, Breath Preservation 95, Articulation Preservation 35.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 93,
+    "expression": 110,
+    "breath": 95,
+    "articulation": 35
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "E-Learning",
+   "category": "Narration",
+   "description": "Clear consonants said your way, no surprises.",
+   "intendedSource": "Courses and tutorials.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 95, Accent of the Voice 20, Timbre Consistency 70, Articulation Preservation 55, Expression Preservation 85.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 95,
+    "accent": 20,
+    "stability": 70,
+    "articulation": 55,
+    "expression": 85
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Museum Guide",
+   "category": "Narration",
+   "description": "Friendly and even.",
+   "intendedSource": "Audio guides.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 95, Timbre Consistency 65, Prosody Preservation 90, Expression Preservation 90.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 95,
+    "stability": 65,
+    "prosody": 90,
+    "expression": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Meditation Guide",
+   "category": "Narration",
+   "description": "Soft effort, slow change of timbre, breath stays.",
+   "intendedSource": "Very calm speech.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 92, Emotion Preservation 60, Timbre Consistency 85, Breath Preservation 100.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 92,
+    "emotion": 60,
+    "stability": 85,
+    "breath": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Corporate Narration",
+   "category": "Narration",
+   "description": "Sober, close to the target.",
+   "intendedSource": "Product and company films.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 98, Emotion Preservation 90, Timbre Consistency 60, Prosody Preservation 90.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 98,
+    "emotion": 90,
+    "stability": 60,
+    "prosody": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Long Form Narration",
+   "category": "Narration",
+   "description": "Holds the timbre as still as it goes.",
+   "intendedSource": "Several sessions that have to match.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 97, Timbre Consistency 95, Timbre Adaptation 90.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 97,
+    "stability": 95,
+    "timbre": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Voice Acting",
+   "category": "Acting",
+   "description": "Moods pass through freely, timbre is the target's.",
+   "intendedSource": "Scenes with changing moods.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 97, Emotion Preservation 115, Expression Preservation 110, Timbre Consistency 25.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 97,
+    "emotion": 115,
+    "expression": 110,
+    "stability": 25
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Character Performance",
+   "category": "Acting",
+   "description": "Strong target timbre with your intonation.",
+   "intendedSource": "A role of its own.",
+   "expectedBehavior": "Sets Material Speech, Emotion Preservation 110, Natural Texture 90, Articulation Preservation 35.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 100,
+    "emotion": 110,
+    "texture": 90,
+    "articulation": 35
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Emotional Performance",
+   "category": "Acting",
+   "description": "Nothing is smoothed: every change of effort reaches the voice.",
+   "intendedSource": "Tears, joy, anger.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 94, Emotion Preservation 135, Expression Preservation 120, Timbre Consistency 10, Breath Preservation 95.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 94,
+    "emotion": 135,
+    "expression": 120,
+    "stability": 10,
+    "breath": 95
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Shouted Lines",
+   "category": "Acting",
+   "description": "The brightness of a shout follows your effort.",
+   "intendedSource": "Shouting and calling.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 90, Emotion Preservation 130, Expression Preservation 105, Timbre Consistency 15, Natural Texture 100.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 90,
+    "emotion": 130,
+    "expression": 105,
+    "stability": 15,
+    "texture": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Laughing And Crying",
+   "category": "Acting",
+   "description": "Keeps the roughness and lets go of the target where sounds are not speech.",
+   "intendedSource": "Broken, irregular voice.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 82, Natural Texture 100, Timbre Consistency 10, Breath Preservation 100.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 82,
+    "texture": 100,
+    "stability": 10,
+    "breath": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Old Character",
+   "category": "Acting",
+   "description": "A larger throat, less range, roughness kept.",
+   "intendedSource": "An aged role.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 95, Formant Trim -1.2, Prosody Preservation 85, Natural Texture 100, Transpose -1.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 95,
+    "formant": -1.2,
+    "prosody": 85,
+    "texture": 100,
+    "transpose": -1
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Young Character",
+   "category": "Acting",
+   "description": "A smaller throat and a slightly higher line.",
+   "intendedSource": "A youthful role.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 95, Formant Trim 1.5, Transpose 2, Emotion Preservation 110.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 95,
+    "formant": 1.5,
+    "transpose": 2,
+    "emotion": 110
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Giant",
+   "category": "Acting",
+   "description": "Far below the target with a much larger body.",
+   "intendedSource": "Huge figures.",
+   "expectedBehavior": "Sets Material Speech, Formant Trim -4, Transpose -5, Emotion Preservation 110, Expression Preservation 110.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 100,
+    "formant": -4,
+    "transpose": -5,
+    "emotion": 110,
+    "expression": 110
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Small Creature",
+   "category": "Acting",
+   "description": "Far above the target with a much smaller body.",
+   "intendedSource": "Tiny figures.",
+   "expectedBehavior": "Sets Material Speech, Formant Trim 4, Transpose 6, Emotion Preservation 115, Timbre Consistency 20.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 100,
+    "formant": 4,
+    "transpose": 6,
+    "emotion": 115,
+    "stability": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Whispered Secret",
+   "category": "Acting",
+   "description": "Breath stays yours, the little voice there is changes.",
+   "intendedSource": "Half-whispered lines.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 96, Breath Preservation 100, Emotion Preservation 70, Natural Texture 95.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 96,
+    "breath": 100,
+    "emotion": 70,
+    "texture": 95
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Battle Lines",
+   "category": "Acting",
+   "description": "Loud, rough and immediate.",
+   "intendedSource": "Fighting scenes.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 92, Emotion Preservation 140, Expression Preservation 110, Natural Texture 100.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 92,
+    "emotion": 140,
+    "expression": 110,
+    "texture": 100,
+    "stability": 0
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Calm Villain",
+   "category": "Acting",
+   "description": "Little effort, narrow intonation, very steady timbre.",
+   "intendedSource": "Slow, controlled menace.",
+   "expectedBehavior": "Sets Material Speech, Emotion Preservation 70, Prosody Preservation 70, Timbre Consistency 75, Formant Trim -0.6.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 100,
+    "emotion": 70,
+    "prosody": 70,
+    "stability": 75,
+    "formant": -0.6
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Nervous Character",
+   "category": "Acting",
+   "description": "Every tremble of the pitch passes.",
+   "intendedSource": "Hurried, unsteady speech.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 95, Vibrato Preservation 130, Timbre Consistency 5, Articulation Preservation 55.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 95,
+    "pitchDetail": 100,
+    "vibrato": 130,
+    "stability": 5,
+    "articulation": 55
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Dubbing Natural",
+   "category": "Dubbing",
+   "description": "Timing and loudness are yours to the frame; the timbre is the target's.",
+   "intendedSource": "Replacing a line on screen.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 96, Articulation Preservation 45, Breath Preservation 80.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 96,
+    "articulation": 45,
+    "breath": 80
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Dubbing Expressive",
+   "category": "Dubbing",
+   "description": "As above, with the full swing of effort.",
+   "intendedSource": "Strong scenes.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 97, Emotion Preservation 120, Expression Preservation 115, Timbre Consistency 20.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 97,
+    "emotion": 120,
+    "expression": 115,
+    "stability": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Lip Sync Articulation",
+   "category": "Dubbing",
+   "description": "The quick movement of your articulation is kept almost whole.",
+   "intendedSource": "Mouths in close-up.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 92, Articulation Preservation 80, Timbre Consistency 15.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 92,
+    "articulation": 80,
+    "stability": 15
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Accent Kept",
+   "category": "Dubbing",
+   "description": "The sounds stay shaped as you shape them; colour and body come from the target.",
+   "intendedSource": "A speaker of another language or region.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 88, Timbre Adaptation 55, Articulation Preservation 60.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 88,
+    "timbre": 55,
+    "articulation": 60
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Background Figure",
+   "category": "Dubbing",
+   "description": "Clearly another person, without precision.",
+   "intendedSource": "People in the distance.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 80, Timbre Adaptation 70, Timbre Consistency 60, Natural Texture 60.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 80,
+    "timbre": 70,
+    "stability": 60,
+    "texture": 60
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "ADR Match",
+   "category": "Dubbing",
+   "description": "Gentle and steady, for the same person on another day.",
+   "intendedSource": "A line recorded again later.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 75, Pitch Mode As Performed, Timbre Consistency 70, Breath Preservation 90.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 75,
+    "pitchMode": "As Performed",
+    "stability": 70,
+    "breath": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Neutral Interpreter",
+   "category": "Dubbing",
+   "description": "Narrow intonation, calm loudness.",
+   "intendedSource": "Voice-over translation.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 97, Prosody Preservation 65, Expression Preservation 75, Emotion Preservation 75, Timbre Consistency 65.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "similarity": 97,
+    "prosody": 65,
+    "expression": 75,
+    "emotion": 75,
+    "stability": 65
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Natural Singing Conversion",
+   "category": "Pop And Rock",
+   "description": "The melody stays in the key, vibrato and glides stay as sung.",
+   "intendedSource": "Any song, first choice.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Timbre Consistency 45.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 95,
+    "stability": 45
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Natural Pop",
+   "category": "Pop And Rock",
+   "description": "Close to the target, breath and small slides untouched.",
+   "intendedSource": "Unhurried pop leads.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Breath Preservation 80, Articulation Preservation 30.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 95,
+    "breath": 80,
+    "articulation": 30
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Modern Pop",
+   "category": "Pop And Rock",
+   "description": "All of the target's timbre with an even level.",
+   "intendedSource": "Dense, upfront pop.",
+   "expectedBehavior": "Sets Material Singing, Expression Preservation 80, Timbre Consistency 50, Natural Texture 75.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 100,
+    "expression": 80,
+    "stability": 50,
+    "texture": 75
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Rock Vocal",
+   "category": "Pop And Rock",
+   "description": "Roughness of the performance goes along.",
+   "intendedSource": "Sung with force.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 93, Natural Texture 100, Emotion Preservation 120, Timbre Consistency 20.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 93,
+    "texture": 100,
+    "emotion": 120,
+    "stability": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Soft Vocal",
+   "category": "Pop And Rock",
+   "description": "Air and softness stay.",
+   "intendedSource": "Quiet, near singing.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 94, Breath Preservation 95, Emotion Preservation 80, Expression Preservation 95.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 94,
+    "breath": 95,
+    "emotion": 80,
+    "expression": 95
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Expressive Singing",
+   "category": "Pop And Rock",
+   "description": "Loudness and effort go a little further than sung.",
+   "intendedSource": "Big dynamic range.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 96, Emotion Preservation 120, Expression Preservation 115, Timbre Consistency 25.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 96,
+    "emotion": 120,
+    "expression": 115,
+    "stability": 25
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Power Ballad",
+   "category": "Pop And Rock",
+   "description": "Follows the whole way of the effort; calm on long notes.",
+   "intendedSource": "From a whisper to full voice.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 97, Emotion Preservation 125, Expression Preservation 110, Timbre Consistency 50.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 97,
+    "emotion": 125,
+    "expression": 110,
+    "stability": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Indie Vocal",
+   "category": "Pop And Rock",
+   "description": "Keeps cracks and air.",
+   "intendedSource": "Characterful, unpolished.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 88, Natural Texture 100, Breath Preservation 95, Articulation Preservation 45.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 88,
+    "texture": 100,
+    "breath": 95,
+    "articulation": 45
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Folk Vocal",
+   "category": "Pop And Rock",
+   "description": "Words first.",
+   "intendedSource": "Plain, narrative singing.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 92, Articulation Preservation 50, Emotion Preservation 95, Timbre Consistency 40.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 92,
+    "articulation": 50,
+    "emotion": 95,
+    "stability": 40
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Country Vocal",
+   "category": "Pop And Rock",
+   "description": "Quick turns of the timbre and all slides are kept.",
+   "intendedSource": "Twang and slides.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 92, Articulation Preservation 55, Timbre Consistency 20.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 92,
+    "articulation": 55,
+    "pitchDetail": 100,
+    "stability": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Dance Vocal",
+   "category": "Pop And Rock",
+   "description": "Tight, bright, even.",
+   "intendedSource": "Short hooks.",
+   "expectedBehavior": "Sets Material Singing, Expression Preservation 70, Timbre Consistency 60, Natural Texture 70, Emotion Preservation 110.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 100,
+    "expression": 70,
+    "stability": 60,
+    "texture": 70,
+    "emotion": 110
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Metal Clean Vocal",
+   "category": "Pop And Rock",
+   "description": "Strong effort, steady vowels.",
+   "intendedSource": "Clean lines over heavy guitars.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 96, Emotion Preservation 130, Timbre Consistency 55, Natural Texture 90.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 96,
+    "emotion": 130,
+    "stability": 55,
+    "texture": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Acoustic Session",
+   "category": "Pop And Rock",
+   "description": "Nothing exaggerated, nothing removed.",
+   "intendedSource": "One voice, one instrument.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 93, Breath Preservation 90, Natural Texture 95, Timbre Consistency 40.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 93,
+    "breath": 90,
+    "texture": 95,
+    "stability": 40
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Demo Singer",
+   "category": "Pop And Rock",
+   "description": "As near to the target as the reference allows.",
+   "intendedSource": "A guide vocal for another singer.",
+   "expectedBehavior": "Sets Material Singing, Articulation Preservation 15, Timbre Consistency 40.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 100,
+    "timbre": 100,
+    "articulation": 15,
+    "stability": 40
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Soul",
+   "category": "Soul And Jazz",
+   "description": "Fast changes stay fast, rasp stays.",
+   "intendedSource": "Runs, slides and rasp.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 93, Natural Texture 100, Emotion Preservation 115, Timbre Consistency 15.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 93,
+    "texture": 100,
+    "emotion": 115,
+    "stability": 15,
+    "pitchDetail": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "R&B",
+   "category": "Soul And Jazz",
+   "description": "Runs pass untouched, timbre is silkier.",
+   "intendedSource": "Smooth, agile singing.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 96, Timbre Consistency 30, Natural Texture 75, Breath Preservation 85.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 96,
+    "stability": 30,
+    "texture": 75,
+    "breath": 85
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Gospel",
+   "category": "Soul And Jazz",
+   "description": "Effort goes all the way up.",
+   "intendedSource": "Full voice with big climbs.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 94, Emotion Preservation 130, Expression Preservation 110, Timbre Consistency 20.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 94,
+    "emotion": 130,
+    "expression": 110,
+    "stability": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Jazz Vocal",
+   "category": "Soul And Jazz",
+   "description": "Pitch exactly as sung, light hand on the timbre.",
+   "intendedSource": "Free phrasing, late vibrato.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 90, Expression Preservation 105, Breath Preservation 85.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 90,
+    "vibrato": 100,
+    "expression": 105,
+    "breath": 85
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Blues Vocal",
+   "category": "Soul And Jazz",
+   "description": "Bends and roughness first.",
+   "intendedSource": "Rough and bent notes.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 88, Natural Texture 100, Emotion Preservation 115, Timbre Consistency 10.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 88,
+    "texture": 100,
+    "pitchDetail": 100,
+    "emotion": 115,
+    "stability": 10
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Neo Soul",
+   "category": "Soul And Jazz",
+   "description": "Air and closeness, even level.",
+   "intendedSource": "Half-voice and layers.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 94, Breath Preservation 95, Emotion Preservation 85, Expression Preservation 85.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 94,
+    "breath": 95,
+    "emotion": 85,
+    "expression": 85,
+    "texture": 85
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Bossa Nova",
+   "category": "Soul And Jazz",
+   "description": "Straight tone, soft effort.",
+   "intendedSource": "Almost spoken, very soft.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 94, Vibrato Preservation 70, Emotion Preservation 70, Breath Preservation 95, Timbre Consistency 55.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 94,
+    "vibrato": 70,
+    "emotion": 70,
+    "breath": 95,
+    "stability": 55
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Rap",
+   "category": "Rap",
+   "description": "Consonants and attack stay yours, the body is the target's.",
+   "intendedSource": "Rhythmic speech.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 95, Articulation Preservation 60, Timbre Consistency 15, Emotion Preservation 110.",
+   "limitations": "Rhythm and words are never touched. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "melodyLock": true,
+    "similarity": 95,
+    "articulation": 60,
+    "stability": 15,
+    "emotion": 110
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Melodic Rap",
+   "category": "Rap",
+   "description": "Moves by octaves only, so the notes stay in the key.",
+   "intendedSource": "Between speech and song.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Pitch Mode Match Octave, Articulation Preservation 50, Timbre Consistency 25.",
+   "limitations": "Rhythm and words are never touched. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "melodyLock": true,
+    "similarity": 95,
+    "pitchMode": "Match Octave",
+    "articulation": 50,
+    "stability": 25
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Fast Rap",
+   "category": "Rap",
+   "description": "The quickest settings there are.",
+   "intendedSource": "Double time.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 92, Articulation Preservation 75.",
+   "limitations": "Rhythm and words are never touched. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "melodyLock": true,
+    "similarity": 92,
+    "articulation": 75,
+    "stability": 0,
+    "texture": 85
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Trap Melody",
+   "category": "Rap",
+   "description": "Even and dense, small pitch movements calmed.",
+   "intendedSource": "Sustained, processed hooks.",
+   "expectedBehavior": "Sets Material Singing, Pitch Mode Match Octave, Pitch Preservation 70, Vibrato Preservation 50, Expression Preservation 70, Timbre Consistency 55.",
+   "limitations": "Rhythm and words are never touched. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "melodyLock": true,
+    "similarity": 100,
+    "pitchMode": "Match Octave",
+    "pitchDetail": 70,
+    "vibrato": 50,
+    "expression": 70,
+    "stability": 55
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Spoken Hook",
+   "category": "Rap",
+   "description": "Large and steady.",
+   "intendedSource": "A spoken line over a beat.",
+   "expectedBehavior": "Sets Material Speech, Formant Trim -0.5, Expression Preservation 80, Timbre Consistency 50.",
+   "limitations": "Rhythm and words are never touched. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "melodyLock": true,
+    "similarity": 100,
+    "formant": -0.5,
+    "expression": 80,
+    "stability": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Ad Libs",
+   "category": "Rap",
+   "description": "Clearly another colour, loose precision.",
+   "intendedSource": "Shouts and calls behind the lead.",
+   "expectedBehavior": "Sets Material Speech, Identity Similarity 85, Emotion Preservation 130, Natural Texture 100.",
+   "limitations": "Rhythm and words are never touched. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "melodyLock": true,
+    "similarity": 85,
+    "emotion": 130,
+    "texture": 100,
+    "stability": 0
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Operatic Reference",
+   "category": "Stage",
+   "description": "Vibrato and register as sung, steady vowels.",
+   "intendedSource": "Trained voices, long lines.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Timbre Consistency 60, Emotion Preservation 105.",
+   "limitations": "Trained voices differ most in how they use their registers: a reference with high and low notes helps. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 95,
+    "vibrato": 100,
+    "register": 100,
+    "stability": 60,
+    "emotion": 105
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Musical Theatre",
+   "category": "Stage",
+   "description": "Words as clear as yours with all the drama.",
+   "intendedSource": "Song that tells.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Articulation Preservation 55, Emotion Preservation 120, Expression Preservation 110.",
+   "limitations": "Trained voices differ most in how they use their registers: a reference with high and low notes helps. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 95,
+    "articulation": 55,
+    "emotion": 120,
+    "expression": 110
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Choir Voice",
+   "category": "Stage",
+   "description": "Little that sticks out: calm loudness, gentle vibrato.",
+   "intendedSource": "One voice for a section.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 90, Vibrato Preservation 60, Expression Preservation 75, Emotion Preservation 80, Timbre Consistency 70.",
+   "limitations": "Trained voices differ most in how they use their registers: a reference with high and low notes helps. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 90,
+    "vibrato": 60,
+    "expression": 75,
+    "emotion": 80,
+    "stability": 70
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Classical Song",
+   "category": "Stage",
+   "description": "Fine shades of loudness and vowel colour.",
+   "intendedSource": "Lieder, art song.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 93, Expression Preservation 110, Timbre Adaptation 90, Timbre Consistency 45.",
+   "limitations": "Trained voices differ most in how they use their registers: a reference with high and low notes helps. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 93,
+    "expression": 110,
+    "timbre": 90,
+    "stability": 45
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Belting",
+   "category": "Stage",
+   "description": "Effort decides the brightness, not the pitch.",
+   "intendedSource": "Loud notes in chest voice.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 94, Emotion Preservation 135, Timbre Consistency 25.",
+   "limitations": "Trained voices differ most in how they use their registers: a reference with high and low notes helps. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 94,
+    "emotion": 135,
+    "register": 100,
+    "stability": 25
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Recitative",
+   "category": "Stage",
+   "description": "Quick words on held harmony.",
+   "intendedSource": "Sung speech.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 94, Articulation Preservation 65, Timbre Consistency 20, Vibrato Preservation 80.",
+   "limitations": "Trained voices differ most in how they use their registers: a reference with high and low notes helps. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 94,
+    "articulation": 65,
+    "stability": 20,
+    "vibrato": 80
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Falsetto Preservation",
+   "category": "Registers And Ornaments",
+   "description": "Your register decides: falsetto stays falsetto.",
+   "intendedSource": "Songs that change into falsetto.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 94, Timbre Consistency 15.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 94,
+    "register": 100,
+    "emotion": 100,
+    "stability": 15
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Vibrato Preservation",
+   "category": "Registers And Ornaments",
+   "description": "Rate and depth of the vibrato stay to the cent.",
+   "intendedSource": "Long notes with vibrato.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 96, Timbre Consistency 60.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 96,
+    "vibrato": 100,
+    "pitchDetail": 100,
+    "stability": 60
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Melisma Preservation",
+   "category": "Registers And Ornaments",
+   "description": "The timbre follows note by note.",
+   "intendedSource": "Fast runs.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Articulation Preservation 35.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 95,
+    "stability": 0,
+    "pitchDetail": 100,
+    "articulation": 35
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Glissando Preservation",
+   "category": "Registers And Ornaments",
+   "description": "Nothing holds the pitch or the vowel back.",
+   "intendedSource": "Slides and portamento.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Timbre Consistency 10.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 95,
+    "stability": 10,
+    "pitchDetail": 100,
+    "prosody": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "High Register",
+   "category": "Registers And Ornaments",
+   "description": "Calm settings for the few partials of high notes.",
+   "intendedSource": "Head voice and high notes.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 93, Timbre Consistency 60, Natural Texture 70.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 93,
+    "stability": 60,
+    "texture": 70,
+    "register": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Low Register",
+   "category": "Registers And Ornaments",
+   "description": "Keeps the grain of low notes.",
+   "intendedSource": "Deep notes.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Natural Texture 100, Timbre Consistency 40.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 95,
+    "texture": 100,
+    "stability": 40,
+    "register": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Head Voice",
+   "category": "Registers And Ornaments",
+   "description": "Soft effort, own register.",
+   "intendedSource": "Light singing above the break.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 93, Emotion Preservation 80, Breath Preservation 85.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 93,
+    "emotion": 80,
+    "breath": 85,
+    "register": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Chest Voice",
+   "category": "Registers And Ornaments",
+   "description": "More effort, own register.",
+   "intendedSource": "Full singing below the break.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Emotion Preservation 115.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 95,
+    "emotion": 115,
+    "register": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Vocal Fry",
+   "category": "Registers And Ornaments",
+   "description": "Irregular pulses stay as they are.",
+   "intendedSource": "Creaky onsets and ends.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 88, Natural Texture 100, Timbre Consistency 10.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 88,
+    "texture": 100,
+    "stability": 10,
+    "pitchDetail": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Straight Tone",
+   "category": "Registers And Ornaments",
+   "description": "Takes the vibrato out and leaves slides and scoops.",
+   "intendedSource": "Less vibrato.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Vibrato Preservation 0.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 95,
+    "vibrato": 0
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Gentle Vibrato",
+   "category": "Registers And Ornaments",
+   "description": "Calmer long notes.",
+   "intendedSource": "Vibrato at half its depth.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Vibrato Preservation 50.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 95,
+    "vibrato": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Wide Vibrato",
+   "category": "Registers And Ornaments",
+   "description": "Larger long notes.",
+   "intendedSource": "Vibrato half as deep again.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 95, Vibrato Preservation 150.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 95,
+    "vibrato": 150
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Target's Register",
+   "category": "Registers And Ornaments",
+   "description": "The voice sounds as the target does at this very height, not at yours.",
+   "intendedSource": "A song that lies elsewhere in the target's range.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 97, Register Preservation 0.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 97,
+    "register": 0
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Breathy Singing",
+   "category": "Registers And Ornaments",
+   "description": "Quiet noise of the performance stays yours.",
+   "intendedSource": "Air in the tone.",
+   "expectedBehavior": "Sets Material Singing, Identity Similarity 92, Breath Preservation 100, Emotion Preservation 75.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Singing",
+    "similarity": 92,
+    "breath": 100,
+    "emotion": 75
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Keep The Key",
+   "category": "Pitch And Key",
+   "description": "No transposition at all, whatever the two voices are.",
+   "intendedSource": "A song that has to stay exactly where it was sung.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Material Singing, Identity Similarity 95.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "material": "Singing",
+    "similarity": 95
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Nearest Octave",
+   "category": "Pitch And Key",
+   "description": "Moves by whole octaves so that the notes fit both the key and the target.",
+   "intendedSource": "Songs for a voice of another range.",
+   "expectedBehavior": "Sets Pitch Mode Match Octave, Material Singing, Identity Similarity 95.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "Match Octave",
+    "material": "Singing",
+    "similarity": 95
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Octave Up",
+   "category": "Pitch And Key",
+   "description": "One octave above what was sung.",
+   "intendedSource": "A low take for a high voice.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Transpose 12, Material Singing, Identity Similarity 95, Timbre Consistency 50.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "transpose": 12,
+    "material": "Singing",
+    "similarity": 95,
+    "stability": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Octave Down",
+   "category": "Pitch And Key",
+   "description": "One octave below what was sung.",
+   "intendedSource": "A high take for a low voice.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Transpose -12, Material Singing, Identity Similarity 95, Timbre Consistency 50.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "transpose": -12,
+    "material": "Singing",
+    "similarity": 95,
+    "stability": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Speech At My Pitch",
+   "category": "Pitch And Key",
+   "description": "Only the timbre changes; the ear may still hear you in the melody of the speech.",
+   "intendedSource": "Speech that keeps its height.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Material Speech, Identity Similarity 97.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "material": "Speech",
+    "similarity": 97
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Target's Intonation",
+   "category": "Pitch And Key",
+   "description": "The melody of the sentence is widened or narrowed to what the target does.",
+   "intendedSource": "Speech with the range of the target.",
+   "expectedBehavior": "Sets Material Speech, Prosody Preservation 0.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "prosody": 0,
+    "similarity": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Two Semitones Up",
+   "category": "Pitch And Key",
+   "description": "The target's voice, a whole tone higher than sung.",
+   "intendedSource": "A key change.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Transpose 2, Material Singing, Identity Similarity 95.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "transpose": 2,
+    "material": "Singing",
+    "similarity": 95
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Two Semitones Down",
+   "category": "Pitch And Key",
+   "description": "The target's voice, a whole tone lower than sung.",
+   "intendedSource": "A key change.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Transpose -2, Material Singing, Identity Similarity 95.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "transpose": -2,
+    "material": "Singing",
+    "similarity": 95
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Calm Pitch",
+   "category": "Pitch And Key",
+   "description": "Quick jitter of the pitch is halved; notes are not corrected.",
+   "intendedSource": "Unsteady long notes.",
+   "expectedBehavior": "Sets Pitch Preservation 50, Vibrato Preservation 80, Material Singing, Identity Similarity 95.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchDetail": 50,
+    "vibrato": 80,
+    "material": "Singing",
+    "similarity": 95
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Subtle Double",
+   "category": "Doubles And Harmonies",
+   "description": "A second voice a few cents and 18 ms away, well under the first.",
+   "intendedSource": "Thickening a lead.",
+   "expectedBehavior": "Sets Second Lane on, Level -12, Transpose 0.08, Delay 18, Pan 20, Timbre Consistency 40.",
+   "limitations": "The second lane costs as much processor time as the first.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "layerOn": true,
+    "layerLevel": -12,
+    "layerPitch": 0.08,
+    "layerDelay": 18,
+    "layerPan": 20,
+    "stability": 40
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Wide Double",
+   "category": "Doubles And Harmonies",
+   "description": "The second voice sits to the right, late and slightly flat.",
+   "intendedSource": "Wide choruses.",
+   "expectedBehavior": "Sets Second Lane on, Level -7, Transpose -0.1, Delay 26, Pan 80.",
+   "limitations": "The second lane costs as much processor time as the first.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "layerOn": true,
+    "layerLevel": -7,
+    "layerPitch": -0.1,
+    "layerDelay": 26,
+    "layerPan": 80
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Octave Below",
+   "category": "Doubles And Harmonies",
+   "description": "The target an octave under itself.",
+   "intendedSource": "Dark layer.",
+   "expectedBehavior": "Sets Second Lane on, Level -9, Transpose -12.",
+   "limitations": "The second lane costs as much processor time as the first.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "layerOn": true,
+    "layerLevel": -9,
+    "layerPitch": -12
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Octave Above",
+   "category": "Doubles And Harmonies",
+   "description": "The target an octave above itself.",
+   "intendedSource": "Bright layer.",
+   "expectedBehavior": "Sets Second Lane on, Level -12, Transpose 12.",
+   "limitations": "The second lane costs as much processor time as the first.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "layerOn": true,
+    "layerLevel": -12,
+    "layerPitch": 12
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Fifth Above",
+   "category": "Doubles And Harmonies",
+   "description": "A parallel fifth above; it does not follow a key.",
+   "intendedSource": "Open harmony.",
+   "expectedBehavior": "Sets Second Lane on, Level -9, Transpose 7, Pan 30, Material Singing.",
+   "limitations": "The second lane costs as much processor time as the first.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "layerOn": true,
+    "layerLevel": -9,
+    "layerPitch": 7,
+    "layerPan": 30,
+    "material": "Singing"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Fourth Below",
+   "category": "Doubles And Harmonies",
+   "description": "A parallel fourth below; it does not follow a key.",
+   "intendedSource": "Open harmony.",
+   "expectedBehavior": "Sets Second Lane on, Level -8, Transpose -5, Pan -30, Material Singing.",
+   "limitations": "The second lane costs as much processor time as the first.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "layerOn": true,
+    "layerLevel": -8,
+    "layerPitch": -5,
+    "layerPan": -30,
+    "material": "Singing"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Major Third Above",
+   "category": "Doubles And Harmonies",
+   "description": "For single lines and effects; it does not follow a key.",
+   "intendedSource": "Parallel major third.",
+   "expectedBehavior": "Sets Second Lane on, Level -10, Transpose 4, Pan 35, Material Singing.",
+   "limitations": "The second lane costs as much processor time as the first.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "layerOn": true,
+    "layerLevel": -10,
+    "layerPitch": 4,
+    "layerPan": 35,
+    "material": "Singing"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Slap Voice",
+   "category": "Doubles And Harmonies",
+   "description": "The second voice answers after 60 ms.",
+   "intendedSource": "Short echo by another voice.",
+   "expectedBehavior": "Sets Second Lane on, Level -10, Delay 60, Pan -40.",
+   "limitations": "The second lane costs as much processor time as the first.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "layerOn": true,
+    "layerLevel": -10,
+    "layerDelay": 60,
+    "layerPan": -40
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Duet",
+   "category": "Doubles And Harmonies",
+   "description": "Put a voice into Second Lane: both sing the same line.",
+   "intendedSource": "Two targets at once.",
+   "expectedBehavior": "Sets Second Lane on, Level -3, Pan 45, Delay 9.",
+   "limitations": "The second lane costs as much processor time as the first.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "layerOn": true,
+    "layerLevel": -3,
+    "layerPan": 45,
+    "layerDelay": 9
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Low Floor",
+   "category": "Doubles And Harmonies",
+   "description": "An octave lower, far back.",
+   "intendedSource": "Weight under a chorus.",
+   "expectedBehavior": "Sets Second Lane on, Level -15, Transpose -12, Delay 12, Timbre Consistency 80.",
+   "limitations": "The second lane costs as much processor time as the first.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "layerOn": true,
+    "layerLevel": -15,
+    "layerPitch": -12,
+    "layerDelay": 12,
+    "stability": 80
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Crowd Of Two",
+   "category": "Doubles And Harmonies",
+   "description": "Loose double with more effort.",
+   "intendedSource": "Shouted group lines.",
+   "expectedBehavior": "Sets Second Lane on, Level -4, Transpose -0.35, Delay 38, Pan 60, Emotion Preservation 125.",
+   "limitations": "The second lane costs as much processor time as the first.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "layerOn": true,
+    "layerLevel": -4,
+    "layerPitch": -0.35,
+    "layerDelay": 38,
+    "layerPan": 60,
+    "emotion": 125,
+    "stability": 0
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Zero-Shot Natural",
+   "category": "Voice Identity",
+   "description": "Close to the target, held back where the reference says little.",
+   "intendedSource": "A voice from a short recording.",
+   "expectedBehavior": "Sets Identity Similarity 92, Timbre Adaptation 90, Timbre Consistency 50.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 92,
+    "timbre": 90,
+    "stability": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Zero-Shot High Similarity",
+   "category": "Voice Identity",
+   "description": "Everything the reference tells.",
+   "intendedSource": "A voice from a good recording of a minute or more.",
+   "expectedBehavior": "Sets Articulation Preservation 10, Timbre Consistency 35, Register Preservation 60.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 100,
+    "timbre": 100,
+    "articulation": 10,
+    "stability": 35,
+    "register": 60
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Stable Identity",
+   "category": "Voice Identity",
+   "description": "The timbre does not wander.",
+   "intendedSource": "Long programmes.",
+   "expectedBehavior": "Sets Identity Similarity 97, Timbre Consistency 100.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 97,
+    "stability": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Maximum Performance Preservation",
+   "category": "Voice Identity",
+   "description": "The largest share of you that still sounds like somebody else.",
+   "intendedSource": "When the performance matters most.",
+   "expectedBehavior": "Sets Identity Similarity 80, Timbre Adaptation 60, Articulation Preservation 80, Breath Preservation 100, Natural Texture 100, Timbre Consistency 20.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 80,
+    "timbre": 60,
+    "articulation": 80,
+    "breath": 100,
+    "texture": 100,
+    "stability": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Maximum Target Timbre",
+   "category": "Voice Identity",
+   "description": "The largest share of the target.",
+   "intendedSource": "When the target matters most.",
+   "expectedBehavior": "Sets Natural Texture 40, Breath Preservation 20, Timbre Consistency 30, Register Preservation 40.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 100,
+    "timbre": 100,
+    "texture": 40,
+    "articulation": 0,
+    "breath": 20,
+    "stability": 30,
+    "register": 40
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Conservative Conversion",
+   "category": "Voice Identity",
+   "description": "A safe distance on the way to the target.",
+   "intendedSource": "Critical listeners.",
+   "expectedBehavior": "Sets Identity Similarity 70, Timbre Adaptation 70, Timbre Consistency 60, Natural Texture 90.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 70,
+    "timbre": 70,
+    "stability": 60,
+    "texture": 90
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Expressive Conversion",
+   "category": "Voice Identity",
+   "description": "Strong target, strong performance.",
+   "intendedSource": "Lively speech and song.",
+   "expectedBehavior": "Sets Identity Similarity 95, Emotion Preservation 125, Expression Preservation 115, Timbre Consistency 15.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 95,
+    "emotion": 125,
+    "expression": 115,
+    "stability": 15
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Custom Trained Voice",
+   "category": "Voice Identity",
+   "description": "Made for voices with a lot of material: the answers are certain, so nothing is held back.",
+   "intendedSource": "A voice made from many minutes.",
+   "expectedBehavior": "Sets Timbre Consistency 15, Articulation Preservation 15, Register Preservation 80.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 100,
+    "timbre": 100,
+    "stability": 15,
+    "articulation": 15,
+    "register": 80
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Colour Only",
+   "category": "Voice Identity",
+   "description": "Only the average difference of the two voices, the same for every sound.",
+   "intendedSource": "A gentle change of colour.",
+   "expectedBehavior": "Sets Timbre Adaptation 0.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 100,
+    "timbre": 0
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Half Way",
+   "category": "Voice Identity",
+   "description": "Half of the way from you to the target.",
+   "intendedSource": "A voice between the two.",
+   "expectedBehavior": "Sets Identity Similarity 50, Pitch Mode As Performed.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 50,
+    "pitchMode": "As Performed"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Short Reference",
+   "category": "Voice Identity",
+   "description": "More weight on what all sounds have in common, calmer change.",
+   "intendedSource": "Five to fifteen seconds of target.",
+   "expectedBehavior": "Sets Identity Similarity 90, Timbre Adaptation 65, Timbre Consistency 75.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 90,
+    "timbre": 65,
+    "stability": 75
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Long Reference",
+   "category": "Voice Identity",
+   "description": "Sound by sound as the target makes them.",
+   "intendedSource": "Several minutes of target.",
+   "expectedBehavior": "Sets Timbre Consistency 25, Articulation Preservation 20.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 100,
+    "timbre": 100,
+    "stability": 25,
+    "articulation": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "First Try",
+   "category": "Voice Identity",
+   "description": "The defaults with a little more calm.",
+   "intendedSource": "Before anything else.",
+   "expectedBehavior": "Sets Identity Similarity 95, Timbre Consistency 50, Articulation Preservation 35.",
+   "limitations": "How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 95,
+    "stability": 50,
+    "articulation": 35
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "My Own Voice",
+   "category": "Identity Restoration",
+   "description": "Two thirds of the way to your own reference, at your pitch.",
+   "intendedSource": "Bringing a voice back to itself.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Identity Similarity 66, Timbre Consistency 60, Articulation Preservation 40.",
+   "limitations": "Give your own voice, recorded on a good day, as the target. It does not remove noise or room.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "similarity": 66,
+    "stability": 60,
+    "articulation": 40
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Tired Voice",
+   "category": "Identity Restoration",
+   "description": "Colour of the fresh voice, strength of the performance.",
+   "intendedSource": "The last takes of a long day.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Identity Similarity 75, Timbre Consistency 65, Emotion Preservation 90, Natural Texture 80.",
+   "limitations": "Give your own voice, recorded on a good day, as the target. It does not remove noise or room.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "similarity": 75,
+    "stability": 65,
+    "emotion": 90,
+    "texture": 80
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Two Sessions Matched",
+   "category": "Identity Restoration",
+   "description": "Pulls both to the same reference, sound by sound.",
+   "intendedSource": "Takes from different days.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Identity Similarity 80, Timbre Consistency 70, Timbre Adaptation 80.",
+   "limitations": "Give your own voice, recorded on a good day, as the target. It does not remove noise or room.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "similarity": 80,
+    "stability": 70,
+    "timbre": 80
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Consistent Takes",
+   "category": "Identity Restoration",
+   "description": "Slow and gentle: only the average colour is matched.",
+   "intendedSource": "A comp of many takes.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Identity Similarity 85, Timbre Adaptation 20, Timbre Consistency 80.",
+   "limitations": "Give your own voice, recorded on a good day, as the target. It does not remove noise or room.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "similarity": 85,
+    "timbre": 20,
+    "stability": 80
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Drift Held",
+   "category": "Identity Restoration",
+   "description": "The strongest hold on the timbre.",
+   "intendedSource": "A voice that changes over a long session.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Identity Similarity 85, Timbre Consistency 100, Timbre Adaptation 75.",
+   "limitations": "Give your own voice, recorded on a good day, as the target. It does not remove noise or room.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "similarity": 85,
+    "stability": 100,
+    "timbre": 75
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Older Recording",
+   "category": "Identity Restoration",
+   "description": "Goes further, keeps the articulation of the day.",
+   "intendedSource": "A recording of the same person years ago.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Identity Similarity 90, Articulation Preservation 50, Timbre Consistency 55.",
+   "limitations": "Give your own voice, recorded on a good day, as the target. It does not remove noise or room.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "similarity": 90,
+    "articulation": 50,
+    "stability": 55
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "After An Illness",
+   "category": "Identity Restoration",
+   "description": "Most of the way to the healthy reference; breath stays honest.",
+   "intendedSource": "A voice that has lost its body.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Identity Similarity 88, Emotion Preservation 95, Breath Preservation 80, Timbre Consistency 60.",
+   "limitations": "Give your own voice, recorded on a good day, as the target. It does not remove noise or room.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "similarity": 88,
+    "emotion": 95,
+    "breath": 80,
+    "stability": 60
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Damaged Take, My Voice",
+   "category": "Identity Restoration",
+   "description": "What the recording still has stays; what it has lost comes from your own voice.",
+   "intendedSource": "A damaged recording of yourself, with good ones to compare.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Restoration on, Same Person on, Faithful / Clean 60.",
+   "limitations": "Give your own voice, recorded on a good day, as the target. It does not remove noise or room.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "restoreOn": true,
+    "samePerson": true,
+    "restore": 60,
+    "similarity": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Phone Call, My Voice",
+   "category": "Identity Restoration",
+   "description": "The bands that the line cut off are filled the way you sound.",
+   "intendedSource": "You on the telephone.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Restoration on, Same Person on, Faithful / Clean 65, Material Speech.",
+   "limitations": "Give your own voice, recorded on a good day, as the target. It does not remove noise or room.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "restoreOn": true,
+    "samePerson": true,
+    "restore": 65,
+    "similarity": 100,
+    "material": "Speech"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Old Song, My Voice",
+   "category": "Identity Restoration",
+   "description": "Careful repair, with today's voice as a witness.",
+   "intendedSource": "An old recording of your singing.",
+   "expectedBehavior": "Sets Pitch Mode As Performed, Restoration on, Same Person on, Faithful / Clean 40, Material Singing.",
+   "limitations": "Give your own voice, recorded on a good day, as the target. It does not remove noise or room.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "pitchMode": "As Performed",
+    "restoreOn": true,
+    "samePerson": true,
+    "restore": 40,
+    "similarity": 100,
+    "material": "Singing"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Reference Blend",
+   "category": "Blend",
+   "description": "Half of each: the way both voices shape every sound is averaged.",
+   "intendedSource": "A new voice from two.",
+   "expectedBehavior": "Sets Voice Blend 50, Identity Similarity 97.",
+   "limitations": "Needs a voice in Target B; without one it sounds like Target A alone.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "blend": 50,
+    "similarity": 97
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Quarter Blend",
+   "category": "Blend",
+   "description": "Three parts of A, one of B.",
+   "intendedSource": "A touch of the second voice.",
+   "expectedBehavior": "Sets Voice Blend 25, Identity Similarity 97.",
+   "limitations": "Needs a voice in Target B; without one it sounds like Target A alone.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "blend": 25,
+    "similarity": 97
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Three Quarter Blend",
+   "category": "Blend",
+   "description": "One part of A, three of B.",
+   "intendedSource": "Mostly the second voice.",
+   "expectedBehavior": "Sets Voice Blend 75, Identity Similarity 97.",
+   "limitations": "Needs a voice in Target B; without one it sounds like Target A alone.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "blend": 75,
+    "similarity": 97
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Blend For Speech",
+   "category": "Blend",
+   "description": "Half and half with steady timbre.",
+   "intendedSource": "A speaker that nobody is.",
+   "expectedBehavior": "Sets Voice Blend 50, Material Speech, Timbre Consistency 65.",
+   "limitations": "Needs a voice in Target B; without one it sounds like Target A alone.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "blend": 50,
+    "material": "Speech",
+    "stability": 65,
+    "similarity": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Blend For Singing",
+   "category": "Blend",
+   "description": "Half and half; the melody stays in the key.",
+   "intendedSource": "A singer that nobody is.",
+   "expectedBehavior": "Sets Voice Blend 50, Material Singing, Timbre Consistency 45.",
+   "limitations": "Needs a voice in Target B; without one it sounds like Target A alone.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "blend": 50,
+    "material": "Singing",
+    "stability": 45,
+    "similarity": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Between High And Low",
+   "category": "Blend",
+   "description": "The middle of both at your own pitch.",
+   "intendedSource": "One high and one low voice.",
+   "expectedBehavior": "Sets Voice Blend 50, Pitch Mode As Performed, Identity Similarity 95.",
+   "limitations": "Needs a voice in Target B; without one it sounds like Target A alone.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "blend": 50,
+    "pitchMode": "As Performed",
+    "similarity": 95,
+    "formant": 0
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Smaller Throat",
+   "category": "Creative",
+   "description": "The target with formants two semitones higher.",
+   "intendedSource": "Lighter characters.",
+   "expectedBehavior": "Sets Formant Trim 2.",
+   "limitations": "An effect, not a natural voice. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "formant": 2,
+    "similarity": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Larger Throat",
+   "category": "Creative",
+   "description": "The target with formants two semitones lower.",
+   "intendedSource": "Darker characters.",
+   "expectedBehavior": "Sets Formant Trim -2.",
+   "limitations": "An effect, not a natural voice. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "formant": -2,
+    "similarity": 100
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Cartoon",
+   "category": "Creative",
+   "description": "High, small and exaggerated.",
+   "intendedSource": "Bright, fast and small.",
+   "expectedBehavior": "Sets Formant Trim 4.5, Transpose 7, Emotion Preservation 130, Expression Preservation 120.",
+   "limitations": "An effect, not a natural voice. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "formant": 4.5,
+    "transpose": 7,
+    "emotion": 130,
+    "expression": 120
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Monster",
+   "category": "Creative",
+   "description": "Very low and very large.",
+   "intendedSource": "Low, large and rough.",
+   "expectedBehavior": "Sets Formant Trim -5, Transpose -9, Natural Texture 100, Emotion Preservation 120.",
+   "limitations": "An effect, not a natural voice. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "formant": -5,
+    "transpose": -9,
+    "texture": 100,
+    "emotion": 120
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Even Speaker",
+   "category": "Creative",
+   "description": "Loudness and intonation are flattened.",
+   "intendedSource": "Speech without mood.",
+   "expectedBehavior": "Sets Material Speech, Prosody Preservation 20, Expression Preservation 30, Emotion Preservation 0, Vibrato Preservation 0.",
+   "limitations": "An effect, not a natural voice. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "material": "Speech",
+    "prosody": 20,
+    "expression": 30,
+    "emotion": 0,
+    "vibrato": 0
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Exaggerated Drama",
+   "category": "Creative",
+   "description": "Effort and loudness beyond what was performed.",
+   "intendedSource": "Overacting.",
+   "expectedBehavior": "Sets Emotion Preservation 150, Expression Preservation 145, Timbre Consistency 10.",
+   "limitations": "An effect, not a natural voice. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "emotion": 150,
+    "expression": 145,
+    "stability": 10
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Steady Machine",
+   "category": "Creative",
+   "description": "No vibrato, no jitter, no mood.",
+   "intendedSource": "A still, even voice.",
+   "expectedBehavior": "Sets Vibrato Preservation 0, Pitch Preservation 0, Emotion Preservation 0, Expression Preservation 40, Timbre Consistency 90, Natural Texture 20.",
+   "limitations": "An effect, not a natural voice. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "vibrato": 0,
+    "pitchDetail": 0,
+    "emotion": 0,
+    "expression": 40,
+    "stability": 90,
+    "texture": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Mask",
+   "category": "Creative",
+   "description": "Moderate change in pitch and body, words untouched.",
+   "intendedSource": "Hard to recognise, still clear.",
+   "expectedBehavior": "Sets Formant Trim -1.5, Transpose -2, Articulation Preservation 50, Natural Texture 30.",
+   "limitations": "An effect, not a natural voice. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "similarity": 100,
+    "formant": -1.5,
+    "transpose": -2,
+    "articulation": 50,
+    "texture": 30
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Parallel Shadow",
+   "category": "Creative",
+   "description": "Half of the original is mixed in, in time with the conversion.",
+   "intendedSource": "You and the target together.",
+   "expectedBehavior": "Sets Dry / Wet 50, Pitch Mode As Performed.",
+   "limitations": "An effect, not a natural voice. How close it comes depends on the reference: ten seconds are enough to begin, one to three minutes tell more.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "mix": 50,
+    "pitchMode": "As Performed",
+    "similarity": 100
+   }
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+zygote weights 1
+file	natural_v2.safetensors
+page	https://github.com/ZygoteCode/ZYGOTE-VOICE
+url	https://github.com/ZygoteCode/ZYGOTE-VOICE/releases/download/v0.1.0/natural_v2.safetensors
+bytes	1361032424
+sha256	3b7b184fed045d3a8500d8e9e864965fc19e2980a09544c63a79eb506ec28b5c
+licence	GPL-3.0 (Seed-VC, refined); Apache-2.0 (Whisper, CAMPPlus); learnt in part from GTSinger, CC BY-NC-SA 4.0
+size	5386240
+input	look	1 64 128
+output	away	1 64 128
+half	0	57344	doctor.net.into.weight
+half	114688	224	doctor.net.into.bias
+half	118784	57344	doctor.net.all.weight
+half	233472	224	doctor.net.all.bias
+half	237568	224	doctor.net.turns.0.size
+half	241664	1568	doctor.net.turns.0.around.weight
+half	245760	224	doctor.net.turns.0.around.bias
+half	249856	224	doctor.net.turns.0.norm.weight
+half	253952	224	doctor.net.turns.0.norm.bias
+half	258048	150528	doctor.net.turns.0.a.weight
+half	561152	672	doctor.net.turns.0.a.bias
+half	565248	150528	doctor.net.turns.0.b.weight
+half	868352	224	doctor.net.turns.0.b.bias
+half	872448	224	doctor.net.turns.1.size
+half	876544	1568	doctor.net.turns.1.around.weight
+half	880640	224	doctor.net.turns.1.around.bias
+half	884736	224	doctor.net.turns.1.norm.weight
+half	888832	224	doctor.net.turns.1.norm.bias
+half	892928	150528	doctor.net.turns.1.a.weight
+half	1196032	672	doctor.net.turns.1.a.bias
+half	1200128	150528	doctor.net.turns.1.b.weight
+half	1503232	224	doctor.net.turns.1.b.bias
+half	1507328	224	doctor.net.turns.2.size
+half	1511424	1568	doctor.net.turns.2.around.weight
+half	1515520	224	doctor.net.turns.2.around.bias
+half	1519616	224	doctor.net.turns.2.norm.weight
+half	1523712	224	doctor.net.turns.2.norm.bias
+half	1527808	150528	doctor.net.turns.2.a.weight
+half	1830912	672	doctor.net.turns.2.a.bias
+half	1835008	150528	doctor.net.turns.2.b.weight
+half	2138112	224	doctor.net.turns.2.b.bias
+half	2142208	224	doctor.net.turns.3.size
+half	2146304	1568	doctor.net.turns.3.around.weight
+half	2150400	224	doctor.net.turns.3.around.bias
+half	2154496	224	doctor.net.turns.3.norm.weight
+half	2158592	224	doctor.net.turns.3.norm.bias
+half	2162688	150528	doctor.net.turns.3.a.weight
+half	2465792	672	doctor.net.turns.3.a.bias
+half	2469888	150528	doctor.net.turns.3.b.weight
+half	2772992	224	doctor.net.turns.3.b.bias
+half	2777088	224	doctor.net.turns.4.size
+half	2781184	1568	doctor.net.turns.4.around.weight
+half	2785280	224	doctor.net.turns.4.around.bias
+half	2789376	224	doctor.net.turns.4.norm.weight
+half	2793472	224	doctor.net.turns.4.norm.bias
+half	2797568	150528	doctor.net.turns.4.a.weight
+half	3100672	672	doctor.net.turns.4.a.bias
+half	3104768	150528	doctor.net.turns.4.b.weight
+half	3407872	224	doctor.net.turns.4.b.bias
+half	3411968	224	doctor.net.turns.5.size
+half	3416064	1568	doctor.net.turns.5.around.weight
+half	3420160	224	doctor.net.turns.5.around.bias
+half	3424256	224	doctor.net.turns.5.norm.weight
+half	3428352	224	doctor.net.turns.5.norm.bias
+half	3432448	150528	doctor.net.turns.5.a.weight
+half	3735552	672	doctor.net.turns.5.a.bias
+half	3739648	150528	doctor.net.turns.5.b.weight
+half	4042752	224	doctor.net.turns.5.b.bias
+half	4046848	224	doctor.net.turns.6.size
+half	4050944	1568	doctor.net.turns.6.around.weight
+half	4055040	224	doctor.net.turns.6.around.bias
+half	4059136	224	doctor.net.turns.6.norm.weight
+half	4063232	224	doctor.net.turns.6.norm.bias
+half	4067328	150528	doctor.net.turns.6.a.weight
+half	4370432	672	doctor.net.turns.6.a.bias
+half	4374528	150528	doctor.net.turns.6.b.weight
+half	4677632	224	doctor.net.turns.6.b.bias
+half	4681728	224	doctor.net.turns.7.size
+half	4685824	1568	doctor.net.turns.7.around.weight
+half	4689920	224	doctor.net.turns.7.around.bias
+half	4694016	224	doctor.net.turns.7.norm.weight
+half	4698112	224	doctor.net.turns.7.norm.bias
+half	4702208	150528	doctor.net.turns.7.a.weight
+half	5005312	672	doctor.net.turns.7.a.bias
+half	5009408	150528	doctor.net.turns.7.b.weight
+half	5312512	224	doctor.net.turns.7.b.bias
+half	5316608	224	doctor.net.last.weight
+half	5320704	224	doctor.net.last.bias
+half	5324800	28672	doctor.net.out.weight
+half	5382144	128	doctor.net.out.bias

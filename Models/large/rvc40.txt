@@ -1,0 +1,358 @@
+zygote weights 1
+file	a voice of RVC v2 or Applio
+bytes	1
+sha256	0000000000000000000000000000000000000000000000000000000000000000
+size	109964160
+first	0	256	weight.emb_g.weight
+copy	1024	147456	weight.enc_p.emb_phone.weight
+copy	590848	192	weight.enc_p.emb_phone.bias
+copy	591616	49152	weight.enc_p.emb_pitch.weight
+copy	788224	2016	weight.enc_p.encoder.attn_layers.0.emb_rel_k
+copy	796416	2016	weight.enc_p.encoder.attn_layers.0.emb_rel_v
+copy	804608	36864	weight.enc_p.encoder.attn_layers.0.conv_q.weight
+copy	952064	192	weight.enc_p.encoder.attn_layers.0.conv_q.bias
+copy	952832	36864	weight.enc_p.encoder.attn_layers.0.conv_k.weight
+copy	1100288	192	weight.enc_p.encoder.attn_layers.0.conv_k.bias
+copy	1101056	36864	weight.enc_p.encoder.attn_layers.0.conv_v.weight
+copy	1248512	192	weight.enc_p.encoder.attn_layers.0.conv_v.bias
+copy	1249280	36864	weight.enc_p.encoder.attn_layers.0.conv_o.weight
+copy	1396736	192	weight.enc_p.encoder.attn_layers.0.conv_o.bias
+copy	1397504	2016	weight.enc_p.encoder.attn_layers.1.emb_rel_k
+copy	1405696	2016	weight.enc_p.encoder.attn_layers.1.emb_rel_v
+copy	1413888	36864	weight.enc_p.encoder.attn_layers.1.conv_q.weight
+copy	1561344	192	weight.enc_p.encoder.attn_layers.1.conv_q.bias
+copy	1562112	36864	weight.enc_p.encoder.attn_layers.1.conv_k.weight
+copy	1709568	192	weight.enc_p.encoder.attn_layers.1.conv_k.bias
+copy	1710336	36864	weight.enc_p.encoder.attn_layers.1.conv_v.weight
+copy	1857792	192	weight.enc_p.encoder.attn_layers.1.conv_v.bias
+copy	1858560	36864	weight.enc_p.encoder.attn_layers.1.conv_o.weight
+copy	2006016	192	weight.enc_p.encoder.attn_layers.1.conv_o.bias
+copy	2006784	2016	weight.enc_p.encoder.attn_layers.2.emb_rel_k
+copy	2014976	2016	weight.enc_p.encoder.attn_layers.2.emb_rel_v
+copy	2023168	36864	weight.enc_p.encoder.attn_layers.2.conv_q.weight
+copy	2170624	192	weight.enc_p.encoder.attn_layers.2.conv_q.bias
+copy	2171392	36864	weight.enc_p.encoder.attn_layers.2.conv_k.weight
+copy	2318848	192	weight.enc_p.encoder.attn_layers.2.conv_k.bias
+copy	2319616	36864	weight.enc_p.encoder.attn_layers.2.conv_v.weight
+copy	2467072	192	weight.enc_p.encoder.attn_layers.2.conv_v.bias
+copy	2467840	36864	weight.enc_p.encoder.attn_layers.2.conv_o.weight
+copy	2615296	192	weight.enc_p.encoder.attn_layers.2.conv_o.bias
+copy	2616064	2016	weight.enc_p.encoder.attn_layers.3.emb_rel_k
+copy	2624256	2016	weight.enc_p.encoder.attn_layers.3.emb_rel_v
+copy	2632448	36864	weight.enc_p.encoder.attn_layers.3.conv_q.weight
+copy	2779904	192	weight.enc_p.encoder.attn_layers.3.conv_q.bias
+copy	2780672	36864	weight.enc_p.encoder.attn_layers.3.conv_k.weight
+copy	2928128	192	weight.enc_p.encoder.attn_layers.3.conv_k.bias
+copy	2928896	36864	weight.enc_p.encoder.attn_layers.3.conv_v.weight
+copy	3076352	192	weight.enc_p.encoder.attn_layers.3.conv_v.bias
+copy	3077120	36864	weight.enc_p.encoder.attn_layers.3.conv_o.weight
+copy	3224576	192	weight.enc_p.encoder.attn_layers.3.conv_o.bias
+copy	3225344	2016	weight.enc_p.encoder.attn_layers.4.emb_rel_k
+copy	3233536	2016	weight.enc_p.encoder.attn_layers.4.emb_rel_v
+copy	3241728	36864	weight.enc_p.encoder.attn_layers.4.conv_q.weight
+copy	3389184	192	weight.enc_p.encoder.attn_layers.4.conv_q.bias
+copy	3389952	36864	weight.enc_p.encoder.attn_layers.4.conv_k.weight
+copy	3537408	192	weight.enc_p.encoder.attn_layers.4.conv_k.bias
+copy	3538176	36864	weight.enc_p.encoder.attn_layers.4.conv_v.weight
+copy	3685632	192	weight.enc_p.encoder.attn_layers.4.conv_v.bias
+copy	3686400	36864	weight.enc_p.encoder.attn_layers.4.conv_o.weight
+copy	3833856	192	weight.enc_p.encoder.attn_layers.4.conv_o.bias
+copy	3834624	2016	weight.enc_p.encoder.attn_layers.5.emb_rel_k
+copy	3842816	2016	weight.enc_p.encoder.attn_layers.5.emb_rel_v
+copy	3851008	36864	weight.enc_p.encoder.attn_layers.5.conv_q.weight
+copy	3998464	192	weight.enc_p.encoder.attn_layers.5.conv_q.bias
+copy	3999232	36864	weight.enc_p.encoder.attn_layers.5.conv_k.weight
+copy	4146688	192	weight.enc_p.encoder.attn_layers.5.conv_k.bias
+copy	4147456	36864	weight.enc_p.encoder.attn_layers.5.conv_v.weight
+copy	4294912	192	weight.enc_p.encoder.attn_layers.5.conv_v.bias
+copy	4295680	36864	weight.enc_p.encoder.attn_layers.5.conv_o.weight
+copy	4443136	192	weight.enc_p.encoder.attn_layers.5.conv_o.bias
+copy	4443904	192	weight.enc_p.encoder.norm_layers_1.0.gamma
+copy	4444672	192	weight.enc_p.encoder.norm_layers_1.0.beta
+copy	4445440	192	weight.enc_p.encoder.norm_layers_1.1.gamma
+copy	4446208	192	weight.enc_p.encoder.norm_layers_1.1.beta
+copy	4446976	192	weight.enc_p.encoder.norm_layers_1.2.gamma
+copy	4447744	192	weight.enc_p.encoder.norm_layers_1.2.beta
+copy	4448512	192	weight.enc_p.encoder.norm_layers_1.3.gamma
+copy	4449280	192	weight.enc_p.encoder.norm_layers_1.3.beta
+copy	4450048	192	weight.enc_p.encoder.norm_layers_1.4.gamma
+copy	4450816	192	weight.enc_p.encoder.norm_layers_1.4.beta
+copy	4451584	192	weight.enc_p.encoder.norm_layers_1.5.gamma
+copy	4452352	192	weight.enc_p.encoder.norm_layers_1.5.beta
+copy	4453120	442368	weight.enc_p.encoder.ffn_layers.0.conv_1.weight
+copy	6222592	768	weight.enc_p.encoder.ffn_layers.0.conv_1.bias
+copy	6225664	442368	weight.enc_p.encoder.ffn_layers.0.conv_2.weight
+copy	7995136	192	weight.enc_p.encoder.ffn_layers.0.conv_2.bias
+copy	7995904	442368	weight.enc_p.encoder.ffn_layers.1.conv_1.weight
+copy	9765376	768	weight.enc_p.encoder.ffn_layers.1.conv_1.bias
+copy	9768448	442368	weight.enc_p.encoder.ffn_layers.1.conv_2.weight
+copy	11537920	192	weight.enc_p.encoder.ffn_layers.1.conv_2.bias
+copy	11538688	442368	weight.enc_p.encoder.ffn_layers.2.conv_1.weight
+copy	13308160	768	weight.enc_p.encoder.ffn_layers.2.conv_1.bias
+copy	13311232	442368	weight.enc_p.encoder.ffn_layers.2.conv_2.weight
+copy	15080704	192	weight.enc_p.encoder.ffn_layers.2.conv_2.bias
+copy	15081472	442368	weight.enc_p.encoder.ffn_layers.3.conv_1.weight
+copy	16850944	768	weight.enc_p.encoder.ffn_layers.3.conv_1.bias
+copy	16854016	442368	weight.enc_p.encoder.ffn_layers.3.conv_2.weight
+copy	18623488	192	weight.enc_p.encoder.ffn_layers.3.conv_2.bias
+copy	18624256	442368	weight.enc_p.encoder.ffn_layers.4.conv_1.weight
+copy	20393728	768	weight.enc_p.encoder.ffn_layers.4.conv_1.bias
+copy	20396800	442368	weight.enc_p.encoder.ffn_layers.4.conv_2.weight
+copy	22166272	192	weight.enc_p.encoder.ffn_layers.4.conv_2.bias
+copy	22167040	442368	weight.enc_p.encoder.ffn_layers.5.conv_1.weight
+copy	23936512	768	weight.enc_p.encoder.ffn_layers.5.conv_1.bias
+copy	23939584	442368	weight.enc_p.encoder.ffn_layers.5.conv_2.weight
+copy	25709056	192	weight.enc_p.encoder.ffn_layers.5.conv_2.bias
+copy	25709824	192	weight.enc_p.encoder.norm_layers_2.0.gamma
+copy	25710592	192	weight.enc_p.encoder.norm_layers_2.0.beta
+copy	25711360	192	weight.enc_p.encoder.norm_layers_2.1.gamma
+copy	25712128	192	weight.enc_p.encoder.norm_layers_2.1.beta
+copy	25712896	192	weight.enc_p.encoder.norm_layers_2.2.gamma
+copy	25713664	192	weight.enc_p.encoder.norm_layers_2.2.beta
+copy	25714432	192	weight.enc_p.encoder.norm_layers_2.3.gamma
+copy	25715200	192	weight.enc_p.encoder.norm_layers_2.3.beta
+copy	25715968	192	weight.enc_p.encoder.norm_layers_2.4.gamma
+copy	25716736	192	weight.enc_p.encoder.norm_layers_2.4.beta
+copy	25717504	192	weight.enc_p.encoder.norm_layers_2.5.gamma
+copy	25718272	192	weight.enc_p.encoder.norm_layers_2.5.beta
+copy	25719040	73728	weight.enc_p.proj.weight
+copy	26013952	384	weight.enc_p.proj.bias
+copy	26015488	18432	weight.flow.flows.0.pre.weight
+copy	26089216	192	weight.flow.flows.0.pre.bias
+norm	26089984	294912	0	weight.flow.flows.0.enc.cond_layer.weight_v	weight.flow.flows.0.enc.cond_layer.weight_g
+copy	27269632	1152	weight.flow.flows.0.enc.cond_layer.bias
+norm	27277824	368640	0	weight.flow.flows.0.enc.in_layers.0.weight_v	weight.flow.flows.0.enc.in_layers.0.weight_g
+copy	28752384	384	weight.flow.flows.0.enc.in_layers.0.bias
+norm	28753920	368640	0	weight.flow.flows.0.enc.in_layers.1.weight_v	weight.flow.flows.0.enc.in_layers.1.weight_g
+copy	30228480	384	weight.flow.flows.0.enc.in_layers.1.bias
+norm	30230016	368640	0	weight.flow.flows.0.enc.in_layers.2.weight_v	weight.flow.flows.0.enc.in_layers.2.weight_g
+copy	31704576	384	weight.flow.flows.0.enc.in_layers.2.bias
+norm	31706112	73728	0	weight.flow.flows.0.enc.res_skip_layers.0.weight_v	weight.flow.flows.0.enc.res_skip_layers.0.weight_g
+copy	32001024	384	weight.flow.flows.0.enc.res_skip_layers.0.bias
+norm	32002560	73728	0	weight.flow.flows.0.enc.res_skip_layers.1.weight_v	weight.flow.flows.0.enc.res_skip_layers.1.weight_g
+copy	32297472	384	weight.flow.flows.0.enc.res_skip_layers.1.bias
+norm	32299008	36864	0	weight.flow.flows.0.enc.res_skip_layers.2.weight_v	weight.flow.flows.0.enc.res_skip_layers.2.weight_g
+copy	32446464	192	weight.flow.flows.0.enc.res_skip_layers.2.bias
+copy	32447232	18432	weight.flow.flows.0.post.weight
+copy	32520960	96	weight.flow.flows.0.post.bias
+copy	32521344	18432	weight.flow.flows.2.pre.weight
+copy	32595072	192	weight.flow.flows.2.pre.bias
+norm	32595840	294912	0	weight.flow.flows.2.enc.cond_layer.weight_v	weight.flow.flows.2.enc.cond_layer.weight_g
+copy	33775488	1152	weight.flow.flows.2.enc.cond_layer.bias
+norm	33783680	368640	0	weight.flow.flows.2.enc.in_layers.0.weight_v	weight.flow.flows.2.enc.in_layers.0.weight_g
+copy	35258240	384	weight.flow.flows.2.enc.in_layers.0.bias
+norm	35259776	368640	0	weight.flow.flows.2.enc.in_layers.1.weight_v	weight.flow.flows.2.enc.in_layers.1.weight_g
+copy	36734336	384	weight.flow.flows.2.enc.in_layers.1.bias
+norm	36735872	368640	0	weight.flow.flows.2.enc.in_layers.2.weight_v	weight.flow.flows.2.enc.in_layers.2.weight_g
+copy	38210432	384	weight.flow.flows.2.enc.in_layers.2.bias
+norm	38211968	73728	0	weight.flow.flows.2.enc.res_skip_layers.0.weight_v	weight.flow.flows.2.enc.res_skip_layers.0.weight_g
+copy	38506880	384	weight.flow.flows.2.enc.res_skip_layers.0.bias
+norm	38508416	73728	0	weight.flow.flows.2.enc.res_skip_layers.1.weight_v	weight.flow.flows.2.enc.res_skip_layers.1.weight_g
+copy	38803328	384	weight.flow.flows.2.enc.res_skip_layers.1.bias
+norm	38804864	36864	0	weight.flow.flows.2.enc.res_skip_layers.2.weight_v	weight.flow.flows.2.enc.res_skip_layers.2.weight_g
+copy	38952320	192	weight.flow.flows.2.enc.res_skip_layers.2.bias
+copy	38953088	18432	weight.flow.flows.2.post.weight
+copy	39026816	96	weight.flow.flows.2.post.bias
+copy	39027200	18432	weight.flow.flows.4.pre.weight
+copy	39100928	192	weight.flow.flows.4.pre.bias
+norm	39101696	294912	0	weight.flow.flows.4.enc.cond_layer.weight_v	weight.flow.flows.4.enc.cond_layer.weight_g
+copy	40281344	1152	weight.flow.flows.4.enc.cond_layer.bias
+norm	40289536	368640	0	weight.flow.flows.4.enc.in_layers.0.weight_v	weight.flow.flows.4.enc.in_layers.0.weight_g
+copy	41764096	384	weight.flow.flows.4.enc.in_layers.0.bias
+norm	41765632	368640	0	weight.flow.flows.4.enc.in_layers.1.weight_v	weight.flow.flows.4.enc.in_layers.1.weight_g
+copy	43240192	384	weight.flow.flows.4.enc.in_layers.1.bias
+norm	43241728	368640	0	weight.flow.flows.4.enc.in_layers.2.weight_v	weight.flow.flows.4.enc.in_layers.2.weight_g
+copy	44716288	384	weight.flow.flows.4.enc.in_layers.2.bias
+norm	44717824	73728	0	weight.flow.flows.4.enc.res_skip_layers.0.weight_v	weight.flow.flows.4.enc.res_skip_layers.0.weight_g
+copy	45012736	384	weight.flow.flows.4.enc.res_skip_layers.0.bias
+norm	45014272	73728	0	weight.flow.flows.4.enc.res_skip_layers.1.weight_v	weight.flow.flows.4.enc.res_skip_layers.1.weight_g
+copy	45309184	384	weight.flow.flows.4.enc.res_skip_layers.1.bias
+norm	45310720	36864	0	weight.flow.flows.4.enc.res_skip_layers.2.weight_v	weight.flow.flows.4.enc.res_skip_layers.2.weight_g
+copy	45458176	192	weight.flow.flows.4.enc.res_skip_layers.2.bias
+copy	45458944	18432	weight.flow.flows.4.post.weight
+copy	45532672	96	weight.flow.flows.4.post.bias
+copy	45533056	18432	weight.flow.flows.6.pre.weight
+copy	45606784	192	weight.flow.flows.6.pre.bias
+norm	45607552	294912	0	weight.flow.flows.6.enc.cond_layer.weight_v	weight.flow.flows.6.enc.cond_layer.weight_g
+copy	46787200	1152	weight.flow.flows.6.enc.cond_layer.bias
+norm	46795392	368640	0	weight.flow.flows.6.enc.in_layers.0.weight_v	weight.flow.flows.6.enc.in_layers.0.weight_g
+copy	48269952	384	weight.flow.flows.6.enc.in_layers.0.bias
+norm	48271488	368640	0	weight.flow.flows.6.enc.in_layers.1.weight_v	weight.flow.flows.6.enc.in_layers.1.weight_g
+copy	49746048	384	weight.flow.flows.6.enc.in_layers.1.bias
+norm	49747584	368640	0	weight.flow.flows.6.enc.in_layers.2.weight_v	weight.flow.flows.6.enc.in_layers.2.weight_g
+copy	51222144	384	weight.flow.flows.6.enc.in_layers.2.bias
+norm	51223680	73728	0	weight.flow.flows.6.enc.res_skip_layers.0.weight_v	weight.flow.flows.6.enc.res_skip_layers.0.weight_g
+copy	51518592	384	weight.flow.flows.6.enc.res_skip_layers.0.bias
+norm	51520128	73728	0	weight.flow.flows.6.enc.res_skip_layers.1.weight_v	weight.flow.flows.6.enc.res_skip_layers.1.weight_g
+copy	51815040	384	weight.flow.flows.6.enc.res_skip_layers.1.bias
+norm	51816576	36864	0	weight.flow.flows.6.enc.res_skip_layers.2.weight_v	weight.flow.flows.6.enc.res_skip_layers.2.weight_g
+copy	51964032	192	weight.flow.flows.6.enc.res_skip_layers.2.bias
+copy	51964800	18432	weight.flow.flows.6.post.weight
+copy	52038528	96	weight.flow.flows.6.post.bias
+copy	52038912	1	weight.dec.m_source.l_linear.weight
+copy	52038976	1	weight.dec.m_source.l_linear.bias
+copy	52039040	688128	weight.dec.conv_pre.weight
+copy	54791552	512	weight.dec.conv_pre.bias
+copy	54793600	131072	weight.dec.cond.weight
+copy	55317888	512	weight.dec.cond.bias
+norm	55319936	2097152	0	weight.dec.ups.0.weight_v	weight.dec.ups.0.weight_g
+copy	63708544	256	weight.dec.ups.0.bias
+norm	63709568	524288	0	weight.dec.ups.1.weight_v	weight.dec.ups.1.weight_g
+copy	65806720	128	weight.dec.ups.1.bias
+norm	65807232	32768	0	weight.dec.ups.2.weight_v	weight.dec.ups.2.weight_g
+copy	65938304	64	weight.dec.ups.2.bias
+norm	65938560	8192	0	weight.dec.ups.3.weight_v	weight.dec.ups.3.weight_g
+copy	65971328	32	weight.dec.ups.3.bias
+copy	65971456	20480	weight.dec.noise_convs.0.weight
+copy	66053376	256	weight.dec.noise_convs.0.bias
+copy	66054400	1024	weight.dec.noise_convs.1.weight
+copy	66058496	128	weight.dec.noise_convs.1.bias
+copy	66059008	256	weight.dec.noise_convs.2.weight
+copy	66060032	64	weight.dec.noise_convs.2.bias
+copy	66060288	32	weight.dec.noise_convs.3.weight
+copy	66060416	32	weight.dec.noise_convs.3.bias
+norm	66060544	196608	0	weight.dec.resblocks.0.convs1.0.weight_v	weight.dec.resblocks.0.convs1.0.weight_g
+copy	66846976	256	weight.dec.resblocks.0.convs1.0.bias
+norm	66848000	196608	0	weight.dec.resblocks.0.convs1.1.weight_v	weight.dec.resblocks.0.convs1.1.weight_g
+copy	67634432	256	weight.dec.resblocks.0.convs1.1.bias
+norm	67635456	196608	0	weight.dec.resblocks.0.convs1.2.weight_v	weight.dec.resblocks.0.convs1.2.weight_g
+copy	68421888	256	weight.dec.resblocks.0.convs1.2.bias
+norm	68422912	196608	0	weight.dec.resblocks.0.convs2.0.weight_v	weight.dec.resblocks.0.convs2.0.weight_g
+copy	69209344	256	weight.dec.resblocks.0.convs2.0.bias
+norm	69210368	196608	0	weight.dec.resblocks.0.convs2.1.weight_v	weight.dec.resblocks.0.convs2.1.weight_g
+copy	69996800	256	weight.dec.resblocks.0.convs2.1.bias
+norm	69997824	196608	0	weight.dec.resblocks.0.convs2.2.weight_v	weight.dec.resblocks.0.convs2.2.weight_g
+copy	70784256	256	weight.dec.resblocks.0.convs2.2.bias
+norm	70785280	458752	0	weight.dec.resblocks.1.convs1.0.weight_v	weight.dec.resblocks.1.convs1.0.weight_g
+copy	72620288	256	weight.dec.resblocks.1.convs1.0.bias
+norm	72621312	458752	0	weight.dec.resblocks.1.convs1.1.weight_v	weight.dec.resblocks.1.convs1.1.weight_g
+copy	74456320	256	weight.dec.resblocks.1.convs1.1.bias
+norm	74457344	458752	0	weight.dec.resblocks.1.convs1.2.weight_v	weight.dec.resblocks.1.convs1.2.weight_g
+copy	76292352	256	weight.dec.resblocks.1.convs1.2.bias
+norm	76293376	458752	0	weight.dec.resblocks.1.convs2.0.weight_v	weight.dec.resblocks.1.convs2.0.weight_g
+copy	78128384	256	weight.dec.resblocks.1.convs2.0.bias
+norm	78129408	458752	0	weight.dec.resblocks.1.convs2.1.weight_v	weight.dec.resblocks.1.convs2.1.weight_g
+copy	79964416	256	weight.dec.resblocks.1.convs2.1.bias
+norm	79965440	458752	0	weight.dec.resblocks.1.convs2.2.weight_v	weight.dec.resblocks.1.convs2.2.weight_g
+copy	81800448	256	weight.dec.resblocks.1.convs2.2.bias
+norm	81801472	720896	0	weight.dec.resblocks.2.convs1.0.weight_v	weight.dec.resblocks.2.convs1.0.weight_g
+copy	84685056	256	weight.dec.resblocks.2.convs1.0.bias
+norm	84686080	720896	0	weight.dec.resblocks.2.convs1.1.weight_v	weight.dec.resblocks.2.convs1.1.weight_g
+copy	87569664	256	weight.dec.resblocks.2.convs1.1.bias
+norm	87570688	720896	0	weight.dec.resblocks.2.convs1.2.weight_v	weight.dec.resblocks.2.convs1.2.weight_g
+copy	90454272	256	weight.dec.resblocks.2.convs1.2.bias
+norm	90455296	720896	0	weight.dec.resblocks.2.convs2.0.weight_v	weight.dec.resblocks.2.convs2.0.weight_g
+copy	93338880	256	weight.dec.resblocks.2.convs2.0.bias
+norm	93339904	720896	0	weight.dec.resblocks.2.convs2.1.weight_v	weight.dec.resblocks.2.convs2.1.weight_g
+copy	96223488	256	weight.dec.resblocks.2.convs2.1.bias
+norm	96224512	720896	0	weight.dec.resblocks.2.convs2.2.weight_v	weight.dec.resblocks.2.convs2.2.weight_g
+copy	99108096	256	weight.dec.resblocks.2.convs2.2.bias
+norm	99109120	49152	0	weight.dec.resblocks.3.convs1.0.weight_v	weight.dec.resblocks.3.convs1.0.weight_g
+copy	99305728	128	weight.dec.resblocks.3.convs1.0.bias
+norm	99306240	49152	0	weight.dec.resblocks.3.convs1.1.weight_v	weight.dec.resblocks.3.convs1.1.weight_g
+copy	99502848	128	weight.dec.resblocks.3.convs1.1.bias
+norm	99503360	49152	0	weight.dec.resblocks.3.convs1.2.weight_v	weight.dec.resblocks.3.convs1.2.weight_g
+copy	99699968	128	weight.dec.resblocks.3.convs1.2.bias
+norm	99700480	49152	0	weight.dec.resblocks.3.convs2.0.weight_v	weight.dec.resblocks.3.convs2.0.weight_g
+copy	99897088	128	weight.dec.resblocks.3.convs2.0.bias
+norm	99897600	49152	0	weight.dec.resblocks.3.convs2.1.weight_v	weight.dec.resblocks.3.convs2.1.weight_g
+copy	100094208	128	weight.dec.resblocks.3.convs2.1.bias
+norm	100094720	49152	0	weight.dec.resblocks.3.convs2.2.weight_v	weight.dec.resblocks.3.convs2.2.weight_g
+copy	100291328	128	weight.dec.resblocks.3.convs2.2.bias
+norm	100291840	114688	0	weight.dec.resblocks.4.convs1.0.weight_v	weight.dec.resblocks.4.convs1.0.weight_g
+copy	100750592	128	weight.dec.resblocks.4.convs1.0.bias
+norm	100751104	114688	0	weight.dec.resblocks.4.convs1.1.weight_v	weight.dec.resblocks.4.convs1.1.weight_g
+copy	101209856	128	weight.dec.resblocks.4.convs1.1.bias
+norm	101210368	114688	0	weight.dec.resblocks.4.convs1.2.weight_v	weight.dec.resblocks.4.convs1.2.weight_g
+copy	101669120	128	weight.dec.resblocks.4.convs1.2.bias
+norm	101669632	114688	0	weight.dec.resblocks.4.convs2.0.weight_v	weight.dec.resblocks.4.convs2.0.weight_g
+copy	102128384	128	weight.dec.resblocks.4.convs2.0.bias
+norm	102128896	114688	0	weight.dec.resblocks.4.convs2.1.weight_v	weight.dec.resblocks.4.convs2.1.weight_g
+copy	102587648	128	weight.dec.resblocks.4.convs2.1.bias
+norm	102588160	114688	0	weight.dec.resblocks.4.convs2.2.weight_v	weight.dec.resblocks.4.convs2.2.weight_g
+copy	103046912	128	weight.dec.resblocks.4.convs2.2.bias
+norm	103047424	180224	0	weight.dec.resblocks.5.convs1.0.weight_v	weight.dec.resblocks.5.convs1.0.weight_g
+copy	103768320	128	weight.dec.resblocks.5.convs1.0.bias
+norm	103768832	180224	0	weight.dec.resblocks.5.convs1.1.weight_v	weight.dec.resblocks.5.convs1.1.weight_g
+copy	104489728	128	weight.dec.resblocks.5.convs1.1.bias
+norm	104490240	180224	0	weight.dec.resblocks.5.convs1.2.weight_v	weight.dec.resblocks.5.convs1.2.weight_g
+copy	105211136	128	weight.dec.resblocks.5.convs1.2.bias
+norm	105211648	180224	0	weight.dec.resblocks.5.convs2.0.weight_v	weight.dec.resblocks.5.convs2.0.weight_g
+copy	105932544	128	weight.dec.resblocks.5.convs2.0.bias
+norm	105933056	180224	0	weight.dec.resblocks.5.convs2.1.weight_v	weight.dec.resblocks.5.convs2.1.weight_g
+copy	106653952	128	weight.dec.resblocks.5.convs2.1.bias
+norm	106654464	180224	0	weight.dec.resblocks.5.convs2.2.weight_v	weight.dec.resblocks.5.convs2.2.weight_g
+copy	107375360	128	weight.dec.resblocks.5.convs2.2.bias
+norm	107375872	12288	0	weight.dec.resblocks.6.convs1.0.weight_v	weight.dec.resblocks.6.convs1.0.weight_g
+copy	107425024	64	weight.dec.resblocks.6.convs1.0.bias
+norm	107425280	12288	0	weight.dec.resblocks.6.convs1.1.weight_v	weight.dec.resblocks.6.convs1.1.weight_g
+copy	107474432	64	weight.dec.resblocks.6.convs1.1.bias
+norm	107474688	12288	0	weight.dec.resblocks.6.convs1.2.weight_v	weight.dec.resblocks.6.convs1.2.weight_g
+copy	107523840	64	weight.dec.resblocks.6.convs1.2.bias
+norm	107524096	12288	0	weight.dec.resblocks.6.convs2.0.weight_v	weight.dec.resblocks.6.convs2.0.weight_g
+copy	107573248	64	weight.dec.resblocks.6.convs2.0.bias
+norm	107573504	12288	0	weight.dec.resblocks.6.convs2.1.weight_v	weight.dec.resblocks.6.convs2.1.weight_g
+copy	107622656	64	weight.dec.resblocks.6.convs2.1.bias
+norm	107622912	12288	0	weight.dec.resblocks.6.convs2.2.weight_v	weight.dec.resblocks.6.convs2.2.weight_g
+copy	107672064	64	weight.dec.resblocks.6.convs2.2.bias
+norm	107672320	28672	0	weight.dec.resblocks.7.convs1.0.weight_v	weight.dec.resblocks.7.convs1.0.weight_g
+copy	107787008	64	weight.dec.resblocks.7.convs1.0.bias
+norm	107787264	28672	0	weight.dec.resblocks.7.convs1.1.weight_v	weight.dec.resblocks.7.convs1.1.weight_g
+copy	107901952	64	weight.dec.resblocks.7.convs1.1.bias
+norm	107902208	28672	0	weight.dec.resblocks.7.convs1.2.weight_v	weight.dec.resblocks.7.convs1.2.weight_g
+copy	108016896	64	weight.dec.resblocks.7.convs1.2.bias
+norm	108017152	28672	0	weight.dec.resblocks.7.convs2.0.weight_v	weight.dec.resblocks.7.convs2.0.weight_g
+copy	108131840	64	weight.dec.resblocks.7.convs2.0.bias
+norm	108132096	28672	0	weight.dec.resblocks.7.convs2.1.weight_v	weight.dec.resblocks.7.convs2.1.weight_g
+copy	108246784	64	weight.dec.resblocks.7.convs2.1.bias
+norm	108247040	28672	0	weight.dec.resblocks.7.convs2.2.weight_v	weight.dec.resblocks.7.convs2.2.weight_g
+copy	108361728	64	weight.dec.resblocks.7.convs2.2.bias
+norm	108361984	45056	0	weight.dec.resblocks.8.convs1.0.weight_v	weight.dec.resblocks.8.convs1.0.weight_g
+copy	108542208	64	weight.dec.resblocks.8.convs1.0.bias
+norm	108542464	45056	0	weight.dec.resblocks.8.convs1.1.weight_v	weight.dec.resblocks.8.convs1.1.weight_g
+copy	108722688	64	weight.dec.resblocks.8.convs1.1.bias
+norm	108722944	45056	0	weight.dec.resblocks.8.convs1.2.weight_v	weight.dec.resblocks.8.convs1.2.weight_g
+copy	108903168	64	weight.dec.resblocks.8.convs1.2.bias
+norm	108903424	45056	0	weight.dec.resblocks.8.convs2.0.weight_v	weight.dec.resblocks.8.convs2.0.weight_g
+copy	109083648	64	weight.dec.resblocks.8.convs2.0.bias
+norm	109083904	45056	0	weight.dec.resblocks.8.convs2.1.weight_v	weight.dec.resblocks.8.convs2.1.weight_g
+copy	109264128	64	weight.dec.resblocks.8.convs2.1.bias
+norm	109264384	45056	0	weight.dec.resblocks.8.convs2.2.weight_v	weight.dec.resblocks.8.convs2.2.weight_g
+copy	109444608	64	weight.dec.resblocks.8.convs2.2.bias
+norm	109444864	3072	0	weight.dec.resblocks.9.convs1.0.weight_v	weight.dec.resblocks.9.convs1.0.weight_g
+copy	109457152	32	weight.dec.resblocks.9.convs1.0.bias
+norm	109457280	3072	0	weight.dec.resblocks.9.convs1.1.weight_v	weight.dec.resblocks.9.convs1.1.weight_g
+copy	109469568	32	weight.dec.resblocks.9.convs1.1.bias
+norm	109469696	3072	0	weight.dec.resblocks.9.convs1.2.weight_v	weight.dec.resblocks.9.convs1.2.weight_g
+copy	109481984	32	weight.dec.resblocks.9.convs1.2.bias
+norm	109482112	3072	0	weight.dec.resblocks.9.convs2.0.weight_v	weight.dec.resblocks.9.convs2.0.weight_g
+copy	109494400	32	weight.dec.resblocks.9.convs2.0.bias
+norm	109494528	3072	0	weight.dec.resblocks.9.convs2.1.weight_v	weight.dec.resblocks.9.convs2.1.weight_g
+copy	109506816	32	weight.dec.resblocks.9.convs2.1.bias
+norm	109506944	3072	0	weight.dec.resblocks.9.convs2.2.weight_v	weight.dec.resblocks.9.convs2.2.weight_g
+copy	109519232	32	weight.dec.resblocks.9.convs2.2.bias
+norm	109519360	7168	0	weight.dec.resblocks.10.convs1.0.weight_v	weight.dec.resblocks.10.convs1.0.weight_g
+copy	109548032	32	weight.dec.resblocks.10.convs1.0.bias
+norm	109548160	7168	0	weight.dec.resblocks.10.convs1.1.weight_v	weight.dec.resblocks.10.convs1.1.weight_g
+copy	109576832	32	weight.dec.resblocks.10.convs1.1.bias
+norm	109576960	7168	0	weight.dec.resblocks.10.convs1.2.weight_v	weight.dec.resblocks.10.convs1.2.weight_g
+copy	109605632	32	weight.dec.resblocks.10.convs1.2.bias
+norm	109605760	7168	0	weight.dec.resblocks.10.convs2.0.weight_v	weight.dec.resblocks.10.convs2.0.weight_g
+copy	109634432	32	weight.dec.resblocks.10.convs2.0.bias
+norm	109634560	7168	0	weight.dec.resblocks.10.convs2.1.weight_v	weight.dec.resblocks.10.convs2.1.weight_g
+copy	109663232	32	weight.dec.resblocks.10.convs2.1.bias
+norm	109663360	7168	0	weight.dec.resblocks.10.convs2.2.weight_v	weight.dec.resblocks.10.convs2.2.weight_g
+copy	109692032	32	weight.dec.resblocks.10.convs2.2.bias
+norm	109692160	11264	0	weight.dec.resblocks.11.convs1.0.weight_v	weight.dec.resblocks.11.convs1.0.weight_g
+copy	109737216	32	weight.dec.resblocks.11.convs1.0.bias
+norm	109737344	11264	0	weight.dec.resblocks.11.convs1.1.weight_v	weight.dec.resblocks.11.convs1.1.weight_g
+copy	109782400	32	weight.dec.resblocks.11.convs1.1.bias
+norm	109782528	11264	0	weight.dec.resblocks.11.convs1.2.weight_v	weight.dec.resblocks.11.convs1.2.weight_g
+copy	109827584	32	weight.dec.resblocks.11.convs1.2.bias
+norm	109827712	11264	0	weight.dec.resblocks.11.convs2.0.weight_v	weight.dec.resblocks.11.convs2.0.weight_g
+copy	109872768	32	weight.dec.resblocks.11.convs2.0.bias
+norm	109872896	11264	0	weight.dec.resblocks.11.convs2.1.weight_v	weight.dec.resblocks.11.convs2.1.weight_g
+copy	109917952	32	weight.dec.resblocks.11.convs2.1.bias
+norm	109918080	11264	0	weight.dec.resblocks.11.convs2.2.weight_v	weight.dec.resblocks.11.convs2.2.weight_g
+copy	109963136	32	weight.dec.resblocks.11.convs2.2.bias
+copy	109963264	224	weight.dec.conv_post.weight

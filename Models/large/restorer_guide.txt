@@ -1,0 +1,32 @@
+zygote weights 1
+file	natural_v2.safetensors
+page	https://github.com/ZygoteCode/ZYGOTE-VOICE
+url	https://github.com/ZygoteCode/ZYGOTE-VOICE/releases/download/v0.1.0/natural_v2.safetensors
+bytes	1361032424
+sha256	3b7b184fed045d3a8500d8e9e864965fc19e2980a09544c63a79eb506ec28b5c
+licence	GPL-3.0 (Seed-VC, refined); Apache-2.0 (Whisper, CAMPPlus); learnt in part from GTSinger, CC BY-NC-SA 4.0
+size	16965632
+input	said	1 64 768
+input	note	1 64
+output	told	1 64 768
+half	0	589824	restorer_guide.net.into.weight
+half	1179648	768	restorer_guide.net.into.bias
+half	1183744	196608	restorer_guide.net.notes.weight
+half	1576960	1769472	restorer_guide.net.net.0.weight
+half	5115904	768	restorer_guide.net.net.0.bias
+half	5120000	768	restorer_guide.net.net.1.weight
+half	5124096	768	restorer_guide.net.net.1.bias
+half	5128192	1769472	restorer_guide.net.net.3.weight
+half	8667136	768	restorer_guide.net.net.3.bias
+half	8671232	768	restorer_guide.net.net.4.weight
+half	8675328	768	restorer_guide.net.net.4.bias
+half	8679424	1769472	restorer_guide.net.net.6.weight
+half	12218368	768	restorer_guide.net.net.6.bias
+half	12222464	768	restorer_guide.net.net.7.weight
+half	12226560	768	restorer_guide.net.net.7.bias
+half	12230656	1769472	restorer_guide.net.net.9.weight
+half	15769600	768	restorer_guide.net.net.9.bias
+half	15773696	768	restorer_guide.net.net.10.weight
+half	15777792	768	restorer_guide.net.net.10.bias
+half	15781888	589824	restorer_guide.net.net.12.weight
+half	16961536	768	restorer_guide.net.net.12.bias

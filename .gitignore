@@ -1,0 +1,33 @@
+# Build output and release packages
+/build/
+/dist/
+CMakeUserPresets.json
+
+# Third-party sources (fetched by scripts/fetch_dependencies.ps1 at pinned versions)
+/External/
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE
+.vs/
+.vscode/
+*.user
+
+# Laboratory: datasets, pre-trained weights, caches, checkpoints and generated audio stay local
+/ML/data/
+/ML/cache/
+/ML/runs/
+/ML/exports/
+/ML/*.log
+/validation/generated/
+# Competitor measurements and raw research notes stay local; the curated documents are in docs/
+/benchmarks/private/
+/docs/research/notes/
+/docs/private/
+
+# Voices are personal data
+*.zvoice
+/ML/competitors/
+/ML/run_*.sh

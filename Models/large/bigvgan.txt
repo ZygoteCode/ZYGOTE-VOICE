@@ -1,0 +1,347 @@
+zygote weights 1
+file	bigvgan_generator.pt
+page	https://huggingface.co/nvidia/bigvgan_v2_44khz_128band_512x
+url	https://huggingface.co/nvidia/bigvgan_v2_44khz_128band_512x/resolve/main/bigvgan_generator.pt
+bytes	489041291
+sha256	d9fe7ec6bd0b44ed9d66973d5012d8181c1570b01e5c72df51973e241dccd357
+licence	MIT
+size	489234432
+input	mel	1 128 32
+output	sound	1 16384
+norm	0	1376256	0	generator.conv_pre.weight_v	generator.conv_pre.weight_g
+copy	5505024	1536	generator.conv_pre.bias
+norm	5513216	18874368	0	generator.ups.0.0.weight_v	generator.ups.0.0.weight_g
+copy	81010688	768	generator.ups.0.0.bias
+norm	81014784	2359296	0	generator.ups.1.0.weight_v	generator.ups.1.0.weight_g
+copy	90451968	384	generator.ups.1.0.bias
+norm	90456064	294912	0	generator.ups.2.0.weight_v	generator.ups.2.0.weight_g
+copy	91635712	192	generator.ups.2.0.bias
+norm	91639808	73728	0	generator.ups.3.0.weight_v	generator.ups.3.0.weight_g
+copy	91934720	96	generator.ups.3.0.bias
+norm	91938816	18432	0	generator.ups.4.0.weight_v	generator.ups.4.0.weight_g
+norm	92012544	4608	0	generator.ups.5.0.weight_v	generator.ups.5.0.weight_g
+norm	92033024	1769472	0	generator.resblocks.0.convs1.0.weight_v	generator.resblocks.0.convs1.0.weight_g
+copy	99110912	768	generator.resblocks.0.convs1.0.bias
+norm	99115008	1769472	0	generator.resblocks.0.convs1.1.weight_v	generator.resblocks.0.convs1.1.weight_g
+copy	106192896	768	generator.resblocks.0.convs1.1.bias
+norm	106196992	1769472	0	generator.resblocks.0.convs1.2.weight_v	generator.resblocks.0.convs1.2.weight_g
+copy	113274880	768	generator.resblocks.0.convs1.2.bias
+norm	113278976	1769472	0	generator.resblocks.0.convs2.0.weight_v	generator.resblocks.0.convs2.0.weight_g
+copy	120356864	768	generator.resblocks.0.convs2.0.bias
+norm	120360960	1769472	0	generator.resblocks.0.convs2.1.weight_v	generator.resblocks.0.convs2.1.weight_g
+copy	127438848	768	generator.resblocks.0.convs2.1.bias
+norm	127442944	1769472	0	generator.resblocks.0.convs2.2.weight_v	generator.resblocks.0.convs2.2.weight_g
+copy	134520832	768	generator.resblocks.0.convs2.2.bias
+copy	134524928	768	generator.resblocks.0.activations.0.act.alpha
+copy	134529024	768	generator.resblocks.0.activations.0.act.beta
+copy	134533120	768	generator.resblocks.0.activations.1.act.alpha
+copy	134537216	768	generator.resblocks.0.activations.1.act.beta
+copy	134541312	768	generator.resblocks.0.activations.2.act.alpha
+copy	134545408	768	generator.resblocks.0.activations.2.act.beta
+copy	134549504	768	generator.resblocks.0.activations.3.act.alpha
+copy	134553600	768	generator.resblocks.0.activations.3.act.beta
+copy	134557696	768	generator.resblocks.0.activations.4.act.alpha
+copy	134561792	768	generator.resblocks.0.activations.4.act.beta
+copy	134565888	768	generator.resblocks.0.activations.5.act.alpha
+copy	134569984	768	generator.resblocks.0.activations.5.act.beta
+norm	134574080	4128768	0	generator.resblocks.1.convs1.0.weight_v	generator.resblocks.1.convs1.0.weight_g
+copy	151089152	768	generator.resblocks.1.convs1.0.bias
+norm	151093248	4128768	0	generator.resblocks.1.convs1.1.weight_v	generator.resblocks.1.convs1.1.weight_g
+copy	167608320	768	generator.resblocks.1.convs1.1.bias
+norm	167612416	4128768	0	generator.resblocks.1.convs1.2.weight_v	generator.resblocks.1.convs1.2.weight_g
+copy	184127488	768	generator.resblocks.1.convs1.2.bias
+norm	184131584	4128768	0	generator.resblocks.1.convs2.0.weight_v	generator.resblocks.1.convs2.0.weight_g
+copy	200646656	768	generator.resblocks.1.convs2.0.bias
+norm	200650752	4128768	0	generator.resblocks.1.convs2.1.weight_v	generator.resblocks.1.convs2.1.weight_g
+copy	217165824	768	generator.resblocks.1.convs2.1.bias
+norm	217169920	4128768	0	generator.resblocks.1.convs2.2.weight_v	generator.resblocks.1.convs2.2.weight_g
+copy	233684992	768	generator.resblocks.1.convs2.2.bias
+copy	233689088	768	generator.resblocks.1.activations.0.act.alpha
+copy	233693184	768	generator.resblocks.1.activations.0.act.beta
+copy	233697280	768	generator.resblocks.1.activations.1.act.alpha
+copy	233701376	768	generator.resblocks.1.activations.1.act.beta
+copy	233705472	768	generator.resblocks.1.activations.2.act.alpha
+copy	233709568	768	generator.resblocks.1.activations.2.act.beta
+copy	233713664	768	generator.resblocks.1.activations.3.act.alpha
+copy	233717760	768	generator.resblocks.1.activations.3.act.beta
+copy	233721856	768	generator.resblocks.1.activations.4.act.alpha
+copy	233725952	768	generator.resblocks.1.activations.4.act.beta
+copy	233730048	768	generator.resblocks.1.activations.5.act.alpha
+copy	233734144	768	generator.resblocks.1.activations.5.act.beta
+norm	233738240	6488064	0	generator.resblocks.2.convs1.0.weight_v	generator.resblocks.2.convs1.0.weight_g
+copy	259690496	768	generator.resblocks.2.convs1.0.bias
+norm	259694592	6488064	0	generator.resblocks.2.convs1.1.weight_v	generator.resblocks.2.convs1.1.weight_g
+copy	285646848	768	generator.resblocks.2.convs1.1.bias
+norm	285650944	6488064	0	generator.resblocks.2.convs1.2.weight_v	generator.resblocks.2.convs1.2.weight_g
+copy	311603200	768	generator.resblocks.2.convs1.2.bias
+norm	311607296	6488064	0	generator.resblocks.2.convs2.0.weight_v	generator.resblocks.2.convs2.0.weight_g
+copy	337559552	768	generator.resblocks.2.convs2.0.bias
+norm	337563648	6488064	0	generator.resblocks.2.convs2.1.weight_v	generator.resblocks.2.convs2.1.weight_g
+copy	363515904	768	generator.resblocks.2.convs2.1.bias
+norm	363520000	6488064	0	generator.resblocks.2.convs2.2.weight_v	generator.resblocks.2.convs2.2.weight_g
+copy	389472256	768	generator.resblocks.2.convs2.2.bias
+copy	389476352	768	generator.resblocks.2.activations.0.act.alpha
+copy	389480448	768	generator.resblocks.2.activations.0.act.beta
+copy	389484544	768	generator.resblocks.2.activations.1.act.alpha
+copy	389488640	768	generator.resblocks.2.activations.1.act.beta
+copy	389492736	768	generator.resblocks.2.activations.2.act.alpha
+copy	389496832	768	generator.resblocks.2.activations.2.act.beta
+copy	389500928	768	generator.resblocks.2.activations.3.act.alpha
+copy	389505024	768	generator.resblocks.2.activations.3.act.beta
+copy	389509120	768	generator.resblocks.2.activations.4.act.alpha
+copy	389513216	768	generator.resblocks.2.activations.4.act.beta
+copy	389517312	768	generator.resblocks.2.activations.5.act.alpha
+copy	389521408	768	generator.resblocks.2.activations.5.act.beta
+norm	389525504	442368	0	generator.resblocks.3.convs1.0.weight_v	generator.resblocks.3.convs1.0.weight_g
+copy	391294976	384	generator.resblocks.3.convs1.0.bias
+norm	391299072	442368	0	generator.resblocks.3.convs1.1.weight_v	generator.resblocks.3.convs1.1.weight_g
+copy	393068544	384	generator.resblocks.3.convs1.1.bias
+norm	393072640	442368	0	generator.resblocks.3.convs1.2.weight_v	generator.resblocks.3.convs1.2.weight_g
+copy	394842112	384	generator.resblocks.3.convs1.2.bias
+norm	394846208	442368	0	generator.resblocks.3.convs2.0.weight_v	generator.resblocks.3.convs2.0.weight_g
+copy	396615680	384	generator.resblocks.3.convs2.0.bias
+norm	396619776	442368	0	generator.resblocks.3.convs2.1.weight_v	generator.resblocks.3.convs2.1.weight_g
+copy	398389248	384	generator.resblocks.3.convs2.1.bias
+norm	398393344	442368	0	generator.resblocks.3.convs2.2.weight_v	generator.resblocks.3.convs2.2.weight_g
+copy	400162816	384	generator.resblocks.3.convs2.2.bias
+copy	400166912	384	generator.resblocks.3.activations.0.act.alpha
+copy	400171008	384	generator.resblocks.3.activations.0.act.beta
+copy	400175104	384	generator.resblocks.3.activations.1.act.alpha
+copy	400179200	384	generator.resblocks.3.activations.1.act.beta
+copy	400183296	384	generator.resblocks.3.activations.2.act.alpha
+copy	400187392	384	generator.resblocks.3.activations.2.act.beta
+copy	400191488	384	generator.resblocks.3.activations.3.act.alpha
+copy	400195584	384	generator.resblocks.3.activations.3.act.beta
+copy	400199680	384	generator.resblocks.3.activations.4.act.alpha
+copy	400203776	384	generator.resblocks.3.activations.4.act.beta
+copy	400207872	384	generator.resblocks.3.activations.5.act.alpha
+copy	400211968	384	generator.resblocks.3.activations.5.act.beta
+norm	400216064	1032192	0	generator.resblocks.4.convs1.0.weight_v	generator.resblocks.4.convs1.0.weight_g
+copy	404344832	384	generator.resblocks.4.convs1.0.bias
+norm	404348928	1032192	0	generator.resblocks.4.convs1.1.weight_v	generator.resblocks.4.convs1.1.weight_g
+copy	408477696	384	generator.resblocks.4.convs1.1.bias
+norm	408481792	1032192	0	generator.resblocks.4.convs1.2.weight_v	generator.resblocks.4.convs1.2.weight_g
+copy	412610560	384	generator.resblocks.4.convs1.2.bias
+norm	412614656	1032192	0	generator.resblocks.4.convs2.0.weight_v	generator.resblocks.4.convs2.0.weight_g
+copy	416743424	384	generator.resblocks.4.convs2.0.bias
+norm	416747520	1032192	0	generator.resblocks.4.convs2.1.weight_v	generator.resblocks.4.convs2.1.weight_g
+copy	420876288	384	generator.resblocks.4.convs2.1.bias
+norm	420880384	1032192	0	generator.resblocks.4.convs2.2.weight_v	generator.resblocks.4.convs2.2.weight_g
+copy	425009152	384	generator.resblocks.4.convs2.2.bias
+copy	425013248	384	generator.resblocks.4.activations.0.act.alpha
+copy	425017344	384	generator.resblocks.4.activations.0.act.beta
+copy	425021440	384	generator.resblocks.4.activations.1.act.alpha
+copy	425025536	384	generator.resblocks.4.activations.1.act.beta
+copy	425029632	384	generator.resblocks.4.activations.2.act.alpha
+copy	425033728	384	generator.resblocks.4.activations.2.act.beta
+copy	425037824	384	generator.resblocks.4.activations.3.act.alpha
+copy	425041920	384	generator.resblocks.4.activations.3.act.beta
+copy	425046016	384	generator.resblocks.4.activations.4.act.alpha
+copy	425050112	384	generator.resblocks.4.activations.4.act.beta
+copy	425054208	384	generator.resblocks.4.activations.5.act.alpha
+copy	425058304	384	generator.resblocks.4.activations.5.act.beta
+norm	425062400	1622016	0	generator.resblocks.5.convs1.0.weight_v	generator.resblocks.5.convs1.0.weight_g
+copy	431550464	384	generator.resblocks.5.convs1.0.bias
+norm	431554560	1622016	0	generator.resblocks.5.convs1.1.weight_v	generator.resblocks.5.convs1.1.weight_g
+copy	438042624	384	generator.resblocks.5.convs1.1.bias
+norm	438046720	1622016	0	generator.resblocks.5.convs1.2.weight_v	generator.resblocks.5.convs1.2.weight_g
+copy	444534784	384	generator.resblocks.5.convs1.2.bias
+norm	444538880	1622016	0	generator.resblocks.5.convs2.0.weight_v	generator.resblocks.5.convs2.0.weight_g
+copy	451026944	384	generator.resblocks.5.convs2.0.bias
+norm	451031040	1622016	0	generator.resblocks.5.convs2.1.weight_v	generator.resblocks.5.convs2.1.weight_g
+copy	457519104	384	generator.resblocks.5.convs2.1.bias
+norm	457523200	1622016	0	generator.resblocks.5.convs2.2.weight_v	generator.resblocks.5.convs2.2.weight_g
+copy	464011264	384	generator.resblocks.5.convs2.2.bias
+copy	464015360	384	generator.resblocks.5.activations.0.act.alpha
+copy	464019456	384	generator.resblocks.5.activations.0.act.beta
+copy	464023552	384	generator.resblocks.5.activations.1.act.alpha
+copy	464027648	384	generator.resblocks.5.activations.1.act.beta
+copy	464031744	384	generator.resblocks.5.activations.2.act.alpha
+copy	464035840	384	generator.resblocks.5.activations.2.act.beta
+copy	464039936	384	generator.resblocks.5.activations.3.act.alpha
+copy	464044032	384	generator.resblocks.5.activations.3.act.beta
+copy	464048128	384	generator.resblocks.5.activations.4.act.alpha
+copy	464052224	384	generator.resblocks.5.activations.4.act.beta
+copy	464056320	384	generator.resblocks.5.activations.5.act.alpha
+copy	464060416	384	generator.resblocks.5.activations.5.act.beta
+norm	464064512	110592	0	generator.resblocks.6.convs1.0.weight_v	generator.resblocks.6.convs1.0.weight_g
+copy	464506880	192	generator.resblocks.6.convs1.0.bias
+norm	464510976	110592	0	generator.resblocks.6.convs1.1.weight_v	generator.resblocks.6.convs1.1.weight_g
+copy	464953344	192	generator.resblocks.6.convs1.1.bias
+norm	464957440	110592	0	generator.resblocks.6.convs1.2.weight_v	generator.resblocks.6.convs1.2.weight_g
+copy	465399808	192	generator.resblocks.6.convs1.2.bias
+norm	465403904	110592	0	generator.resblocks.6.convs2.0.weight_v	generator.resblocks.6.convs2.0.weight_g
+copy	465846272	192	generator.resblocks.6.convs2.0.bias
+norm	465850368	110592	0	generator.resblocks.6.convs2.1.weight_v	generator.resblocks.6.convs2.1.weight_g
+copy	466292736	192	generator.resblocks.6.convs2.1.bias
+norm	466296832	110592	0	generator.resblocks.6.convs2.2.weight_v	generator.resblocks.6.convs2.2.weight_g
+copy	466739200	192	generator.resblocks.6.convs2.2.bias
+copy	466743296	192	generator.resblocks.6.activations.0.act.alpha
+copy	466747392	192	generator.resblocks.6.activations.0.act.beta
+copy	466751488	192	generator.resblocks.6.activations.1.act.alpha
+copy	466755584	192	generator.resblocks.6.activations.1.act.beta
+copy	466759680	192	generator.resblocks.6.activations.2.act.alpha
+copy	466763776	192	generator.resblocks.6.activations.2.act.beta
+copy	466767872	192	generator.resblocks.6.activations.3.act.alpha
+copy	466771968	192	generator.resblocks.6.activations.3.act.beta
+copy	466776064	192	generator.resblocks.6.activations.4.act.alpha
+copy	466780160	192	generator.resblocks.6.activations.4.act.beta
+copy	466784256	192	generator.resblocks.6.activations.5.act.alpha
+copy	466788352	192	generator.resblocks.6.activations.5.act.beta
+norm	466792448	258048	0	generator.resblocks.7.convs1.0.weight_v	generator.resblocks.7.convs1.0.weight_g
+copy	467824640	192	generator.resblocks.7.convs1.0.bias
+norm	467828736	258048	0	generator.resblocks.7.convs1.1.weight_v	generator.resblocks.7.convs1.1.weight_g
+copy	468860928	192	generator.resblocks.7.convs1.1.bias
+norm	468865024	258048	0	generator.resblocks.7.convs1.2.weight_v	generator.resblocks.7.convs1.2.weight_g
+copy	469897216	192	generator.resblocks.7.convs1.2.bias
+norm	469901312	258048	0	generator.resblocks.7.convs2.0.weight_v	generator.resblocks.7.convs2.0.weight_g
+copy	470933504	192	generator.resblocks.7.convs2.0.bias
+norm	470937600	258048	0	generator.resblocks.7.convs2.1.weight_v	generator.resblocks.7.convs2.1.weight_g
+copy	471969792	192	generator.resblocks.7.convs2.1.bias
+norm	471973888	258048	0	generator.resblocks.7.convs2.2.weight_v	generator.resblocks.7.convs2.2.weight_g
+copy	473006080	192	generator.resblocks.7.convs2.2.bias
+copy	473010176	192	generator.resblocks.7.activations.0.act.alpha
+copy	473014272	192	generator.resblocks.7.activations.0.act.beta
+copy	473018368	192	generator.resblocks.7.activations.1.act.alpha
+copy	473022464	192	generator.resblocks.7.activations.1.act.beta
+copy	473026560	192	generator.resblocks.7.activations.2.act.alpha
+copy	473030656	192	generator.resblocks.7.activations.2.act.beta
+copy	473034752	192	generator.resblocks.7.activations.3.act.alpha
+copy	473038848	192	generator.resblocks.7.activations.3.act.beta
+copy	473042944	192	generator.resblocks.7.activations.4.act.alpha
+copy	473047040	192	generator.resblocks.7.activations.4.act.beta
+copy	473051136	192	generator.resblocks.7.activations.5.act.alpha
+copy	473055232	192	generator.resblocks.7.activations.5.act.beta
+norm	473059328	405504	0	generator.resblocks.8.convs1.0.weight_v	generator.resblocks.8.convs1.0.weight_g
+copy	474681344	192	generator.resblocks.8.convs1.0.bias
+norm	474685440	405504	0	generator.resblocks.8.convs1.1.weight_v	generator.resblocks.8.convs1.1.weight_g
+copy	476307456	192	generator.resblocks.8.convs1.1.bias
+norm	476311552	405504	0	generator.resblocks.8.convs1.2.weight_v	generator.resblocks.8.convs1.2.weight_g
+copy	477933568	192	generator.resblocks.8.convs1.2.bias
+norm	477937664	405504	0	generator.resblocks.8.convs2.0.weight_v	generator.resblocks.8.convs2.0.weight_g
+copy	479559680	192	generator.resblocks.8.convs2.0.bias
+norm	479563776	405504	0	generator.resblocks.8.convs2.1.weight_v	generator.resblocks.8.convs2.1.weight_g
+copy	481185792	192	generator.resblocks.8.convs2.1.bias
+norm	481189888	405504	0	generator.resblocks.8.convs2.2.weight_v	generator.resblocks.8.convs2.2.weight_g
+copy	482811904	192	generator.resblocks.8.convs2.2.bias
+copy	482816000	192	generator.resblocks.8.activations.0.act.alpha
+copy	482820096	192	generator.resblocks.8.activations.0.act.beta
+copy	482824192	192	generator.resblocks.8.activations.1.act.alpha
+copy	482828288	192	generator.resblocks.8.activations.1.act.beta
+copy	482832384	192	generator.resblocks.8.activations.2.act.alpha
+copy	482836480	192	generator.resblocks.8.activations.2.act.beta
+copy	482840576	192	generator.resblocks.8.activations.3.act.alpha
+copy	482844672	192	generator.resblocks.8.activations.3.act.beta
+copy	482848768	192	generator.resblocks.8.activations.4.act.alpha
+copy	482852864	192	generator.resblocks.8.activations.4.act.beta
+copy	482856960	192	generator.resblocks.8.activations.5.act.alpha
+copy	482861056	192	generator.resblocks.8.activations.5.act.beta
+norm	482865152	27648	0	generator.resblocks.9.convs1.0.weight_v	generator.resblocks.9.convs1.0.weight_g
+copy	482975744	96	generator.resblocks.9.convs1.0.bias
+norm	482979840	27648	0	generator.resblocks.9.convs1.1.weight_v	generator.resblocks.9.convs1.1.weight_g
+copy	483090432	96	generator.resblocks.9.convs1.1.bias
+norm	483094528	27648	0	generator.resblocks.9.convs1.2.weight_v	generator.resblocks.9.convs1.2.weight_g
+copy	483205120	96	generator.resblocks.9.convs1.2.bias
+norm	483209216	27648	0	generator.resblocks.9.convs2.0.weight_v	generator.resblocks.9.convs2.0.weight_g
+copy	483319808	96	generator.resblocks.9.convs2.0.bias
+norm	483323904	27648	0	generator.resblocks.9.convs2.1.weight_v	generator.resblocks.9.convs2.1.weight_g
+copy	483434496	96	generator.resblocks.9.convs2.1.bias
+norm	483438592	27648	0	generator.resblocks.9.convs2.2.weight_v	generator.resblocks.9.convs2.2.weight_g
+copy	483549184	96	generator.resblocks.9.convs2.2.bias
+copy	483553280	96	generator.resblocks.9.activations.0.act.alpha
+copy	483557376	96	generator.resblocks.9.activations.0.act.beta
+copy	483561472	96	generator.resblocks.9.activations.1.act.alpha
+copy	483565568	96	generator.resblocks.9.activations.1.act.beta
+copy	483569664	96	generator.resblocks.9.activations.2.act.alpha
+copy	483573760	96	generator.resblocks.9.activations.2.act.beta
+copy	483577856	96	generator.resblocks.9.activations.3.act.alpha
+copy	483581952	96	generator.resblocks.9.activations.3.act.beta
+copy	483586048	96	generator.resblocks.9.activations.4.act.alpha
+copy	483590144	96	generator.resblocks.9.activations.4.act.beta
+copy	483594240	96	generator.resblocks.9.activations.5.act.alpha
+copy	483598336	96	generator.resblocks.9.activations.5.act.beta
+norm	483602432	64512	0	generator.resblocks.10.convs1.0.weight_v	generator.resblocks.10.convs1.0.weight_g
+copy	483860480	96	generator.resblocks.10.convs1.0.bias
+norm	483864576	64512	0	generator.resblocks.10.convs1.1.weight_v	generator.resblocks.10.convs1.1.weight_g
+copy	484122624	96	generator.resblocks.10.convs1.1.bias
+norm	484126720	64512	0	generator.resblocks.10.convs1.2.weight_v	generator.resblocks.10.convs1.2.weight_g
+copy	484384768	96	generator.resblocks.10.convs1.2.bias
+norm	484388864	64512	0	generator.resblocks.10.convs2.0.weight_v	generator.resblocks.10.convs2.0.weight_g
+copy	484646912	96	generator.resblocks.10.convs2.0.bias
+norm	484651008	64512	0	generator.resblocks.10.convs2.1.weight_v	generator.resblocks.10.convs2.1.weight_g
+copy	484909056	96	generator.resblocks.10.convs2.1.bias
+norm	484913152	64512	0	generator.resblocks.10.convs2.2.weight_v	generator.resblocks.10.convs2.2.weight_g
+copy	485171200	96	generator.resblocks.10.convs2.2.bias
+copy	485175296	96	generator.resblocks.10.activations.0.act.alpha
+copy	485179392	96	generator.resblocks.10.activations.0.act.beta
+copy	485183488	96	generator.resblocks.10.activations.1.act.alpha
+copy	485187584	96	generator.resblocks.10.activations.1.act.beta
+copy	485191680	96	generator.resblocks.10.activations.2.act.alpha
+copy	485195776	96	generator.resblocks.10.activations.2.act.beta
+copy	485199872	96	generator.resblocks.10.activations.3.act.alpha
+copy	485203968	96	generator.resblocks.10.activations.3.act.beta
+copy	485208064	96	generator.resblocks.10.activations.4.act.alpha
+copy	485212160	96	generator.resblocks.10.activations.4.act.beta
+copy	485216256	96	generator.resblocks.10.activations.5.act.alpha
+copy	485220352	96	generator.resblocks.10.activations.5.act.beta
+norm	485224448	101376	0	generator.resblocks.11.convs1.0.weight_v	generator.resblocks.11.convs1.0.weight_g
+copy	485629952	96	generator.resblocks.11.convs1.0.bias
+norm	485634048	101376	0	generator.resblocks.11.convs1.1.weight_v	generator.resblocks.11.convs1.1.weight_g
+copy	486039552	96	generator.resblocks.11.convs1.1.bias
+norm	486043648	101376	0	generator.resblocks.11.convs1.2.weight_v	generator.resblocks.11.convs1.2.weight_g
+copy	486449152	96	generator.resblocks.11.convs1.2.bias
+norm	486453248	101376	0	generator.resblocks.11.convs2.0.weight_v	generator.resblocks.11.convs2.0.weight_g
+copy	486858752	96	generator.resblocks.11.convs2.0.bias
+norm	486862848	101376	0	generator.resblocks.11.convs2.1.weight_v	generator.resblocks.11.convs2.1.weight_g
+copy	487268352	96	generator.resblocks.11.convs2.1.bias
+norm	487272448	101376	0	generator.resblocks.11.convs2.2.weight_v	generator.resblocks.11.convs2.2.weight_g
+copy	487677952	96	generator.resblocks.11.convs2.2.bias
+copy	487682048	96	generator.resblocks.11.activations.0.act.alpha
+copy	487686144	96	generator.resblocks.11.activations.0.act.beta
+copy	487690240	96	generator.resblocks.11.activations.1.act.alpha
+copy	487694336	96	generator.resblocks.11.activations.1.act.beta
+copy	487698432	96	generator.resblocks.11.activations.2.act.alpha
+copy	487702528	96	generator.resblocks.11.activations.2.act.beta
+copy	487706624	96	generator.resblocks.11.activations.3.act.alpha
+copy	487710720	96	generator.resblocks.11.activations.3.act.beta
+copy	487714816	96	generator.resblocks.11.activations.4.act.alpha
+copy	487718912	96	generator.resblocks.11.activations.4.act.beta
+copy	487723008	96	generator.resblocks.11.activations.5.act.alpha
+copy	487727104	96	generator.resblocks.11.activations.5.act.beta
+norm	487731200	6912	0	generator.resblocks.12.convs1.0.weight_v	generator.resblocks.12.convs1.0.weight_g
+norm	487759872	6912	0	generator.resblocks.12.convs1.1.weight_v	generator.resblocks.12.convs1.1.weight_g
+norm	487788544	6912	0	generator.resblocks.12.convs1.2.weight_v	generator.resblocks.12.convs1.2.weight_g
+norm	487817216	6912	0	generator.resblocks.12.convs2.0.weight_v	generator.resblocks.12.convs2.0.weight_g
+norm	487845888	6912	0	generator.resblocks.12.convs2.1.weight_v	generator.resblocks.12.convs2.1.weight_g
+norm	487874560	6912	0	generator.resblocks.12.convs2.2.weight_v	generator.resblocks.12.convs2.2.weight_g
+norm	487903232	16128	0	generator.resblocks.13.convs1.0.weight_v	generator.resblocks.13.convs1.0.weight_g
+norm	487968768	16128	0	generator.resblocks.13.convs1.1.weight_v	generator.resblocks.13.convs1.1.weight_g
+norm	488034304	16128	0	generator.resblocks.13.convs1.2.weight_v	generator.resblocks.13.convs1.2.weight_g
+norm	488099840	16128	0	generator.resblocks.13.convs2.0.weight_v	generator.resblocks.13.convs2.0.weight_g
+norm	488165376	16128	0	generator.resblocks.13.convs2.1.weight_v	generator.resblocks.13.convs2.1.weight_g
+norm	488230912	16128	0	generator.resblocks.13.convs2.2.weight_v	generator.resblocks.13.convs2.2.weight_g
+norm	488296448	25344	0	generator.resblocks.14.convs1.0.weight_v	generator.resblocks.14.convs1.0.weight_g
+norm	488398848	25344	0	generator.resblocks.14.convs1.1.weight_v	generator.resblocks.14.convs1.1.weight_g
+norm	488501248	25344	0	generator.resblocks.14.convs1.2.weight_v	generator.resblocks.14.convs1.2.weight_g
+norm	488603648	25344	0	generator.resblocks.14.convs2.0.weight_v	generator.resblocks.14.convs2.0.weight_g
+norm	488706048	25344	0	generator.resblocks.14.convs2.1.weight_v	generator.resblocks.14.convs2.1.weight_g
+norm	488808448	25344	0	generator.resblocks.14.convs2.2.weight_v	generator.resblocks.14.convs2.2.weight_g
+norm	488910848	1728	0	generator.resblocks.15.convs1.0.weight_v	generator.resblocks.15.convs1.0.weight_g
+norm	488919040	1728	0	generator.resblocks.15.convs1.1.weight_v	generator.resblocks.15.convs1.1.weight_g
+norm	488927232	1728	0	generator.resblocks.15.convs1.2.weight_v	generator.resblocks.15.convs1.2.weight_g
+norm	488935424	1728	0	generator.resblocks.15.convs2.0.weight_v	generator.resblocks.15.convs2.0.weight_g
+norm	488943616	1728	0	generator.resblocks.15.convs2.1.weight_v	generator.resblocks.15.convs2.1.weight_g
+norm	488951808	1728	0	generator.resblocks.15.convs2.2.weight_v	generator.resblocks.15.convs2.2.weight_g
+norm	488960000	4032	0	generator.resblocks.16.convs1.0.weight_v	generator.resblocks.16.convs1.0.weight_g
+norm	488976384	4032	0	generator.resblocks.16.convs1.1.weight_v	generator.resblocks.16.convs1.1.weight_g
+norm	488992768	4032	0	generator.resblocks.16.convs1.2.weight_v	generator.resblocks.16.convs1.2.weight_g
+norm	489009152	4032	0	generator.resblocks.16.convs2.0.weight_v	generator.resblocks.16.convs2.0.weight_g
+norm	489025536	4032	0	generator.resblocks.16.convs2.1.weight_v	generator.resblocks.16.convs2.1.weight_g
+norm	489041920	4032	0	generator.resblocks.16.convs2.2.weight_v	generator.resblocks.16.convs2.2.weight_g
+norm	489058304	6336	0	generator.resblocks.17.convs1.0.weight_v	generator.resblocks.17.convs1.0.weight_g
+norm	489086976	6336	0	generator.resblocks.17.convs1.1.weight_v	generator.resblocks.17.convs1.1.weight_g
+norm	489115648	6336	0	generator.resblocks.17.convs1.2.weight_v	generator.resblocks.17.convs1.2.weight_g
+norm	489144320	6336	0	generator.resblocks.17.convs2.0.weight_v	generator.resblocks.17.convs2.0.weight_g
+norm	489172992	6336	0	generator.resblocks.17.convs2.1.weight_v	generator.resblocks.17.convs2.1.weight_g
+norm	489201664	6336	0	generator.resblocks.17.convs2.2.weight_v	generator.resblocks.17.convs2.2.weight_g
+norm	489230336	168	0	generator.conv_post.weight_v	generator.conv_post.weight_g

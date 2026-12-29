@@ -1,0 +1,55 @@
+// Single source of truth of every parameter. Included with different macro definitions to build the enumeration, the descriptor
+// table, the plug-in layout, the renderer keys and the documentation. Identifiers never change: hosts store automation by them.
+//
+//   ZV_FLOAT  (Enum, "id", "Name", Section, min, max, default, mid, Unit)   mid: value at half travel (0 = linear)
+//   ZV_CHOICE (Enum, "id", "Name", Section, default, "A|B|C")
+//   ZV_BOOL   (Enum, "id", "Name", Section, default)
+
+// ---- Global ---------------------------------------------------------------------------------------------------------
+ZV_FLOAT  (InputGain,     "inputGain",     "Input",                 Global, -24, 24, 0, 0, Db)
+ZV_FLOAT  (OutputGain,    "outputGain",    "Output",                Global, -24, 24, 0, 0, Db)
+ZV_FLOAT  (Mix,           "mix",           "Dry / Wet",             Global, 0, 100, 100, 0, Percent)
+ZV_CHOICE (Quality,       "quality",       "Quality",               Global, 4, "Live|Balanced|High|Natural Fast|Natural")
+ZV_CHOICE (Material,      "material",      "Material",              Global, 0, "Auto|Speech|Singing")
+ZV_BOOL   (Bypass,        "bypass",        "Bypass",                Global, 0)
+ZV_BOOL   (GainMatch,     "gainMatch",     "Loudness Match",        Global, 0)
+ZV_CHOICE (Monitor,       "monitor",       "Monitor",               Global, 0, "Output|Difference|Harmonics|Noise|Source")
+
+// ---- Restoration -----------------------------------------------------------------------------------------------------
+ZV_BOOL   (RestoreOn,     "restoreOn",     "Restoration",           Restoration, 0)
+ZV_FLOAT  (Restore,       "restore",       "Faithful / Clean",      Restoration, 0, 100, 50, 0, Percent)
+ZV_FLOAT  (Lost,          "lost",          "Missing Bands",         Restoration, 0, 100, 100, 0, Percent)
+ZV_FLOAT  (Enhance,       "enhance",       "Enhance",               Restoration, 0, 100, 0, 0, Percent)
+ZV_BOOL   (SamePerson,    "samePerson",    "Same Person",           Restoration, 0)
+
+// ---- Identity --------------------------------------------------------------------------------------------------------
+ZV_BOOL   (ConvertOn,     "convertOn",     "Voice Change",          Identity, 1)
+ZV_FLOAT  (Similarity,    "similarity",    "Identity Similarity",   Identity, 0, 100, 100, 0, Percent)
+ZV_FLOAT  (Timbre,        "timbre",        "Timbre Adaptation",     Identity, 0, 100, 100, 0, Percent)
+ZV_FLOAT  (Accent,        "accent",        "Accent of the Voice",   Identity, 0, 100, 60, 0, Percent)
+ZV_FLOAT  (Texture,       "texture",       "Natural Texture",       Identity, 0, 100, 85, 0, Percent)
+ZV_FLOAT  (Stability,     "stability",     "Timbre Consistency",    Identity, 0, 100, 0, 0, Percent)
+ZV_FLOAT  (Formant,       "formant",       "Formant Trim",          Identity, -6, 6, 0, 0, Semitones)
+ZV_FLOAT  (Blend,         "blend",         "Voice Blend",           Identity, 0, 100, 0, 0, Percent)
+
+// ---- Pitch -----------------------------------------------------------------------------------------------------------
+ZV_CHOICE (PitchMode,     "pitchMode",     "Pitch Mode",            Pitch, 0, "Match Voice|Match Octave|As Performed")
+ZV_FLOAT  (Transpose,     "transpose",     "Transpose",             Pitch, -24, 24, 0, 0, Semitones)
+ZV_FLOAT  (PitchDetail,   "pitchDetail",   "Pitch Preservation",    Pitch, 0, 100, 100, 0, Percent)
+ZV_FLOAT  (Prosody,       "prosody",       "Prosody Preservation",  Pitch, 0, 100, 100, 0, Percent)
+ZV_BOOL   (MelodyLock,    "melodyLock",    "Melody Preservation",   Pitch, 1)
+ZV_FLOAT  (Vibrato,       "vibrato",       "Vibrato Preservation",  Pitch, 0, 200, 100, 0, Percent)
+
+// ---- Performance -----------------------------------------------------------------------------------------------------
+ZV_FLOAT  (Emotion,       "emotion",       "Emotion Preservation",  Performance, 0, 150, 100, 0, Percent)
+ZV_FLOAT  (Expression,    "expression",    "Expression Preservation", Performance, 0, 150, 100, 0, Percent)
+ZV_FLOAT  (Articulation,  "articulation",  "Articulation Preservation", Performance, 0, 100, 0, 0, Percent)
+ZV_FLOAT  (Breath,        "breath",        "Breath Preservation",   Performance, 0, 100, 30, 0, Percent)
+ZV_FLOAT  (Register,      "register",      "Register Preservation", Performance, 0, 100, 100, 0, Percent)
+
+// ---- Second lane -----------------------------------------------------------------------------------------------------
+ZV_BOOL   (LayerOn,       "layerOn",       "Second Lane",           Lane, 0)
+ZV_FLOAT  (LayerLevel,    "layerLevel",    "Level",                 Lane, -48, 6, -6, -12, Db)
+ZV_FLOAT  (LayerPan,      "layerPan",      "Pan",                   Lane, -100, 100, 0, 0, Percent)
+ZV_FLOAT  (LayerPitch,    "layerPitch",    "Transpose",             Lane, -24, 24, 0, 0, Semitones)
+ZV_FLOAT  (LayerDelay,    "layerDelay",    "Delay",                 Lane, 0, 60, 0, 0, Ms)
