@@ -1357,3 +1357,15 @@ Il motore è lo stesso; la perdita era tutta nel modo di trovare la tonalità. A
 | **scelta al primo suono, poi corretta solo nelle pause** | 0,8; 0,8; 1,3 | 7; 5; 0 |
 
 Dopo otto secondi di voce la tonalità è ferma, e la volta dopo la sessione la sa già.
+
+## 54. Il restauro dal vivo col motore del plug-in (29 dicembre, 13:13-13:35)
+
+Al punto 51 l'esame l'ha fatto il laboratorio, e solo con i pezzi grandi. Le stesse 24 registrazioni di tablet e telefoni con il motore in C++, scheda e 16 bit, tutti e due i pezzi:
+
+| | NISQA | UTMOS | rumore | persona | lettere sbagliate | suoni sbagliati |
+|---|---|---|---|---|---|---|
+| laboratorio, Natural | 3,44 | 3,28 | 4,21 | 0,634 | 6,9 % | 10,4 % |
+| **plug-in, Natural** | 3,48 (+0,4) | 3,23 (−1,2) | 4,12 (−2,0) | 0,636 (+0,2) | 9,1 % (+1,0) | 10,9 % (+0,4) |
+| **plug-in, Natural Fast** | 3,36 (−0,8) | 3,06 (−4,2) | 4,14 (−1,3) | 0,626 (−0,7) | 9,8 % (+1,2) | 12,0 % (+1,2) |
+
+(Fra parentesi errori standard contro il laboratorio.) Natural del plug-in è quello del laboratorio; Fast suona un po' meno naturale. Le parole soffrono soprattutto nelle quattro registrazioni fatte su un balcone, con la strada sotto: sono le quattro in cui il giudice le riconosce meno. Un'altra partenza dal rumore sposta la media da 7 a 9 lettere su cento. Nella pagina pubblica ci sono i numeri del plug-in.

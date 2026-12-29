@@ -110,9 +110,11 @@ The restoration, on 24 recordings that tablets and telephones made in real rooms
 | as they were | 2.19 | 1.70 | 0.83 | 1.5 % |
 | files | 3.14 | 3.94 | 0.68 | 4.1 % |
 | files, with the right text | 3.11 | 3.97 | 0.68 | 2.4 % |
-| live | 3.44 | 4.21 | 0.63 | 6.8 % |
+| live, Natural | 3.48 | 4.12 | 0.64 | 9.1 % |
+| live, Natural Fast | 3.36 | 4.14 | 0.63 | 9.8 % |
 
-So it takes the noise away and gives a clean voice, and it pays for that: the person moves a little away, and a few sounds are guessed wrong. That is why it can be told the text. On 69 recordings that we ruined much
+So it takes the noise away and gives a clean voice, and it pays for that: the person moves a little away, and some sounds are guessed wrong, live more than in files, where healthy places stay and the whole sentence
+is heard first. For work that counts use the page FILE, and tell it the text. On 69 recordings that we ruined much
 more, 17.9 letters of 100 are heard wrong without a text, 16.3 with what Whisper writes down, 13.2 with a corrected text; the judge himself misses 15.9 in the good recordings.
 
 Live, measured in the plug-in itself at the pace of the clock, on an RTX 2060, a card of 2019. The voice change and the restoration cost the same, also together:
@@ -124,7 +126,7 @@ Live, measured in the plug-in itself at the pace of the clock, on an RTX 2060, a
 
 A minute of speech as a file takes about a minute and a half.
 
-The marks were given to the laboratory's version of the engine; that of the plug-in gets the same (24 readings live, 4.08 and 4.09). The judges are networks of others, and they are no ears: everything was chosen by
+The marks of the voice change were given to the laboratory's version of the engine; that of the plug-in gets the same (24 readings live, 4.08 and 4.09). The live restoration was marked in the plug-in's own. The judges are networks of others, and they are no ears: everything was chosen by
 listening in the end. All results, including what did not
 work, are in the [results](docs/validation/results.md).
 
