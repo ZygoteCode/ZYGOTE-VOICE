@@ -4,6 +4,7 @@
 #include "UI/Displays.h"
 #include "UI/Pages.h"
 #include "UI/PresetBar.h"
+#include "UI/RvcPage.h"
 #include "UI/VoiceBrowser.h"
 #include "UI/ZygoteLookAndFeel.h"
 
@@ -24,6 +25,7 @@ public:
         Spectrogram,
         Chain,
         File,
+        Rvc,
         Networks,
         Count
     };
@@ -64,6 +66,7 @@ private:
     ui::SpectrogramView spectrogram { feed };
     ui::ChainView chain;
     ui::FileView file;
+    ui::RvcView rvc;
     ui::NetworksView networks;
     View view = View::Voices;
 
@@ -78,7 +81,8 @@ private:
     std::vector<Group> groups;
     juce::Rectangle<int> displayArea, stripArea, voiceArea;
     juce::String stripLeft, stripRight, sourceText;
-    bool natural = false; // the natural engine is chosen: what it does not use is faint
+    bool natural = false, theirs = false; // the natural engine is chosen, or a voice of RVC: what it does not use is faint
+    juce::String rvcShown;
     int historyCount = -1, slowTick = 0, voiceGeneration = -1;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ZygoteVoiceEditor)

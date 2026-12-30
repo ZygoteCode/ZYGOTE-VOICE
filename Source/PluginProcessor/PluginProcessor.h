@@ -74,7 +74,16 @@ public:
     /** Engine voice of a slot, for the file renderer. */
     [[nodiscard]] std::shared_ptr<const voice::VoiceSet> getVoiceSet (voice::VoiceEngine::Slot s) const { return sets[(std::size_t) s]; }
 
-    // ---- the natural engine on the live signal ----
+    // ---- a voice of RVC or Applio, live (Quality: RVC) and for files ----
+    /** The one of this instance; nobody: none is chosen, or it is not on this computer. */
+    [[nodiscard]] std::optional<networks::LargeStore::Voice> getRvcVoice() const { return large->findVoice (rvcVoice); }
+    [[nodiscard]] const juce::String& getRvcVoiceId() const noexcept { return rvcVoice; }
+    /** What a session called it that this computer does not know. */
+    [[nodiscard]] const juce::String& getRvcVoiceName() const noexcept { return rvcName; }
+    void chooseRvcVoice (const juce::String& id);
+    [[nodiscard]] bool wantsRvc() const noexcept { return naturalChosen && rvcChosen; }
+
+    // ---- the natural engine on the live signal, or that voice in its place ----
     /** It is chosen (Quality) and there is something for it to do. */
     [[nodiscard]] bool wantsNatural() const noexcept { return naturalChosen; }
     /** How far it is; why it cannot work, although it is chosen, says the problem. */
@@ -83,7 +92,7 @@ public:
     [[nodiscard]] double usualPitch() noexcept { return natural.getTalk().his[0].load() > 0.0f ? (double) natural.getTalk().his[10].load() : 0.0; }
 
     /** Semitones from the performer to the voice, as the natural engine moves him now. */
-    [[nodiscard]] double movedBy() noexcept { return natural.getTalk().moved.load(); }
+    [[nodiscard]] double movedBy() noexcept { return rvcChosen ? natural.getRvcTalk().moved.load() : natural.getTalk().moved.load(); }
 
     // ---- what is normal for the source ----
     [[nodiscard]] bool hasProfile() const noexcept { return profileKnown[(std::size_t) restored]; }
@@ -121,6 +130,7 @@ private:
     void loadVoice (voice::VoiceEngine::Slot s);
     /** Asks the natural engine for what the settings say now. */
     void updateNatural();
+    [[nodiscard]] std::optional<voices::LiveNatural::Wish> wishForRvc (const voice::ParamSet& p, const networks::LargeStore::Voice& v, juce::String& problem);
 
     juce::AudioProcessorValueTreeState state;
     EditHistory history;
@@ -138,7 +148,8 @@ private:
     voices::FileRenderer renderer;
     voices::SpokenText spoken;
     voices::LiveNatural natural;
-    bool naturalChosen = false;
+    bool naturalChosen = false, rvcChosen = false;
+    juce::String rvcVoice, rvcName; // of its folder; and of itself
     juce::String naturalProblem; // before it is even asked
     int naturalTick = 0;
     std::atomic<bool> lightMute { false };          // the light engine cannot do what the natural one shall: until that is ready there is silence, not the original voice

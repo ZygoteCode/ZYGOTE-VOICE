@@ -1,7 +1,8 @@
 #pragma once
 
 #include "DSP/Engine/VoiceEngine.h"
-#include "Large/Rvc.h"
+#include "Large/Rvc/Cleanup.h"
+#include "Large/Rvc/Rvc.h"
 #include "Voices/SpokenText.h"
 
 #include <juce_audio_formats/juce_audio_formats.h>
@@ -22,7 +23,7 @@ public:
 
     struct Order
     {
-        juce::File input, output;
+        juce::File input, output; // the extension of the output says what is written (SoundFile.h)
         voice::ParamSet parameters;
         std::array<std::shared_ptr<const voice::VoiceSet>, (std::size_t) voice::VoiceEngine::kSlots> voices;
         std::array<voice::QualitySetup, (std::size_t) voice::kNumQualities> setups;
@@ -30,16 +31,19 @@ public:
         std::shared_ptr<const voice::KnownSource> profile;
         bool large = false;
         large::LargeNets::Setup nets; // for the large engine
-        /** A voice of RVC v2 or Applio in place of our own: it speaks what the file says (restored first, if that is wanted), Transpose and Accent of the Voice
-            are its pitch and the share of its index. */
+        /** A voice of RVC or Applio in place of our own: it says what the file says, mended first if that is wanted. Of the parameters only those of its own section count, the levels and Mix. */
         struct Rvc
         {
-            std::filesystem::path folder, index; // graph and weights; or empty
-            large::RvcKind kind;
+            large::RvcVoice voice;
+            large::RvcSettings settings;
+            large::Cleanup cleanup = large::Cleanup::Off;
+            double decibels = 12.0; // that it takes away at the most
+            /** As the parameters have them. */
+            void follow (const voice::ParamSet& p);
         };
         std::shared_ptr<const Rvc> rvc;
         /** The natural engine: a voice file with its recordings. The voice itself says or sings what the file says; Pitch Mode, Transpose, Material, Identity Similarity,
-            Expression, Emotion and Breath Preservation count, the rest of the light engine does not. */
+            Expression, Emotion and Breath Preservation and Volume Envelope count, the rest of the light engine does not. */
         juce::File natural;
         bool himself = false; // the natural engine without another voice: a bad recording is said or sung anew by its own voice, as it is heard in the rest of the recording
         /** What is said in the file, for a restoration with the natural engine. */

@@ -11,6 +11,7 @@ add_executable(zvoice_tests
     Unit/PipelineTests.cpp
     Unit/RepresentationTests.cpp
     Unit/RestoreTests.cpp
+    Unit/RvcTests.cpp
     Unit/ScribeTests.cpp
     Unit/SynthesisTests.cpp
     Unit/WeightTests.cpp

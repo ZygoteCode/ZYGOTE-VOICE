@@ -4,6 +4,7 @@
 #include "Support/Echo.h"
 #include "Support/Networks.h"
 #include "Support/Parrot.h"
+#include "Voices/SoundFile.h"
 
 #include <catch2/catch_session.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -446,7 +447,7 @@ TEST_CASE ("The big networks say where they come from, and only the official fil
     networks::LargeStore::setPlaces (folder, juce::File (ZYGOTE_ORT_LIBRARY));
     {
         networks::LargeStore s;
-        REQUIRE (s.items().size() == 6); // our own two files, for files and live, and four official ones
+        REQUIRE (s.items().size() == 14); // our own two files, for files and live; four official ones, and eight more for voices of RVC
         using Store = networks::LargeStore;
         CHECK (s.engine() == Store::Natural); // what a file gets unless somebody chooses another
         s.setEngine (Store::Large);
@@ -455,7 +456,7 @@ TEST_CASE ("The big networks say where they come from, and only the official fil
             INFO (i.title);
             CHECK (i.purpose.length() > 20);
             CHECK (i.recipe.sha256.size() == 64);
-            CHECK (i.recipe.bytes > 100000000);
+            CHECK (i.recipe.bytes > (i.role[(std::size_t) Store::Rvc] == 3 || i.title == "FCPE" ? 5000000 : 100000000));
             CHECK (juce::URL (juce::String (i.recipe.url)).getScheme() == "https");
             CHECK (i.mayDownload); // their pages state a licence
             CHECK (juce::URL (juce::String (i.recipe.page)).isWellFormed());
@@ -476,6 +477,30 @@ TEST_CASE ("The big networks say where they come from, and only the official fil
         CHECK (s.missing (Store::Light).empty());
         CHECK (s.items()[4].role == std::array<int, 4> { 0, 0, 0, 1 }); // the live engine
         CHECK (s.items()[5].role == std::array<int, 4> { 0, 0, 2, 0 });
+        CHECK (s.items()[5].more.size() == 1); // and what version 1 of RVC listens to
+        CHECK (s.items()[6].title == "FCPE");
+        // Voices of RVC: three networks for most of them, the others only if a setting asks for one.
+        CHECK (s.missing (Store::Rvc).size() == 3);
+        CHECK (s.lacking ({}, Store::Auto, large::PitchEar::Fcpe, false) == std::vector<int> { 5, 6 });
+        CHECK (s.lacking ({}, Store::Spin, large::PitchEar::Swift, true).size() == 2);
+        CHECK (s.lacking ({}, Store::Custom, large::PitchEar::Crepe, false) == std::vector<int> { -1, 7 });
+        {
+            Store::Voice v;
+            v.kind.embedder = "spin-v2";
+            CHECK (Store::embedderOf (v, Store::Auto) == Store::SpinV2);
+            CHECK (Store::embedderOf (v, Store::Korean) == Store::Korean);
+            CHECK (s.forEngine (v, Store::Auto).ear.filename() == "spin_v2");
+            v.kind.version = 1;
+            CHECK (Store::embedderOf (v, Store::Korean) == Store::ContentVec);
+            v.kind = {};
+            v.kind.embedder = "somebody else";
+            CHECK (Store::embedderOf (v, Store::Auto) == Store::ContentVec);
+        }
+        juce::StringArray homes;
+        for (const auto& i : s.items())
+            homes.add (i.home + "/" + juce::String (i.recipe.name));
+        homes.removeDuplicates (true);
+        CHECK (homes.size() == (int) s.items().size()); // nobody lies where somebody else does
         CHECK (s.items()[0].more.size() == 8); // guide, words, print; the twin that mends, its guide, its ear and the one that reads, and who says what is ruined
         CHECK (s.items()[4].more.size() == 3); // the twin that mends, and an ear for each
         for (const int own : { 0, 4 })
@@ -501,8 +526,13 @@ TEST_CASE ("The big networks say where they come from, and only the official fil
             juce::Thread::sleep (10);
         CHECK (s.voiceProblem().isNotEmpty());
         CHECK (s.voices().empty());
-        CHECK (s.chosen() == nullptr);
-        CHECK (s.addIndex (0, nothing).failed());
+        CHECK (s.lastVoice().isEmpty());
+        CHECK (s.addIndex ("nobody", nothing).failed());
+        REQUIRE (s.setCustomEmbedder (nothing));
+        for (int k = 0; k < 500 && s.working() >= 0; ++k)
+            juce::Thread::sleep (10);
+        CHECK (s.voiceProblem().contains ("HuBERT"));
+        CHECK_FALSE (s.hasCustomEmbedder());
         // Another file under the right name.
         const auto wrong = scratch().getChildFile (juce::String (s.items()[1].recipe.file));
         REQUIRE (wrong.replaceWithText ("this is no network"));
@@ -865,6 +895,196 @@ TEST_CASE ("Live the natural engine takes over when it is ready, and everything 
     networks::LargeStore::setPlaces (scratch().getChildFile ("Networks"), juce::File (ZYGOTE_ORT_LIBRARY));
 }
 
+TEST_CASE ("A voice of RVC, live and for files", "[processor][file][rvc]")
+{
+    using Live = voices::LiveNatural::State;
+    using Store = networks::LargeStore;
+    CHECK ((voices::LiveNatural::roomier (0.0, true) == 0.008 && voices::LiveNatural::roomier (0.026, true) == 0.031));
+    const auto folder = scratch().getChildFile ("RvcEcho");
+    const auto home = std::filesystem::path (folder.getFullPathName().toWideCharPointer());
+    test::installRvcEcho (home);
+    Store::setPlaces (folder, juce::File (ZYGOTE_ORT_LIBRARY), true);
+    constexpr double fs = 48000.0;
+    const auto set = [] (ZygoteVoiceProcessor& p, Param which, double value) {
+        auto* r = p.getValueTreeState().getParameter (voice::paramInfo (which).id);
+        r->setValueNotifyingHost (r->convertTo0to1 ((float) value));
+    };
+    const auto settle = [] (ZygoteVoiceProcessor& p) {
+        for (int k = 0; k < 400; ++k)
+        {
+            p.tick();
+            juce::Thread::sleep (10);
+            if (k > 40 && p.getNaturalState().what != Live::Opening)
+                break;
+        }
+        p.tick();
+    };
+
+    SECTION ("everything comes when it was promised, as high as it was asked for")
+    {
+        ZygoteVoiceProcessor p;
+        p.getLargeStore().setCard (-1);
+        REQUIRE (p.getLargeStore().voices().size() == 1);
+        REQUIRE (p.getRvcVoice().has_value()); // a new instance begins with the last one
+        CHECK (p.getRvcVoice()->about() == "Version 2, 48 kHz, HiFi-GAN, 7 epochs, 2 speakers");
+        p.setNonRealtime (true);
+        set (p, Param::Quality, (double) voice::Quality::Rvc);
+        set (p, Param::RvcPitch, 12.0);
+        const double chunk = GENERATE (0.0, 50.0, 250.0);
+        set (p, Param::RvcChunk, chunk);
+        p.prepareToPlay (fs, 480);
+        INFO (p.getNaturalState().problem);
+        REQUIRE (p.wantsRvc());
+        REQUIRE (p.getNaturalState().what == Live::Working);
+        const int late = p.getLatencySamples();
+        CHECK (late < (int) ((0.11 + 0.001 * std::max (30.0, chunk)) * fs)); // the chunk, half a tenth ahead, and the time for the work
+        const auto x = test::bursts (fs, 8.0, false);
+        auto padded = x;
+        padded.resize (x.size() + (std::size_t) late, 0.0f);
+        auto b = stereo (padded);
+        play (p, b, 480);
+        CHECK (p.getLatencySamples() == late);
+        const std::vector<float> y (b.getReadPointer (0) + late, b.getReadPointer (0) + b.getNumSamples());
+        CHECK (std::abs (test::laterBy (x, y, fs, 1.0)) < 0.0151);
+        CHECK (std::abs (p.movedBy() - 12.0) < 0.01);
+        voice::VoiceEngine::Telemetry t;
+        REQUIRE (p.readTelemetry (t));
+        CHECK (t.voice);
+        CHECK_FALSE (t.restoring);
+        // The voice is saved with the session, and a session with one that this computer does not have says so.
+        juce::MemoryBlock saved;
+        p.getStateInformation (saved);
+        ZygoteVoiceProcessor q;
+        q.chooseRvcVoice ({});
+        q.setStateInformation (saved.getData(), (int) saved.getSize());
+        CHECK (q.getRvcVoiceId() == "Echo");
+        CHECK (q.getRvcVoiceName() == "Echo");
+        // Switched off, the original goes through.
+        set (p, Param::ConvertOn, 0.0);
+        p.tick();
+        CHECK_FALSE (p.wantsNatural());
+    }
+    SECTION ("the shortest chunk that this computer holds is found, and remembered")
+    {
+        ZygoteVoiceProcessor p;
+        p.getLargeStore().setCard (-1);
+        set (p, Param::Quality, (double) voice::Quality::Rvc);
+        set (p, Param::RvcEar, (double) large::PitchEar::Swift); // the real one, for it is a part of the plug-in
+        p.prepareToPlay (fs, 480);
+        settle (p);
+        INFO (p.getNaturalState().problem);
+        REQUIRE (p.getNaturalState().what == Live::Working);
+        const int chunk = p.getNaturalState().chunk;
+        CHECK (chunk >= 2);
+        CHECK (chunk <= 30);
+        auto some = stereo (std::vector<float> (4800, 0.0f));
+        play (p, some, 480);
+        p.tick(); // now the host hears of it
+        const int late = p.getLatencySamples();
+        ZygoteVoiceProcessor q;
+        set (q, Param::Quality, (double) voice::Quality::Rvc);
+        set (q, Param::RvcEar, (double) large::PitchEar::Swift);
+        q.setNonRealtime (true); // a file sounds as late as the performance
+        q.prepareToPlay (fs, 480);
+        CHECK (q.getLatencySamples() == late);
+        const auto x = test::singer (fs, 3.0, 220.0);
+        auto b = stereo (x);
+        play (q, b, 480);
+        voice::VoiceEngine::Telemetry t;
+        REQUIRE (q.readTelemetry (t));
+        CHECK (std::abs (t.frame.sourceF0 - 220.0) < 8.0);
+        // Another size of the host's blocks opens it again with another latency.
+        q.prepareToPlay (fs, 2048);
+        CHECK (q.getLatencySamples() > late);
+    }
+    SECTION ("silence stays silence, and what is missing is said")
+    {
+        ZygoteVoiceProcessor p;
+        p.getLargeStore().setCard (-1);
+        p.setNonRealtime (true);
+        set (p, Param::Quality, (double) voice::Quality::Rvc);
+        p.prepareToPlay (fs, 480);
+        REQUIRE (p.getNaturalState().what == Live::Working);
+        std::vector<float> hiss ((std::size_t) fs);
+        for (std::size_t i = 0; i < hiss.size(); ++i)
+            hiss[i] = (i % 7 < 3 ? 1.0f : -1.0f) * 1.0e-4f; // 80 dB below full
+        auto b = stereo (hiss);
+        play (p, b, 480);
+        CHECK (b.getMagnitude (0, b.getNumSamples()) < 1.0e-6f);
+        set (p, Param::RvcEar, (double) large::PitchEar::Crepe);
+        p.tick();
+        for (int k = 0; k < 20; ++k)
+            p.tick();
+        CHECK (p.getNaturalState().what == Live::Failed);
+        CHECK (p.getNaturalState().problem.contains ("networks"));
+        p.chooseRvcVoice ("somebody else");
+        p.tick();
+        CHECK_FALSE (p.wantsNatural()); // nobody there: the original goes through
+        Store& s = p.getLargeStore();
+        s.removeVoice ("nobody");
+        CHECK (s.voices().size() == 1);
+    }
+    SECTION ("whole files, in every format")
+    {
+        const Store s;
+        voices::FileRenderer::Order o;
+        const auto x = test::bursts (44100.0, 6.0, false);
+        o.input = writeWav ("rvc in.wav", x, 44100.0, 2);
+        o.nets = { std::filesystem::path (juce::String (ZYGOTE_ORT_LIBRARY).toWideCharPointer()), home, -1, 4 };
+        o.setups = juce::SharedResourcePointer<networks::NetworkStore>()->setups();
+        auto r = std::make_shared<voices::FileRenderer::Order::Rvc>();
+        r->voice = s.forEngine (s.voices().front(), Store::Auto);
+        o.parameters.set (Param::RvcFilePitch, 12.0);
+        o.parameters.set (Param::RvcFileEnvelope, 0.0);
+        o.parameters.set (Param::OutputGain, -6.0);
+        r->follow (o.parameters);
+        CHECK (r->settings.semitones == 12.0);
+        CHECK (r->settings.index == 0.75);
+        CHECK (r->settings.protect == 0.5);
+        CHECK (r->settings.ear == large::PitchEar::Rmvpe);
+        CHECK (r->settings.envelope == 0.0);
+        o.rvc = r;
+        o.voiceName = "Echo";
+        juce::AudioFormatManager formats;
+        formats.registerBasicFormats();
+        for (const auto& kind : voices::SoundWriter::kinds())
+        {
+            o.output = scratch().getChildFile ("rvc out." + kind);
+            const auto done = voices::FileRenderer::render (o, [] (double) { return true; });
+            INFO (kind << ": " << done.getErrorMessage());
+            REQUIRE (done.wasOk());
+            CHECK (o.output.getSize() > 10000);
+            juce::MemoryBlock bytes;
+            REQUIRE (o.output.loadFileAsData (bytes));
+            const std::string all (static_cast<const char*> (bytes.getData()), bytes.getSize());
+            CHECK (all.find ("AI-converted voice") != std::string::npos); // each of them says so
+            if (kind == "m4a")
+            {
+                CHECK (all.substr (4, 4) == "ftyp");
+                continue;
+            }
+            const std::unique_ptr<juce::AudioFormatReader> in (formats.createReaderFor (o.output));
+            REQUIRE (in != nullptr);
+            CHECK (in->sampleRate == 44100.0);
+            CHECK (std::abs ((double) in->lengthInSamples - (double) x.size()) < (kind == "mp3" ? 5000.0 : 0.5));
+            if (kind == "mp3")
+                continue;
+            juce::AudioBuffer<float> y (2, (int) in->lengthInSamples);
+            in->read (&y, 0, y.getNumSamples(), 0, true, true);
+            CHECK (std::abs (test::laterBy (x, std::vector<float> (y.getReadPointer (0), y.getReadPointer (0) + y.getNumSamples()), 44100.0, 0.5)) < 0.0101);
+            // Volume Envelope at 0: as loud as the original, and then what Output says.
+            double a = 0.0, c = 0.0;
+            for (int i = 44100; i < 5 * 44100; ++i)
+            {
+                a += (double) x[(std::size_t) i] * x[(std::size_t) i];
+                c += (double) y.getSample (0, i) * y.getSample (0, i);
+            }
+            CHECK (std::abs (10.0 * std::log10 (c / a) + 6.0) < 1.5);
+        }
+    }
+    Store::setPlaces (scratch().getChildFile ("Networks"), juce::File (ZYGOTE_ORT_LIBRARY));
+}
+
 TEST_CASE ("Live, in real time, with the real networks", "[.card]")
 {
     // Only with the networks at hand: ZYGOTE_LIVE = their folder, ZYGOTE_CARD = number of the graphics card, ZYGOTE_SAYS and ZYGOTE_VOICE = a performance and a voice, ZYGOTE_OUT = where the result goes, ZYGOTE_SET = "quality=4,restoreOn=1".
@@ -900,7 +1120,20 @@ TEST_CASE ("Live, in real time, with the real networks", "[.card]")
         if (auto* r = p.getValueTreeState().getParameter (s.upToFirstOccurrenceOf ("=", false, false)))
             r->setValueNotifyingHost (r->convertTo0to1 (s.fromFirstOccurrenceOf ("=", false, false).getFloatValue()));
     p.chooseVoice (Slot::TargetA, v.id);
-    constexpr int kBlock = 480;
+    if (env ("ZYGOTE_RVC").isNotEmpty()) // a voice of RVC in its place: a .pth
+    {
+        auto& s = p.getLargeStore();
+        REQUIRE (s.addVoice (juce::File (env ("ZYGOTE_RVC"))));
+        while (s.working() >= 0)
+            juce::Thread::sleep (20);
+        INFO (s.voiceProblem());
+        REQUIRE (s.voiceProblem().isEmpty());
+        if (env ("ZYGOTE_INDEX").isNotEmpty())
+            REQUIRE (s.addIndex (s.lastVoice(), juce::File (env ("ZYGOTE_INDEX"))).wasOk());
+        p.chooseRvcVoice (s.lastVoice());
+        std::printf ("%s: %s\n", p.getRvcVoiceName().toRawUTF8(), p.getRvcVoice()->about().toRawUTF8());
+    }
+    const int kBlock = env ("ZYGOTE_BLOCK").isEmpty() ? 480 : env ("ZYGOTE_BLOCK").getIntValue();
     p.prepareToPlay (fs, kBlock);
     using Clock = std::chrono::steady_clock;
     const auto opened = Clock::now();
@@ -930,6 +1163,8 @@ TEST_CASE ("Live, in real time, with the real networks", "[.card]")
         longest = std::max (longest, std::chrono::duration<double> (Clock::now() - t).count());
     }
     const auto s = p.getNaturalState();
+    if (s.chunk > 0)
+        std::printf ("chunks of %d ms, %.0f ms for the work; ", 10 * s.chunk, 1000.0 * s.allowance);
     std::printf ("opened in %.1f s; latency %.0f ms; works %.0f %% of the time; %.2f s came too late; the longest block of 10 ms took %.2f ms\n", opening, 1000.0 * late / fs, 100.0 * s.load, (double) s.missed / fs, 1000.0 * longest);
     CHECK (s.missed == 0);
     CHECK (longest < 0.005);
@@ -969,7 +1204,7 @@ TEST_CASE ("The networks are loaded, laid down and tried, the way everybody does
     };
     for (const auto& w : juce::StringArray::fromTokens (env ("ZYGOTE_FROM"), ";", {}))
         for (int i = 0; i < (int) s.items().size(); ++i)
-            if (juce::String (s.items()[(std::size_t) i].recipe.name) == w.upToFirstOccurrenceOf ("=", false, false) && ! s.items()[(std::size_t) i].installed)
+            if ((s.items()[(std::size_t) i].part.isEmpty() ? juce::String (s.items()[(std::size_t) i].recipe.name) : s.items()[(std::size_t) i].part) == w.upToFirstOccurrenceOf ("=", false, false) && ! s.items()[(std::size_t) i].installed)
             {
                 REQUIRE (s.install (i, juce::File (w.fromFirstOccurrenceOf ("=", false, false))));
                 wait();
@@ -977,7 +1212,7 @@ TEST_CASE ("The networks are loaded, laid down and tried, the way everybody does
                 CHECK (s.items()[(std::size_t) i].problem.isEmpty());
                 CHECK (s.items()[(std::size_t) i].installed);
             }
-    if (! s.missing (Store::Natural).empty())
+    if (env ("ZYGOTE_ONLY").isEmpty() && ! s.missing (Store::Natural).empty())
     {
         REQUIRE (s.downloadAll (Store::Natural));
         wait();
@@ -986,8 +1221,10 @@ TEST_CASE ("The networks are loaded, laid down and tried, the way everybody does
     {
         INFO (i.title << ": " << i.problem);
         CHECK (i.problem.isEmpty());
-        CHECK ((i.installed || i.role[(std::size_t) Store::Natural] == 0));
+        CHECK ((i.installed || i.role[(std::size_t) Store::Natural] == 0 || env ("ZYGOTE_ONLY").isNotEmpty()));
     }
+    if (env ("ZYGOTE_ONLY").isNotEmpty())
+        return;
     s.setEngine (Store::Natural);
     CHECK (s.ready());
     CHECK (s.canWrite());

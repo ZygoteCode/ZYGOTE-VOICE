@@ -4,6 +4,7 @@ and works out the check answers before it uses anything (docs/architecture/large
 
     python -m zvista.graphs [hubert|bigvgan|rmvpe ...]        (inside ML/; writes ../Models/large/<name>.onnx, .txt and .check)
     python -m zvista.graphs lighter bigvgan           a graph in 16 bits for graphics cards beside the one that is there; the weights stay the same
+    python -m zvista.graphs ears                      what voices of RVC and Applio may have learnt to hear with beside ContentVec: the ears of version 1, and five other networks of the same shape
     python -m zvista.graphs pack <run> [<twin> <ear> <reader> [<called>]]           the four networks of the natural engine that may be passed on, with what the run has learnt, as one file of our own
                                                               (exports/natural_<called or run>.safetensors, half precision), and their tables for this file"""
 import hashlib, sys
@@ -14,7 +15,7 @@ from torch import nn
 
 import torch.nn.functional as F
 
-from . import audio, data, doctor, hubert, rmvpe, seedvc, told, vocoder, whisper
+from . import audio, data, doctor, hubert, pitches, rmvpe, seedvc, told, vocoder, whisper
 
 OUT = audio.ROOT / "Models/large"
 RELEASE = "https://github.com/ZygoteCode/ZYGOTE-VOICE/releases/download/v0.1.0/"  # where our own networks lie; a new version of them gets a new name and the address of its release
@@ -61,6 +62,46 @@ class Pitch(nn.Module):
 
     def forward(self, mel):
         return self.net(mel)
+
+
+class OldPhones(nn.Module):
+    """The same for voices of version 1: 256 numbers of the ninth layer, as RVC has always done it, and then 256 of the last one, as Applio did when it still trained such voices."""
+    def __init__(self, name="contentvec"):
+        super().__init__()
+        self.net, s = hubert.load(name, "cpu"), torch.load(vocoder.PRE / name / "pytorch_model.bin", map_location="cpu", weights_only=True)
+        self.final_proj = nn.Linear(768, 256); self.final_proj.load_state_dict({k: s["final_proj." + k] for k in ("weight", "bias")})
+
+    def forward(self, x):
+        a, b = self.net(x, (9, 12))
+        return torch.cat([self.final_proj(a), self.final_proj(b)], 2)
+
+
+class LightEar(nn.Module):
+    """One of the two in 16 bits. The first filter and its norm over the whole of time stay in 32: a quiet voice squared is nothing in 16."""
+    def __init__(self, m):
+        super().__init__(); n = m.net
+        self.m = m.half(); n.convs[0].float(); n.first.float()
+
+    def forward(self, x):
+        n = self.m.net; h = F.gelu(n.first(n.convs[0](x[:, None]))).half()
+        for c in n.convs[1:]: h = F.gelu(c(h))
+        h = n.project(n.norm(h.transpose(1, 2))); h = n.start(h + F.gelu(n.position(h.transpose(1, 2))[..., :-1]).transpose(1, 2)); out = {}
+        for i, l in enumerate(n.layers, 1): h = l(h); out[i] = h
+        return (torch.cat([self.m.final_proj(out[9]), self.m.final_proj(out[12])], 2) if hasattr(self.m, "final_proj") else h).float()
+
+
+class Fast(nn.Module):
+    """FCPE: the pitch from a mel spectrogram, with nothing but convolutions."""
+    def __init__(self): super().__init__(); self.net = pitches.fcpe()
+
+    def forward(self, mel): return self.net(mel)
+
+
+class Moments(nn.Module):
+    """CREPE: the pitch of moments of 64 ms, one by one."""
+    def __init__(self): super().__init__(); self.net = pitches.crepe()
+
+    def forward(self, moments): return self.net(moments)
 
 
 class Words(nn.Module):
@@ -139,6 +180,8 @@ def official(name):
     """The tensors of the official file under the names that Source/Weights gives them."""
     if "tensors" in FILES[name]: return FILES[name]["tensors"]
     if name == "whisper": return vocoder.safetensors(whisper.DIR / "model.safetensors")
+    if name == "fcpe": return {"model." + k: v for k, v in torch.load(vocoder.PRE / "fcpe/fcpe.pt", map_location="cpu", weights_only=True)["model"].items()}
+    if name == "crepe": return torch.load(vocoder.PRE / "crepe/full.pth", map_location="cpu", weights_only=True)
     if name == "campplus": return {k: v.detach() for k, v in torch.load(vocoder.PRE / "campplus/campplus_cn_common.bin", map_location="cpu", weights_only=True).items()}
     if name in ("guide", "walker"): return {f"net.{a}.{k}": v for a, t in torch.load(vocoder.PRE / "seedvc/svc_44k_v2.pth", map_location="cpu", weights_only=True)["net"].items() if isinstance(t, dict) for k, v in ((k, v.detach()) for k, v in t.items() if torch.is_tensor(v))}
     if name in ("hubert", "contentvec"):
@@ -157,6 +200,10 @@ FILES = {
                     sha256="d9fe7ec6bd0b44ed9d66973d5012d8181c1570b01e5c72df51973e241dccd357", licence="MIT", net=Sound, given="mel", got="sound", steps={"mel": {2: "frames"}, "sound": {1: "samples"}}),
     "rmvpe": dict(file="rmvpe.pt", page="https://huggingface.co/lj1995/VoiceConversionWebUI", url="https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt", bytes=181184272,
                   sha256="6d62215f4306e3ca278246188607209f09af3dc77ed4232efdd069798c4ec193", licence="MIT, as its page states", net=Pitch, given="mel", got="pitch", steps={"mel": {2: "frames"}, "pitch": {1: "frames"}}),
+    "fcpe": dict(file="DDSP_200k.pt", page="https://huggingface.co/ChiTu/FCPE", url="https://huggingface.co/ChiTu/FCPE/resolve/aeec888cd3eecd9a350945205a86340ef9293548/DDSP_200k.pt", bytes=43362881,
+                 sha256="8544427eebbf2baef6213cc9a05057e46961617a8e5bd96975a0d42da6a09059", licence="CC BY-NC-SA 4.0, not for commercial use", net=Fast, given="mel", got="pitch", steps={"mel": {1: "frames"}, "pitch": {1: "frames"}}),
+    "crepe": dict(file="full.pth", page="https://github.com/maxrmorrison/torchcrepe", url="https://raw.githubusercontent.com/maxrmorrison/torchcrepe/745670a18bf8c5f1a2f08c910c72433badde3e08/torchcrepe/assets/full.pth", bytes=88991291,
+                  sha256="133225604dedd2e4005f8bbd1bd0a2ec073ba8b7a6cd31ff6d5edbbfa3539986", licence="MIT", net=Moments, given="moments", got="pitch", steps={"moments": {0: "moments"}, "pitch": {0: "moments"}}),
     "whisper": dict(file="model.safetensors", page="https://huggingface.co/openai/whisper-small", url="https://huggingface.co/openai/whisper-small/resolve/main/model.safetensors", bytes=966995080,
                     sha256="1d7734884874f1a1513ed9aa760a4f8e97aaa02fd6d93a3a85d27b2ae9ca596b", licence="Apache-2.0", net=Words, given="mel", got="words", steps={}, rows=24),
     "campplus": dict(file="campplus_cn_common.bin", page="https://huggingface.co/funasr/campplus", url="https://huggingface.co/funasr/campplus/resolve/main/campplus_cn_common.bin", bytes=28036335,
@@ -165,6 +212,52 @@ FILES = {
                   sha256="42aef93ffe65857c840d270252fa040f7ba04514945ec460f3ac1ac2a96de684", licence="GPL-3.0", net=Guiding, given=("said", "note"), got="told", steps={"said": {1: "frames"}, "note": {1: "frames"}, "told": {1: "frames"}}),
     "walker": dict(file="DiT_seed_v2_uvit_whisper_base_f0_44k_bigvgan_pruned_ft_ema_v2.pth", page="https://huggingface.co/Plachta/Seed-VC", url="https://huggingface.co/Plachta/Seed-VC/resolve/main/DiT_seed_v2_uvit_whisper_base_f0_44k_bigvgan_pruned_ft_ema_v2.pth", bytes=820865494,
                    sha256="42aef93ffe65857c840d270252fa040f7ba04514945ec460f3ac1ac2a96de684", licence="GPL-3.0", net=Walking, given=("x", "known", "said", "voice", "t"), got="way", steps={k: {1: "frames"} for k in ("x", "known", "said", "way")})}
+
+
+APPLIO = "https://huggingface.co/IAHispano/Applio/resolve/fa013c74c160d5d9964da9b128b0485f3312a105/Resources/embedders/"
+EARS = {  # networks of the shape of ContentVec that people have trained voices with: the graph is the same, the numbers are others. {name: (folder of the laboratory, page, address, bytes, fingerprint, licence)}
+    "spin": ("spin", "https://huggingface.co/IAHispano/Applio", APPLIO + "spin/pytorch_model.bin", 378356791, "057f12bfda54e2d486d86a52a3beb2a07c96a888bc6ac0c382c12ac18dbd500c", "MIT, as the page of Applio states"),
+    "spin_v2": ("spin_v2", "https://huggingface.co/dr87/spinv2_rvc", APPLIO + "spin-v2/pytorch_model.bin", 378356791, "9a9ac0be326057b17607a988be497793817f8274e987cf691a1b61192510f823", "MIT"),
+    "hubert_zh": ("hubert_zh", "https://huggingface.co/TencentGameMate/chinese-hubert-base", "https://huggingface.co/TencentGameMate/chinese-hubert-base/resolve/fce0375452b1dd6c080ac3248d423d4d037bc831/pytorch_model.bin", 377552987, "2fefccd26c2794a583b80f6f7210c721873cb7ebae2c1cde3baf9b27855e24d8", "MIT"),
+    "hubert_ja": ("hubert_ja", "https://huggingface.co/rinna/japanese-hubert-base", APPLIO + "japanese_hubert_base/pytorch_model.bin", 377554841, "6c023ccb71e4c2b5a324c94fc5ebe12403d3081c5f370df229892419996fd113", "Apache-2.0"),
+    "hubert_ko": ("hubert_ko", "https://huggingface.co/team-lucid/hubert-base-korean", "https://huggingface.co/team-lucid/hubert-base-korean/resolve/e4d80ff0b7ae7701be69f2f3375316b1c10c4294/pytorch_model.bin", 377554841, "931f6232879f8eadf7dbd9e00e1fa4cac61ad269af89d509b2ed75009b1a02c5", "Apache-2.0")}
+
+
+def ears():
+    """Beside contentvec.onnx, whose weights and table stay as they are: a graph for voices of version 1 (contentvec_old), both in 16 bits for cards, and for the other networks nothing but a table and a check."""
+    import onnx
+    import onnxruntime as ort
+    from onnx import numpy_helper
+    there, x = audio.ROOT / "ML/exports/large", example("contentvec"); pieces = [l.split("\t") for l in (OUT / "contentvec.txt").read_text(encoding="utf-8").splitlines() if l.split("\t")[0] in ("copy", "norm")]
+    base = onnx.load(str(OUT / "contentvec.onnx"), load_external_data=False); at = {i.name: ({e.key: e.value for e in i.external_data}, list(i.dims)) for i in base.graph.initializer if i.external_data}; by_place = {int(p[1]): p for p in pieces}; F_ = FILES["contentvec"]
+    head = lambda size, given, out, f: ["zygote weights 1"] + [f"{k}\t{f[k]}" for k in ("file", "page", "url", "bytes", "sha256", "licence")] + [f"size\t{size}", "input\tsound\t" + " ".join(map(str, given.shape)), "output\tphones\t" + " ".join(map(str, out.shape))]
+    def write(m, light, name, own):
+        """own: {weight: place} of what does not lie in contentvec.weights"""
+        whole = audio.ROOT / f"ML/exports/{name}_whole.onnx"; net = LightEar(m) if light else m
+        with torch.no_grad(): torch.onnx.export(net, (x,), str(whole), input_names=["sound"], output_names=["phones"], dynamic_axes={"sound": {1: "samples"}, "phones": {1: "vectors"}}, opset_version=17, dynamo=False, do_constant_folding=False, training=torch.onnx.TrainingMode.PRESERVE)
+        g = onnx.load(str(whole)); whole.unlink(); casts = []
+        for i in list(g.graph.initializer):
+            n = i.name.removeprefix("m."); size = 4 * int(np.prod(i.dims))
+            if n in at: place, file = int(at[n][0]["offset"]), "contentvec"; assert at[n][1] == list(i.dims), n
+            elif n in own: place, file = own[n], "contentvec_old"
+            else: assert size <= 4 * SMALL, n; continue
+            if i.data_type == onnx.TensorProto.FLOAT16:
+                w = onnx.TensorProto(name=i.name + "_32", data_type=onnx.TensorProto.FLOAT, dims=list(i.dims)); outside(w, place, size, file, False); g.graph.initializer.append(w); g.graph.initializer.remove(i); casts.append(onnx.helper.make_node("Cast", [w.name], [i.name], to=onnx.TensorProto.FLOAT16))
+            else: outside(i, place, size, file, False)
+        [g.graph.node.insert(k, c) for k, c in enumerate(casts)]; [n.ClearField("doc_string") for n in g.graph.node]; g.producer_name = "ZYGOTE VOICE"; f = name + (".live.card.onnx" if light else ".onnx"); onnx.save(g, str(OUT / f)); (there / f).write_bytes((OUT / f).read_bytes()); return f
+    run = lambda f, v: ort.InferenceSession(str(there / f), providers=["CPUExecutionProvider"]).run(None, {"sound": v.numpy()})[0]
+    far = lambda f, want: print(f"{f}: {(OUT / f).stat().st_size / 1e3:.0f} KB, {float(np.sqrt(np.mean((run(f, x) - want) ** 2) / np.mean(want ** 2))):.1e} away", flush=True)
+    m = Phones().eval().requires_grad_(False); want = m(x).numpy(); far(write(m, True, "contentvec", {}), want)
+    own = {"final_proj.weight": 0, "final_proj.bias": -(-4 * 768 * 256 // 4096) * 4096}; m = OldPhones().eval().requires_grad_(False); want = m(x); size = own["final_proj.bias"] + 4096; w = np.zeros(size, np.uint8)
+    for n, a in own.items(): b = dict(m.named_parameters())[n].numpy(); w[a: a + b.nbytes] = np.frombuffer(b.tobytes(), np.uint8)
+    w.tofile(there / "contentvec_old.weights"); f = write(m, False, "contentvec_old", own); far(f, want.numpy())
+    (OUT / "contentvec_old.txt").write_text("\n".join(head(size, x, want, F_) + [f"copy\t{a}\t{dict(m.named_parameters())[n].numel()}\t{n}" for n, a in own.items()]) + "\n", encoding="utf-8"); np.concatenate([x.numpy().ravel(), want.numpy().ravel()]).astype(np.float32).tofile(OUT / "contentvec_old.check"); far(write(m, True, "contentvec_old", own), want.numpy())
+    for name, (folder, page, url, size, sha, licence) in EARS.items():
+        t = torch.load(vocoder.PRE / folder / "pytorch_model.bin", map_location="cpu", weights_only=True); new = lambda k: k.replace("weight_g", "parametrizations.weight.original0").replace("weight_v", "parametrizations.weight.original1") if k not in t else k
+        lines = [[*p[:-(2 if p[0] == "norm" else 1)], *(new(k) for k in p[-(2 if p[0] == "norm" else 1):])] for p in pieces]; assert all(l[-1] in t and t[l[-2] if l[0] == "norm" else l[-1]].numel() == int(l[2]) for l in lines), name
+        m = Phones().eval().requires_grad_(False); m.net = hubert.load(folder, "cpu"); want = m(x); whole = int(next(l.split("\t")[1] for l in (OUT / "contentvec.txt").read_text(encoding="utf-8").splitlines() if l.startswith("size")))
+        (OUT / f"{name}.txt").write_text("\n".join(head(whole, x, want, dict(file="pytorch_model.bin", page=page, url=url, bytes=size, sha256=sha, licence=licence)) + ["\t".join(l) for l in lines]) + "\n", encoding="utf-8")
+        np.concatenate([x.numpy().ravel(), want.numpy().ravel()]).astype(np.float32).tofile(OUT / f"{name}.check"); print(f"{name}: table and check, loudest {float(want.abs().max()):.2f}", flush=True)
 
 
 PACK = ("walker", "guide", "whisper", "campplus")
@@ -219,6 +312,8 @@ def example(name, seen=0, letters=0):
         return torch.from_numpy(0.2 * x[None].astype(np.float32))
     wave = lambda T, n, a, b, up=1.0: torch.from_numpy((up * np.cos(2 * np.pi * (np.arange(n)[None, None] / a + np.arange(T)[None, :, None] / b)) * np.exp(-np.arange(n) / n)[None, None]).astype(np.float32))  # (1, T, n)
     if name == "whisper": return (0.4 * wave(3000, 80, 9.0, 57.0) + 0.1 * wave(3000, 80, 3.3, 411.0)).transpose(1, 2)
+    if name == "fcpe": return wave(64, 128, 9.0, 17.0, 2.5) - 5
+    if name == "crepe": t = np.arange(1024) / 16000; f = 110 * 2 ** (np.arange(8) / 5)[:, None]; x = np.sin(2 * np.pi * f * t) + 0.5 * np.sin(4 * np.pi * f * t + 1) + 0.2 * np.sin(6 * np.pi * f * t + 2); return torch.from_numpy(((x - x.mean(1, keepdims=True)) / x.std(1, keepdims=True, ddof=1)).astype(np.float32))
     if name == "campplus": return 2 * wave(400, 80, 11.0, 23.0) + wave(400, 80, 4.1, 140.0)
     if name == "doctor": return wave(64, 128, 9.0, 17.0, 2.5) - 5
     if name == "guide": return wave(64, 768, 31.0, 19.0), torch.from_numpy((120 + 60 * np.sin(np.arange(64) / 9.0)).astype(np.float32))[None]
@@ -379,5 +474,6 @@ def make(name):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["pack"]: pack(*sys.argv[2:7])
     elif sys.argv[1:2] == ["lighter"]: [lighter(n) for n in sys.argv[2:]]
+    elif sys.argv[1:2] == ["ears"]: ears()
     else:
         for n in sys.argv[1:] or FILES: make(n)

@@ -1,11 +1,12 @@
 #include "Large/LargeEngine.h"
 #include "Large/Recipe.h"
-#include "Large/Rvc.h"
+#include "Large/Rvc/RvcVoice.h"
 #include "Large/Sha256.h"
 #include "Large/Surface.h"
 #include "Support/Networks.h"
 #include "Support/TinyWeights.h"
 
+#include <catch2/generators/catch_generators.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include <cmath>
@@ -333,14 +334,15 @@ TEST_CASE ("What a voice shows beyond its envelopes is learnt from the reference
 
 TEST_CASE ("The index of an RVC voice is read as faiss writes it, and gives the neighbours that faiss gives", "[large][rvc]")
 {
-    constexpr std::size_t D = RvcIndex::kWidth;
+    const std::size_t D = GENERATE (768u, 256u); // version 2 and version 1
+    const int width = (int) D;
     std::vector<std::uint8_t> b;
     const auto put = [&b] (const auto& v) { const auto* p = reinterpret_cast<const std::uint8_t*> (&v); b.insert (b.end(), p, p + sizeof (v)); };
     const auto word = [&b] (const char* s) { b.insert (b.end(), s, s + 4); };
     const auto header = [&] (std::int64_t n) { put ((std::int32_t) D); put (n); put ((std::int64_t) 1 << 20); put ((std::int64_t) 1 << 20); put ((std::uint8_t) 1); put ((std::int32_t) 1); };
     // Every vector is the same number in all places, so distances are easy: 768 times the square of the difference.
     const std::vector<float> list[2] { { 0.0f, 0.1f, 0.2f }, { 5.0f, 5.1f } };
-    const auto row = [&put] (float v) { for (std::size_t c = 0; c < D; ++c) put (v); };
+    const auto row = [&put, D] (float v) { for (std::size_t c = 0; c < D; ++c) put (v); };
     const auto build = [&] (bool sparse) {
         b.clear();
         word ("IwFl"); header (5); put ((std::uint64_t) 2); put ((std::uint64_t) 1);
@@ -362,7 +364,7 @@ TEST_CASE ("The index of an RVC voice is read as faiss writes it, and gives the 
     {
         build (sparse);
         write (file, b);
-        const auto index = RvcIndex::read (file, error);
+        const auto index = RvcIndex::read (file, width, error);
         INFO (error);
         REQUIRE (index != nullptr);
         CHECK (index->size() == 5);
@@ -381,11 +383,32 @@ TEST_CASE ("The index of an RVC voice is read as faiss writes it, and gives the 
         CHECK (std::abs (half[3] - 0.5 * (0.12 + sum / all)) < 1.0e-5);
         index->lean (none.data(), 0.0f);
         CHECK (none[3] == 0.12f);
+        // The live engine asks for the nearest of all: here the second list is so far away that it changes nothing.
+        std::vector<float> two (2 * D, 0.12f);
+        index->leanAll (two.data(), 2, 1.0f);
+        CHECK (std::abs (two[5] - x[17]) < 1.0e-3);
+        CHECK (two[5] == two[D + 5]);
+        CHECK (RvcIndex::read (file, width == 768 ? 256 : 768, error) == nullptr); // of a voice of the other version
+        CHECK (error.find ("version") != std::string::npos);
     }
+    // A small voice has an index without lists.
+    b.clear();
+    word ("IxF2"); header (3); put ((std::uint64_t) (3 * D)); row (0.0f); row (0.1f); row (0.2f);
+    write (file, b);
+    {
+        const auto index = RvcIndex::read (file, width, error);
+        REQUIRE (index != nullptr);
+        std::vector<float> x (D, 0.1f), all = x;
+        index->lean (x.data(), 1.0f);
+        index->leanAll (all.data(), 1, 1.0f);
+        CHECK (std::abs (x[1] - 0.1f) < 1.0e-3f); // it lies on one of them
+        CHECK (std::abs (all[1] - x[1]) < 1.0e-3f);
+    }
+    build (false);
     for (std::size_t at = 0; at < b.size(); at += at < 200 ? 7 : b.size() / 11)
     {
         write (file, { b.begin(), b.begin() + (std::ptrdiff_t) at });
-        CHECK (RvcIndex::read (file, error) == nullptr);
+        CHECK (RvcIndex::read (file, width, error) == nullptr);
     }
     for (const std::size_t at : { std::size_t { 0 }, std::size_t { 4 }, std::size_t { 33 }, std::size_t { 37 } }) // kind, width, distance, lists
     {
@@ -393,7 +416,7 @@ TEST_CASE ("The index of an RVC voice is read as faiss writes it, and gives the 
         bad[at] ^= 0x55;
         bad[at + 1] ^= 0x7f;
         write (file, bad);
-        CHECK (RvcIndex::read (file, error) == nullptr);
+        CHECK (RvcIndex::read (file, width, error) == nullptr);
     }
     CHECK_FALSE (RvcKind::of (file, error)); // an index is no voice
     CHECK_FALSE (error.empty());

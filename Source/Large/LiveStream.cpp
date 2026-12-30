@@ -81,10 +81,10 @@ void Resampler::add (const float* x, std::size_t n, std::vector<float>& out)
     }
 }
 
-int LiveStream::latencyFor (double hostRate, double rate, int step, int reach, double allowance)
+int LiveStream::latencyFor (double hostRate, double rate, int step, int reach, double allowance, double heardRate)
 {
     Resampler in, out;
-    in.prepare (hostRate, rate);
+    in.prepare (hostRate, heardRate > 0.0 ? heardRate : rate);
     out.prepare (rate, hostRate);
     return (int) std::ceil ((step + reach + out.reach()) * (hostRate / rate) + in.reach()) + 2 + (int) std::ceil (allowance * hostRate);
 }
@@ -95,7 +95,7 @@ void LiveStream::start (double hostRate, std::unique_ptr<Moments> m, double allo
     fs = hostRate;
     model = std::move (m);
     slack = (int) std::ceil (allowance * fs);
-    late = latencyFor (fs, model->rate(), model->step(), model->reach(), allowance);
+    late = latencyFor (fs, model->rate(), model->step(), model->reach(), allowance, model->heardRate());
     std::int64_t size = 1;
     while (size < (std::int64_t) (4 * late) + (std::int64_t) (2.0 * fs))
         size *= 2;
@@ -116,6 +116,8 @@ void LiveStream::start (double hostRate, std::unique_ptr<Moments> m, double allo
 void LiveStream::stop()
 {
     ending = true;
+    bell.fetch_add (1, std::memory_order_release);
+    bell.notify_all();
     if (worker.joinable())
         worker.join();
 }
@@ -126,7 +128,12 @@ std::string LiveStream::problem() const
     return trouble;
 }
 
-void LiveStream::reset() noexcept { anew.store (written.load (std::memory_order_relaxed), std::memory_order_release); }
+void LiveStream::reset() noexcept
+{
+    anew.store (written.load (std::memory_order_relaxed), std::memory_order_release);
+    bell.fetch_add (1, std::memory_order_release);
+    bell.notify_one();
+}
 
 void LiveStream::process (const float* in, float* out, int n, bool patient) noexcept
 {
@@ -143,6 +150,8 @@ void LiveStream::process (const float* in, float* out, int n, bool patient) noex
     for (int i = 0; i < n; ++i)
         given[(std::size_t) ((at + i) & mask)] = in[i];
     written.store (at + n, std::memory_order_release);
+    bell.fetch_add (1, std::memory_order_release);
+    bell.notify_one(); // wakes the other thread at once, where a short sleep of its own may last fifteen milliseconds on Windows
     const auto from = at - late, begun = std::max<std::int64_t> (0, anew.load (std::memory_order_acquire));
     if (patient && from + n > begun)
         while (ready.load (std::memory_order_acquire) < from + n && ! failed.load (std::memory_order_acquire) && worker.joinable())
@@ -175,9 +184,9 @@ void LiveStream::work()
 {
     using Clock = std::chrono::steady_clock;
     Resampler in, out;
-    in.prepare (fs, model->rate());
+    in.prepare (fs, model->heardRate());
     out.prepare (model->rate(), fs);
-    const auto step = (std::size_t) model->step(), all = step + (std::size_t) model->reach();
+    const auto step = (std::size_t) model->step(), taking = (std::size_t) model->heardSamples (model->step()), all = taking + (std::size_t) model->heardSamples (model->reach());
     std::vector<float> piece, heard, said (step), result;
     std::int64_t taken = 0, begun = 0, put = 0; // samples of the host that have been taken; where the sound begins; samples that have been made
     double mean = 0.0;
@@ -196,6 +205,7 @@ void LiveStream::work()
     begin (0);
     while (! ending.load (std::memory_order_relaxed))
     {
+        const auto rung = bell.load (std::memory_order_acquire);
         const auto end = written.load (std::memory_order_acquire), fresh = anew.load (std::memory_order_acquire);
         // So far behind that whatever comes next comes too late: it begins again with what is said now. Not while the host waits for it: then nothing is ever too late.
         const bool hopeless = ! waiting.load (std::memory_order_relaxed) && end - put > late + stepOfHost;
@@ -217,7 +227,8 @@ void LiveStream::work()
         }
         if (heard.size() < all)
         {
-            std::this_thread::sleep_for (std::chrono::microseconds (500));
+            if (! ending.load (std::memory_order_relaxed))
+                bell.wait (rung, std::memory_order_acquire);
             continue;
         }
         const auto stopped = [&] {
@@ -230,7 +241,7 @@ void LiveStream::work()
         const auto t = Clock::now();
         if (! model->next (heard.data(), said.data(), error))
             return stopped();
-        heard.erase (heard.begin(), heard.begin() + (std::ptrdiff_t) step);
+        heard.erase (heard.begin(), heard.begin() + (std::ptrdiff_t) taking);
         result.clear();
         out.add (said.data(), step, result);
         for (const float v : result)

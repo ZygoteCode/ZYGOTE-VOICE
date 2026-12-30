@@ -9,6 +9,8 @@ namespace zygote::large
 /** Another sampling rate: windowed sines of 48 zero crossings, nothing above 0.97 of the lower half rate. Sample 0 stays sample 0. sharp: 192 crossings and 0.985,
     for networks that have learnt with everything up to the edge. */
 [[nodiscard]] std::vector<float> resample (const std::vector<float>& x, double from, double to, bool sharp = false);
+/** The same as the resampler does it that RVC and Applio use for their recordings (soxr, very high quality): everything up to 0.911 of the lower half rate, nothing from its end on, 175 dB. */
+[[nodiscard]] std::vector<float> resampleAsSoxr (const std::vector<float>& x, double from, double to);
 /** The rate that a recording is worked on at: its own from 32 kHz on; one of a telephone or a messenger is raised, so that there is room for what it
     lacks. */
 [[nodiscard]] double workingRate (double rate) noexcept;
@@ -26,6 +28,8 @@ struct MelRows
 [[nodiscard]] const std::array<double, 128>& middlesForSound();
 /** What RMVPE reads: 16 kHz, windows of 1024, a row every 10 ms, the first one centred at time 0 (ML/zvista/rmvpe.py). */
 [[nodiscard]] MelRows melForPitch (const std::vector<float>& x);
+/** What FCPE reads: the same places, but every row stands in the middle of its ten milliseconds, over 128 bands after Slaney; x.size() / 160 + 1 of them, the last one twice (ML/zvista/pitches.py). */
+[[nodiscard]] MelRows melForFcpe (const std::vector<float>& x);
 /** What Whisper reads: 16 kHz, 30 s of it from sample `from` on (silence beyond the end), 3000 rows of 10 ms, in its own measure: 80 bands for the small one, 128 for the large one. */
 [[nodiscard]] MelRows melForWords (const std::vector<float>& x, std::size_t from, int bands = 80);
 /** The same for a sound that goes on: half a minute again and again, each a little later than the one before. Only what is new of it is worked out. */

@@ -48,17 +48,25 @@ public:
     bool isInterestedInFileDrag (const juce::StringArray& files) override;
     void filesDropped (const juce::StringArray& files, int, int) override;
     void mouseDrag (const juce::MouseEvent&) override;
+    /** Somebody wants to choose a voice of RVC or change what it does. */
+    std::function<void()> onRvc;
+    /** Another page has chosen the engine. */
+    void followEngine();
 
 private:
     void choose();
     void start (bool onlyWords = false);
+    bool startOne (bool onlyWords);
+    void finished (const juce::Result& r, const juce::File& f);
+    void choosePlace();
+    [[nodiscard]] juce::String nameOfInputs() const;
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
     void askOrLoad (int item);
     [[nodiscard]] juce::String expectation() const;
     ZygoteVoiceProcessor& processor;
     networks::LargeStore& store;
-    juce::TextButton chooseButton { "CHOOSE A FILE..." }, startButton { "CONVERT" }, showButton { "SHOW RESULT" };
-    juce::ComboBox engine, device;
+    juce::TextButton chooseButton { "CHOOSE FILES..." }, startButton { "CONVERT" }, showButton { "SHOW RESULT" }, place, rvcButton { "OPEN THE RVC PAGE" };
+    juce::ComboBox engine, device, kind;
     struct Row // of a big network
     {
         juce::TextButton load, own { "FROM FILE..." }, page { "PAGE" };
@@ -68,12 +76,6 @@ private:
     static constexpr int kEverything = 1000;
     int asking = -1; // the network whose download is waiting for a yes, or all that are missing
     juce::TextButton everything;
-    // Voices of RVC and Applio.
-    juce::ComboBox rvcVoice;
-    juce::TextButton addVoice, addIndex { "ADD INDEX..." }, dropVoice { "REMOVE" };
-    juce::Rectangle<float> rvcArea;
-    bool mayUse = false; // the question whether the voice may be used is on the page
-    void listVoices();
     // What is said in the file, for the restoration.
     juce::TextEditor said;
     juce::ComboBox tongue;
@@ -85,7 +87,10 @@ private:
     void showWords();
     double inputSeconds = 0.0;
     std::unique_ptr<juce::FileChooser> chooser;
-    juce::File input, output;
+    std::vector<juce::File> inputs; // one after the other
+    std::size_t at = 0;             // the one at hand
+    juce::File input, output;       // the first one, whose words may be known; the last result
+    juce::StringArray outputs, failures;
     juce::String message;
     bool wrong = false, dragging = false;
 };

@@ -47,6 +47,7 @@ target_sources(zvoice_plugin_shared INTERFACE
     "${CMAKE_CURRENT_SOURCE_DIR}/UI/Displays.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/UI/Pages.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/UI/PresetBar.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/UI/RvcPage.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/UI/SignalFeed.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/UI/VoiceBrowser.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/UI/ZygoteLookAndFeel.cpp"
@@ -54,6 +55,7 @@ target_sources(zvoice_plugin_shared INTERFACE
     "${CMAKE_CURRENT_SOURCE_DIR}/Voices/FileRenderer.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/Voices/LiveNatural.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/Voices/NaturalVoices.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Voices/SoundFile.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/Voices/SpokenText.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/Voices/VoiceFile.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/Voices/VoiceLibrary.cpp"
@@ -75,6 +77,7 @@ target_link_libraries(zvoice_plugin_shared INTERFACE
     zygote_voice_dsp
     zygote_voice_large
     juce::juce_audio_utils
+    $<$<PLATFORM_ID:Windows>:mfuuid>
     juce::juce_recommended_config_flags
     juce::juce_recommended_warning_flags
 )

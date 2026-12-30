@@ -19,7 +19,10 @@ public:
     [[nodiscard]] virtual double rate() const = 0; // of the sound that it is given and gives
     [[nodiscard]] virtual int step() const = 0;    // samples that it gives at once
     [[nodiscard]] virtual int reach() const = 0;   // samples after these that it has to have heard
-    /** heard: step() + reach() samples, the first one belongs to the first that it gives. said: step() samples. False with a message: it cannot go on. */
+    /** Of the sound that it is given, where that is another one; step() and reach() are then as long in time, and whole numbers of samples. */
+    [[nodiscard]] virtual double heardRate() const { return rate(); }
+    [[nodiscard]] int heardSamples (int samples) const { return (int) (samples * heardRate() / rate() + 0.5); }
+    /** heard: step() + reach() samples (at heardRate()), the first one belongs to the first that it gives. said: step() samples. False with a message: it cannot go on. */
     virtual bool next (const float* heard, float* said, std::string& error) = 0;
     /** What is left to do for the step that next() has just given, and can wait until its sound is on its way. */
     virtual bool settle (std::string&) { return true; }
@@ -61,8 +64,8 @@ public:
 
     /** Samples of the host between what goes in and what comes out. */
     [[nodiscard]] int latency() const noexcept { return late; }
-    /** What it will be, for a model with this rate, step and reach. */
-    [[nodiscard]] static int latencyFor (double hostRate, double rate, int step, int reach, double allowance);
+    /** What it will be, for a model with this rate, step and reach. heardRate: 0, the same. */
+    [[nodiscard]] static int latencyFor (double hostRate, double rate, int step, int reach, double allowance, double heardRate = 0.0);
     /** Thread of the host. In place or not. patient: the host renders without a clock, so waiting is right. */
     void process (const float* in, float* out, int n, bool patient = false) noexcept;
     /** What comes from now on has nothing to do with what was: silence until it has gone through. Any thread, not at the same time as process(). */
@@ -90,6 +93,7 @@ private:
     std::vector<float> given, made;           // rings, by the number of the sample
     std::int64_t mask = 0;
     std::atomic<std::int64_t> written { 0 };  // samples of the host so far
+    std::atomic<std::uint32_t> bell { 0 };    // rung whenever there may be something to do
     std::atomic<std::int64_t> ready { 0 };    // samples that have been made so far
     std::atomic<std::int64_t> anew { 0 };     // the sound begins anew at this sample
     std::atomic<std::int64_t> lost { 0 };

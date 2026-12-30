@@ -354,7 +354,7 @@ private:
         if (! lib->fine (api.GetTensorTypeAndShape (v, info.put()), error) || ! lib->fine (api.GetTensorElementType (info.get(), &type), error)
             || ! lib->fine (api.GetDimensionsCount (info.get(), &dimensions), error) || ! lib->fine (api.GetTensorShapeElementCount (info.get(), &count), error))
             return false;
-        if (type != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT && type != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT16)
+        if (type != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT && type != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT16 && type != ONNX_TENSOR_ELEMENT_DATA_TYPE_DOUBLE)
         {
             error = "The graph answers with something else than floats.";
             return false;
@@ -367,7 +367,10 @@ private:
         else
         {
             to.data.resize (count);
-            std::transform (static_cast<const std::uint16_t*> (numbers), static_cast<const std::uint16_t*> (numbers) + count, to.data.begin(), floatOf);
+            if (type == ONNX_TENSOR_ELEMENT_DATA_TYPE_DOUBLE)
+                std::transform (static_cast<const double*> (numbers), static_cast<const double*> (numbers) + count, to.data.begin(), [] (double v) { return (float) v; });
+            else
+                std::transform (static_cast<const std::uint16_t*> (numbers), static_cast<const std::uint16_t*> (numbers) + count, to.data.begin(), floatOf);
         }
         return true;
     }

@@ -95,6 +95,23 @@ def echo():
     return out
 
 
+def rvc():
+    """Stand-ins for what a voice of RVC works with (zvista/rvc.py, zvista/pitches.py), of the same shapes, without weights: the ear says how loud it is every 20 ms, the words pass that on without any chance, and the voice
+    (48 kHz) lays it on the sine that it is given. FCPE hears 180 Hz all the time."""
+    import numpy as np
+    from onnx import TensorProto as T, helper as h, numpy_helper as n
+    value = lambda name, shape: h.make_tensor_value_info(name, T.FLOAT, shape); const = lambda name, a, kind=np.float32: n.from_array(np.array(a, kind), name); ints = lambda name, a: const(name, a, np.int64); N = h.make_node
+    def model(nodes, name, given, got, own): return h.make_model(h.make_graph(nodes, name, given, got, own), opset_imports=[h.make_opsetid("", 17)], ir_version=8).SerializeToString()
+    likely = np.full((1, 1, 360), 1e-4, np.float32); likely[0, 0, round(359 * np.log2(180 / 32.7) / np.log2(1975.5 / 32.7))] = 0.9
+    return dict(
+        Ear=model([N("Unsqueeze", ["sound", "one"], ["s"]), N("Abs", ["s"], ["a"]), N("AveragePool", ["a"], ["p"], kernel_shape=[400], strides=[320]), N("Transpose", ["p"], ["r"], perm=[0, 2, 1]), N("Tile", ["r", "wide"], ["phones"])], "ear", [value("sound", [1, "samples"])], [value("phones", [1, "vectors", 768])], [ints("one", [1]), ints("wide", [1, 1, 768])]),
+        Fcpe=model([N("ReduceMean", ["mel"], ["m"], axes=[2], keepdims=1), N("Mul", ["m", "zero"], ["z"]), N("Add", ["z", "row"], ["pitch"])], "fcpe", [value("mel", [1, "frames", 128])], [value("pitch", [1, "frames", 360])], [const("zero", 0.0), const("row", likely)]),
+        Words=model([N("Slice", ["phone", "o", "e", "two"], ["l"]), N("Transpose", ["l"], ["r"], perm=[0, 2, 1]), N("Tile", ["r", "wide"], ["mean"]), N("Mul", ["mean", "zero"], ["z"]), N("Add", ["z", "small"], ["spread"]), N("Concat", ["mean", "spread"], ["told"], axis=1), N("Identity", ["pitch"], ["unused"])], "words",
+                    [value("phone", [1, "frames", 768]), value("pitch", [1, "frames"])], [value("told", [1, 384, "frames"])], [ints("o", [0]), ints("e", [1]), ints("two", [2]), ints("wide", [1, 192, 1]), const("zero", 0.0), const("small", -20.0)]),
+        Sound=model([N("Slice", ["z", "o", "e", "one"], ["l"]), N("Transpose", ["l"], ["r"], perm=[0, 2, 1]), N("Reshape", ["source", "rows"], ["s"]), N("Mul", ["s", "r"], ["y"]), N("Mul", ["y", "ten"], ["loud"]), N("Reshape", ["loud", "flat"], ["sound"]), N("Identity", ["who"], ["unused"])], "sound",
+                    [value("z", [1, 192, "frames"]), value("who", [1, 256]), value("source", [1, 1, "samples"])], [value("sound", [1, "samples"])], [ints("o", [0]), ints("e", [1]), ints("one", [1]), ints("rows", [1, -1, 480]), const("ten", 10.0), ints("flat", [1, -1])]))
+
+
 def main():
     a = torch.arange(6, dtype=torch.float32).reshape(2, 3) / 4
     model = dict(weight=collections.OrderedDict(a=a, half=torch.tensor([1.5, -2.0, 6.0e-8, float("inf")]).half(), turned=a.T, inner=a[:, 1:], whole=torch.tensor([3, -7]), one=torch.tensor(2.5, dtype=torch.float64), brain=torch.tensor([0.5, -3.0], dtype=torch.bfloat16),
@@ -109,7 +126,7 @@ def main():
     laughs = b"\x80\x02]q\x00" + b"".join(b"]q" + bytes([i + 1]) + b"(" + (b"h" + bytes([i])) * 10 + b"e" for i in range(20)) + b"."
     out = ['#pragma once', '', '// Written by ML/tools/make_tiny_weights.py. Do not edit.', '', '#include <cstdint>', '#include <vector>', '', 'namespace zygote::test::tiny', '{']
     for name, data, what in (("torchArchive", b.getvalue(), "torch.save of tables, lists, texts and tensors of many kinds"), ("oldTorch", old.getvalue()[:400], "the format before PyTorch 1.6"), ("safe", safe, "safetensors"),
-                             ("evil", evil, "a pickle that starts a program"), ("laughs", archive(laughs), "ten lists of ten lists of ten lists ..."), ("graph", graph(), "an ONNX graph, y = w (x + b), its weights in tiny.weights"), *((f"echo{k}", v, "a stand-in for a network of the live engine: echo() in the script") for k, v in echo().items()), *zip(("parrotEar", "parrotOpening", "parrotHand"), parrot(), ("the scribe's ear, of the right shape and without weights", "what the hand asks of it", "a hand that says a text by heart"))):
+                             ("evil", evil, "a pickle that starts a program"), ("laughs", archive(laughs), "ten lists of ten lists of ten lists ..."), ("graph", graph(), "an ONNX graph, y = w (x + b), its weights in tiny.weights"), *((f"echo{k}", v, "a stand-in for a network of the live engine: echo() in the script") for k, v in echo().items()), *((f"rvc{k}", v, "a stand-in for a network of a voice of RVC: rvc() in the script") for k, v in rvc().items()), *zip(("parrotEar", "parrotOpening", "parrotHand"), parrot(), ("the scribe's ear, of the right shape and without weights", "what the hand asks of it", "a hand that says a text by heart"))):
         rows = [", ".join(str(v) for v in data[k: k + 32]) for k in range(0, len(data), 32)]
         out += [f"/** {what} */", f"inline const std::vector<std::uint8_t> {name} {{", *(f"    {r}," for r in rows), "};"]
     Path(__file__).resolve().parents[2].joinpath("Tests/Support/TinyWeights.h").write_text("\n".join(out + ["} // namespace zygote::test::tiny", ""]), encoding="utf-8", newline="\n")

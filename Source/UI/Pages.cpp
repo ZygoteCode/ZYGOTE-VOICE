@@ -1,6 +1,7 @@
 #include "UI/Pages.h"
 
 #include "UI/Displays.h"
+#include "Voices/SoundFile.h"
 
 namespace zygote::ui
 {
@@ -44,6 +45,15 @@ void ChainView::paint (juce::Graphics& g)
         { "SOUND", "every sample is new", {}, colours::metalLight, at },
         { "LOUDNESS", "your accents " + percent (Param::Expression), "and your pauses", colourOf (Section::Performance), at },
     };
+    const auto theirs = processor.wantsRvc() ? processor.getRvcVoice() : std::nullopt;
+    const Box rvc[] = {
+        { "EAR", "what is said:", theirs ? juce::String (networks::LargeStore::embedderOf (*theirs, s.choice (Param::RvcEmbedder)) == networks::LargeStore::ContentVec ? "ContentVec" : "the voice's own embedder") : juce::String(), colours::accent, at },
+        { "PITCH", t.frame.sourceF0 > 0.0 ? hertz (t.frame.sourceF0) : juce::String ("unvoiced"), "by " + params::valueText (Param::RvcEar, s[Param::RvcEar]) + ", moved by " + juce::String (processor.movedBy(), 1) + " semitones", colourOf (Section::Pitch), at },
+        { "INDEX", theirs && theirs->index().existsAsFile() ? percent (Param::RvcIndex) + " of the way" : juce::String ("none"), "to the sounds of the voice", colourOf (Section::Rvc), at && s[Param::RvcIndex] > 0.5f && theirs && theirs->index().existsAsFile() },
+        { "WORDS", "of the voice,", "with its own accent", colourOf (Section::Rvc), at },
+        { "THE VOICE", theirs ? theirs->name : juce::String(), theirs ? juce::String (theirs->kind.rate() / 1000) + " kHz, every sample is new" : juce::String(), colourOf (Section::Identity), at },
+        { "LOUDNESS", s[Param::RvcEnvelope] > 99.5f ? juce::String ("of the voice") : juce::String (juce::roundToInt (100.0f - s[Param::RvcEnvelope])) + " % yours", {}, colourOf (Section::Performance), at },
+    };
     const Box light[] = {
         { "SOURCE ANALYSIS", "pitch, harmonics, noise", t.frame.sourceF0 > 0.0 ? hertz (t.frame.sourceF0) : juce::String ("unvoiced"), colours::metalLight, true },
         { "RESTORATION", ! restore ? juce::String ("off") : processor.getNetworks().canMend() ? "clean " + percent (Param::Restore) + ", missing " + percent (Param::Lost) : juce::String ("no network: enhance only"), restore ? "enhance " + percent (Param::Enhance) : juce::String(), colourOf (Section::Restoration), restore },
@@ -54,10 +64,10 @@ void ChainView::paint (juce::Graphics& g)
         { "DIRECT SYNTHESIS", "your partials and breath,", "envelope and pitch of the target", colourOf (Section::Pitch), true },
     };
     auto r = getLocalBounds().toFloat().reduced (14.0f, 12.0f);
-    const Box* const main = natural ? anew : light;
+    const Box* const main = theirs ? rvc : natural ? anew : light;
     const bool two = ! natural && s.on (Param::LayerOn);
     auto top = r.removeFromTop (r.getHeight() * (two ? 0.5f : 0.62f));
-    const int n = (int) (natural ? std::size (anew) : std::size (light));
+    const int n = (int) (theirs ? std::size (rvc) : natural ? std::size (anew) : std::size (light));
     const float w = top.getWidth() / (float) n;
     const auto draw = [&g] (juce::Rectangle<float> b, const Box& x) {
         g.setColour (colours::panelRaised);
@@ -106,7 +116,11 @@ void ChainView::paint (juce::Graphics& g)
     g.setColour (colours::textSecondary);
     const double ms = 1000.0 * t.latency / juce::jmax (1.0, feed.sampleRate());
     juce::String text = "Latency " + juce::String (ms, 1) + " ms, reported to the host. Without a voice and without restoration the plug-in passes the original through unchanged. Timing is never altered: every frame of the result belongs to the same frame of the source.";
-    if (natural && ! processor.wantsNatural())
+    if (theirs)
+        text = "Latency " + juce::String (juce::roundToInt (ms)) + " ms, reported to the host" + (state.chunk > 0 ? ": " + juce::String (state.chunk * 10) + " ms are made at a time, " + juce::String (juce::roundToInt (s[Param::RvcCrossfade])) + " ms are heard ahead, and the rest is the time for the work" : juce::String()) + ". "
+               + (at ? "This computer works " + juce::String (juce::roundToInt (100.0 * state.load)) + " % of the time" + (state.missed > 0 ? "; " + juce::String ((double) state.missed / juce::jmax (1.0, feed.sampleRate()), 2) + " s came too late and stayed silent." : juce::String ("."))
+                  : state.what == Natural::Failed ? state.problem : juce::String ("The voice is being opened; until then there is silence."));
+    else if (natural && ! processor.wantsNatural())
         text = "Choose a voice, or switch the restoration on. Until then the original passes through unchanged. At work the natural engine makes " + rows (size.chunk) + " at a time and hears " + rows (size.ahead) + " ahead; the latency is that and the time that the graphics card needs.";
     else if (natural)
         text = "Latency " + juce::String (juce::roundToInt (ms)) + " ms, reported to the host: " + rows (size.chunk) + " are made at a time, " + rows (size.ahead) + " are heard ahead, and the rest is the time for the work. "
@@ -248,7 +262,7 @@ void RestoreView::paint (juce::Graphics& g)
 FileView::FileView (ZygoteVoiceProcessor& p) : processor (p), store (p.getLargeStore())
 {
     setTitle ("File");
-    chooseButton.setTooltip ("Choose a sound file, or drop one here.");
+    chooseButton.setTooltip ("Choose one sound file or several, or drop files or a whole folder here. Several are converted one after the other.");
     startButton.setTooltip ("Converts the whole file with the engine chosen below, with the voices and settings of the plug-in.");
     showButton.setTooltip ("Opens the folder of the result. You can also drag the result from here into your project.");
     chooseButton.onClick = [this] { choose(); };
@@ -289,55 +303,28 @@ FileView::FileView (ZygoteVoiceProcessor& p) : processor (p), store (p.getLargeS
     engine.addItem ("Natural engine", (int) networks::LargeStore::Natural + 1);
     engine.addItemList ({ "Light engine", "Large engine", "RVC / Applio voice" }, 1);
     engine.setTooltip ("Natural: the voice itself says or sings it, copied from its recordings. Light: your recording, recoloured. Large: the light engine works out what every moment should become, "
-                       "then every sound is made anew. RVC / Applio voice: a voice that you have trained with RVC v2 or Applio speaks in place of ours.");
+                       "then every sound is made anew. RVC / Applio voice: a voice that you have trained with RVC or Applio speaks in place of ours; it is chosen and set on the RVC page.");
     engine.setSelectedId ((int) store.engine() + 1, juce::dontSendNotification);
     engine.onChange = [this] {
         store.setEngine ((networks::LargeStore::Engine) (engine.getSelectedId() - 1));
         asking = -1;
-        mayUse = false;
         resized();
         refresh();
         repaint();
     };
-    rvcVoice.setTooltip ("The voice that the file is converted to.");
-    rvcVoice.setTextWhenNoChoicesAvailable ("no voice yet");
-    rvcVoice.setTextWhenNothingSelected ("no voice yet");
-    rvcVoice.onChange = [this] { store.choose (rvcVoice.getSelectedId() - 1); repaint(); };
-    addVoice.setTooltip ("Adds a .pth of RVC v2 or Applio (HiFi-GAN, with pitch). It is read as numbers only: nothing in it is ever executed.");
-    addVoice.onClick = [this] {
-        if (store.addingVoice())
-            return store.cancel();
-        if (! std::exchange (mayUse, ! mayUse)) // the one question first
-        {
-            refresh();
-            repaint();
-            return;
-        }
-        chooser = std::make_unique<juce::FileChooser> ("Voice of RVC v2 or Applio", juce::File(), "*.pth");
-        chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& c) {
-            if (c.getResult() != juce::File())
-                store.addVoice (c.getResult());
-            refresh();
-            repaint();
-        });
-    };
-    addIndex.setTooltip ("Adds the .index of the chosen voice. Accent of the Voice says how far what is said moves towards its sounds.");
-    addIndex.onClick = [this] {
-        chooser = std::make_unique<juce::FileChooser> ("Index of this voice", juce::File(), "*.index");
-        chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& c) {
-            if (c.getResult() == juce::File())
-                return;
-            const auto done = store.addIndex (rvcVoice.getSelectedId() - 1, c.getResult());
-            wrong = done.failed();
-            message = wrong ? done.getErrorMessage() : juce::String();
-            repaint();
-        });
-    };
-    dropVoice.setTooltip ("Removes the chosen voice from this computer's list. Your own .pth is not touched.");
-    dropVoice.onClick = [this] { store.removeVoice (rvcVoice.getSelectedId() - 1); };
-    for (auto* c : std::initializer_list<juce::Component*> { &rvcVoice, &addVoice, &addIndex, &dropVoice })
-        addChildComponent (c);
-    listVoices();
+    rvcButton.setTooltip ("There you add and choose voices of RVC and Applio, load their networks and find all of their settings.");
+    rvcButton.onClick = [this] { if (onRvc) onRvc(); };
+    addChildComponent (rvcButton);
+    for (const auto& k : voices::SoundWriter::kinds())
+        kind.addItem (k.toUpperCase(), kind.getNumItems() + 1);
+    kind.setTooltip ("What is written: WAV and FLAC with 24 bits, OGG Vorbis, or MP3 and M4A with the encoders of Windows.");
+    kind.setTitle ("Format of the result");
+    kind.setSelectedId (juce::jmax (0, voices::SoundWriter::kinds().indexOf (store.option ("kind"))) + 1, juce::dontSendNotification);
+    kind.onChange = [this] { store.setOption ("kind", voices::SoundWriter::kinds()[kind.getSelectedId() - 1]); };
+    place.setTooltip ("Where the results go: beside the originals, or into one folder.");
+    place.onClick = [this] { choosePlace(); };
+    addAndMakeVisible (kind);
+    addAndMakeVisible (place);
     for (const auto& c : store.cards())
         device.addItem (juce::String (c.name) + ", " + juce::String (juce::roundToInt (c.memory / 1073741824.0)) + " GB", c.index + 2);
     device.addItem ("Processor", 1);
@@ -378,22 +365,7 @@ FileView::FileView (ZygoteVoiceProcessor& p) : processor (p), store (p.getLargeS
         addAndMakeVisible (c);
     addChildComponent (everything);
     store.addChangeListener (this);
-    processor.getRenderer().onFinished = [this] (const juce::Result& r, const juce::File& f) {
-        wrong = r.failed();
-        if (r.wasOk() && f == juce::File()) // only the words
-        {
-            message = "These are the words. Orange ones are doubtful: listen, correct them, then convert.";
-            refresh();
-            repaint();
-            return;
-        }
-        output = r.wasOk() ? f : juce::File();
-        message = r.wasOk() ? "Finished: " + f.getFileName() + ". Drag it from here into your project." : r.getErrorMessage();
-        if (r.wasOk() && store.engine() != networks::LargeStore::Light && store.ready())
-            store.remember (store.card(), processor.getRenderer().getCost());
-        refresh();
-        repaint();
-    };
+    processor.getRenderer().onFinished = [this] (const juce::Result& r, const juce::File& f) { finished (r, f); };
     if (const auto& last = processor.getSpokenText(); last.isOf (last.file)) // the window was closed, or the session comes back
         filesDropped ({ last.file.getFullPathName() }, 0, 0);
 }
@@ -404,7 +376,39 @@ FileView::~FileView()
     processor.getRenderer().onFinished = nullptr;
 }
 
-bool FileView::wantsWords() const { return store.engine() == networks::LargeStore::Natural && processor.readSettings().on (Param::RestoreOn); }
+void FileView::finished (const juce::Result& r, const juce::File& f)
+{
+    wrong = r.failed();
+    if (r.wasOk() && f == juce::File()) // only the words
+    {
+        message = "These are the words. Orange ones are doubtful: listen, correct them, then convert.";
+        refresh();
+        repaint();
+        return;
+    }
+    const bool stopped = r.failed() && r.getErrorMessage() == "Stopped.";
+    if (r.wasOk())
+    {
+        output = f;
+        outputs.add (f.getFullPathName());
+        if (store.engine() != networks::LargeStore::Light && store.ready())
+            store.remember (store.card(), processor.getRenderer().getCost());
+    }
+    else if (! stopped && at < inputs.size())
+        failures.add (inputs[at].getFileName() + ": " + r.getErrorMessage());
+    if (! stopped && ++at < inputs.size() && startOne (false))
+        return;
+    const auto many = juce::String (outputs.size()) + " of " + juce::String ((int) inputs.size()) + " files";
+    if (inputs.size() < 2)
+        message = r.wasOk() ? "Finished: " + f.getFileName() + ". Drag it from here into your project." : r.getErrorMessage();
+    else
+        message = (stopped ? "Stopped: " + many + " are finished." : "Finished: " + many + ".") + (failures.isEmpty() ? juce::String() : " " + failures.joinIntoString (" "));
+    wrong = ! failures.isEmpty() || stopped;
+    refresh();
+    repaint();
+}
+
+bool FileView::wantsWords() const { return store.engine() == networks::LargeStore::Natural && inputs.size() < 2 && processor.readSettings().on (Param::RestoreOn); }
 
 /** The words as they are known now, the doubtful ones in another colour. */
 void FileView::showWords()
@@ -427,22 +431,49 @@ void FileView::showWords()
     rightButton.setToggleState (t.right, juce::dontSendNotification);
 }
 
-void FileView::listVoices()
+void FileView::followEngine()
 {
-    rvcVoice.clear (juce::dontSendNotification);
-    const auto* now = store.chosen();
-    for (int i = 0; i < (int) store.voices().size(); ++i)
-    {
-        const auto& v = store.voices()[(std::size_t) i];
-        rvcVoice.addItem (v.name + "   " + juce::String (v.kind.rate / 1000) + " kHz", i + 1);
-        if (now != nullptr && v.folder == now->folder)
-            rvcVoice.setSelectedId (i + 1, juce::dontSendNotification);
-    }
+    engine.setSelectedId ((int) store.engine() + 1, juce::dontSendNotification);
+    asking = -1;
+    resized();
+    refresh();
+    repaint();
+}
+
+void FileView::choosePlace()
+{
+    const juce::File now (store.option ("outputFolder"));
+    juce::PopupMenu m;
+    m.addItem (1, "Beside the originals", true, store.option ("outputFolder").isEmpty());
+    if (store.option ("outputFolder").isNotEmpty())
+        m.addItem (2, now.getFullPathName(), true, true);
+    m.addItem (3, "Another folder...");
+    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&place), [safe = juce::Component::SafePointer<FileView> (this), now] (int result) {
+        if (safe == nullptr)
+            return;
+        if (result == 1)
+            safe->store.setOption ("outputFolder", {});
+        if (result == 3)
+        {
+            safe->chooser = std::make_unique<juce::FileChooser> ("Folder for the results", now);
+            safe->chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories, [safe] (const juce::FileChooser& c) {
+                if (safe != nullptr && c.getResult().isDirectory())
+                    safe->store.setOption ("outputFolder", c.getResult().getFullPathName());
+                if (safe != nullptr)
+                    safe->refresh();
+            });
+        }
+        safe->refresh();
+    });
+}
+
+juce::String FileView::nameOfInputs() const
+{
+    return inputs.empty() ? juce::String ("Drop recordings here, or a folder") : inputs.front().getFileName() + (inputs.size() > 1 ? " and " + juce::String ((int) inputs.size() - 1) + " more" : juce::String());
 }
 
 void FileView::changeListenerCallback (juce::ChangeBroadcaster*)
 {
-    listVoices();
     device.setSelectedId (store.card() + 2, juce::dontSendNotification);
     refresh();
     repaint();
@@ -482,26 +513,57 @@ juce::String FileView::expectation() const
 
 void FileView::choose()
 {
-    chooser = std::make_unique<juce::FileChooser> ("Voice to convert", juce::File(), "*.wav;*.aif;*.aiff;*.flac;*.ogg;*.mp3");
-    chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& c) {
-        if (c.getResult() != juce::File())
-            filesDropped ({ c.getResult().getFullPathName() }, 0, 0);
+    chooser = std::make_unique<juce::FileChooser> ("Voices to convert", juce::File(), "*.wav;*.aif;*.aiff;*.flac;*.ogg;*.mp3");
+    chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::canSelectMultipleItems, [this] (const juce::FileChooser& c) {
+        juce::StringArray names;
+        for (const auto& f : c.getResults())
+            names.add (f.getFullPathName());
+        if (! names.isEmpty())
+            filesDropped (names, 0, 0);
     });
 }
 
-bool FileView::isInterestedInFileDrag (const juce::StringArray& f) { return f.size() == 1 && juce::File (f[0]).hasFileExtension ("wav;aif;aiff;flac;ogg;mp3"); }
+namespace
+{
+constexpr const char* kSounds = "wav;aif;aiff;flac;ogg;mp3";
+}
+
+bool FileView::isInterestedInFileDrag (const juce::StringArray& f) { return std::any_of (f.begin(), f.end(), [] (const juce::String& n) { return juce::File (n).hasFileExtension (kSounds) || juce::File (n).isDirectory(); }); }
 
 void FileView::filesDropped (const juce::StringArray& f, int, int)
 {
-    input = juce::File (f[0]);
+    if (processor.getRenderer().isBusy())
+        return;
+    std::vector<juce::File> fresh;
+    for (const auto& name : f)
+        if (const juce::File one (name); one.isDirectory())
+        {
+            auto all = one.findChildFiles (juce::File::findFiles, false);
+            all.sort();
+            for (const auto& a : all)
+                if (a.hasFileExtension (kSounds))
+                    fresh.push_back (a);
+        }
+        else if (one.hasFileExtension (kSounds))
+            fresh.push_back (one);
+    if (fresh.empty())
+        return;
+    inputs = std::move (fresh);
+    input = inputs.front();
     output = juce::File();
+    outputs.clear();
     message.clear();
     juce::AudioFormatManager formats;
     formats.registerBasicFormats();
-    const std::unique_ptr<juce::AudioFormatReader> in (formats.createReaderFor (input));
-    inputSeconds = in != nullptr && in->sampleRate > 0.0 ? (double) in->lengthInSamples / in->sampleRate : 0.0;
-    processor.getSpokenText().follow (input);
-    showWords();
+    inputSeconds = 0.0;
+    for (const auto& i : inputs)
+        if (const std::unique_ptr<juce::AudioFormatReader> in (formats.createReaderFor (i)); in != nullptr && in->sampleRate > 0.0)
+            inputSeconds += (double) in->lengthInSamples / in->sampleRate;
+    if (inputs.size() == 1)
+    {
+        processor.getSpokenText().follow (input);
+        showWords();
+    }
     refresh();
     repaint();
 }
@@ -514,20 +576,36 @@ void FileView::start (bool onlyWords)
         renderer.cancel();
         return;
     }
-    if (input == juce::File())
+    if (inputs.empty())
         return choose();
+    at = 0;
+    outputs.clear();
+    failures.clear();
+    startOne (onlyWords);
+}
+
+/** False: something is missing, and it is said what. */
+bool FileView::startOne (bool onlyWords)
+{
+    auto& renderer = processor.getRenderer();
     voices::FileRenderer::Order o;
-    o.input = input;
+    o.input = inputs[at];
     o.parameters = processor.readSettings();
     const bool change = o.parameters.on (Param::ConvertOn), restore = o.parameters.on (Param::RestoreOn), rvc = store.engine() == networks::LargeStore::Rvc, natural = store.engine() == networks::LargeStore::Natural && (change || restore);
     auto v = change ? processor.getVoice (Slot::TargetA) : ZygoteVoiceProcessor::Chosen {};
-    if (const auto* theirs = rvc ? store.chosen() : nullptr)
+    const auto theirs = rvc ? processor.getRvcVoice() : std::nullopt;
+    const auto missing = theirs ? store.lacking (theirs, o.parameters.choice (Param::RvcFileEmbedder), (large::PitchEar) o.parameters.choice (Param::RvcFileEar), o.parameters.choice (Param::RvcFileCleanup) == (int) large::Cleanup::Speech) : std::vector<int>();
+    if (theirs && ! theirs->old)
     {
-        v = { {}, theirs->name, {} };
-        const auto pathOf = [] (const juce::File& f) { return std::filesystem::path (f.getFullPathName().toWideCharPointer()); };
-        o.rvc = std::make_shared<const voices::FileRenderer::Order::Rvc> (voices::FileRenderer::Order::Rvc { pathOf (theirs->folder), theirs->index().existsAsFile() ? pathOf (theirs->index()) : std::filesystem::path(), theirs->kind });
+        v = { theirs->id, theirs->name, {} };
+        auto r = std::make_shared<voices::FileRenderer::Order::Rvc>();
+        r->voice = store.forEngine (*theirs, o.parameters.choice (Param::RvcFileEmbedder));
+        r->follow (o.parameters);
+        o.rvc = std::move (r);
     }
-    o.output = input.getSiblingFile (input.getFileNameWithoutExtension() + " - " + juce::File::createLegalFileName (v.name.isNotEmpty() ? v.name : restore ? "restored" : "converted") + ".wav").getNonexistentSibling (true);
+    const auto folder = juce::File (store.option ("outputFolder")).isDirectory() ? juce::File (store.option ("outputFolder")) : o.input.getParentDirectory();
+    o.output = folder.getChildFile (o.input.getFileNameWithoutExtension() + " - " + juce::File::createLegalFileName (v.name.isNotEmpty() ? v.name : restore ? "restored" : "converted") + "." + voices::SoundWriter::kinds()[juce::jmax (0, kind.getSelectedId() - 1)])
+                   .getNonexistentSibling (true);
     for (int s = 0; s < voice::VoiceEngine::kSlots; ++s)
         o.voices[(std::size_t) s] = processor.getVoiceSet ((Slot) s);
     o.setups = processor.getNetworks().setups();
@@ -538,19 +616,19 @@ void FileView::start (bool onlyWords)
     if (const auto* e = natural && change ? processor.getLibrary().find (v.id) : nullptr)
         o.natural = e->file;
     o.himself = natural && ! change;
-    o.text.scribe = natural && restore && store.canWrite();
+    o.text.scribe = (natural || rvc) && restore && store.canWrite();
     o.text.only = onlyWords;
     o.text.language = store.language();
-    if (! onlyWords)
+    if (! onlyWords && inputs.size() == 1)
         o.text.known = processor.getSpokenText();
     wrong = false;
     message.clear();
     if (onlyWords)
         renderer.start (std::move (o));
-    else if (rvc && ! store.ready())
+    else if (rvc && (o.rvc == nullptr || ! missing.empty()))
     {
         wrong = true;
-        message = store.chosen() == nullptr ? "Add a voice of RVC or Applio on the right first." : "Voices of RVC need ContentVec and RMVPE: see on the right.";
+        message = ! theirs ? juce::String ("Choose a voice of RVC or Applio first: page RVC.") : theirs->old ? theirs->about() : juce::String ("This voice needs networks that are not installed with these settings: page RVC.");
     }
     else if (natural && ((o.natural == juce::File() && ! o.himself) || ! store.ready()))
     {
@@ -571,6 +649,7 @@ void FileView::start (bool onlyWords)
         renderer.start (std::move (o));
     refresh();
     repaint();
+    return ! wrong;
 }
 
 void FileView::refresh()
@@ -595,21 +674,19 @@ void FileView::refresh()
     readButton.setEnabled (! renderer.isBusy() && input != juce::File());
     rightButton.setEnabled (! renderer.isBusy() && processor.getSpokenText().text.isNotEmpty());
     startButton.setButtonText (renderer.isBusy() ? "STOP" : "CONVERT");
-    startButton.setEnabled (input != juce::File());
+    startButton.setEnabled (! inputs.empty());
+    chooseButton.setEnabled (! renderer.isBusy());
+    {
+        const juce::File folder (store.option ("outputFolder"));
+        const bool set = store.option ("outputFolder").isNotEmpty();
+        place.setButtonText (set ? "IN " + folder.getFileName() : juce::String ("BESIDE IT"));
+    }
     showButton.setEnabled (output.existsAsFile());
     const auto which = store.engine();
     const bool rvc = which == networks::LargeStore::Rvc, busy = store.working() >= 0;
     device.setVisible (which != networks::LargeStore::Light);
-    rvcVoice.setVisible (rvc);
-    for (auto* c : { &addVoice, &addIndex, &dropVoice })
-        c->setVisible (rvc);
-    addVoice.setButtonText (store.addingVoice() ? "STOP" : mayUse ? "YES, I MAY..." : "ADD VOICE...");
-    addVoice.setEnabled (! busy || store.addingVoice());
-    addIndex.setEnabled (! busy && store.chosen() != nullptr);
-    dropVoice.setEnabled (! busy && store.chosen() != nullptr);
-    if (store.addingVoice())
-        repaint();
-    const auto lacking = store.missing (which);
+    rvcButton.setVisible (rvc);
+    const auto lacking = rvc ? std::vector<int>() : store.missing (which);
     double bytes = 0.0;
     for (const int i : lacking)
         bytes += (double) store.items()[(std::size_t) i].recipe.bytes;
@@ -618,21 +695,21 @@ void FileView::refresh()
     for (std::size_t i = 0; i < rows.size(); ++i)
     {
         const auto& item = store.items()[i];
-        const bool large = item.role[(std::size_t) which] > 0;
+        const bool large = ! rvc && item.role[(std::size_t) which] > 0;
         auto& r = *rows[i];
-        const bool at = store.working() == (int) i, free = store.working() < 0;
-        r.load.setVisible (large && (at || item.installed || item.mayDownload));
-        r.load.setButtonText (at ? "STOP" : item.installed ? "REMOVE" : asking == (int) i ? "YES, LOAD " + juce::String (juce::roundToInt (item.recipe.bytes / 1.0e6)) + " MB" : "LOAD...");
-        r.load.setEnabled (at || free);
-        r.own.setVisible (large && ! item.installed && ! at);
+        const bool here = store.working() == (int) i, free = store.working() < 0;
+        r.load.setVisible (large && (here || item.installed || item.mayDownload));
+        r.load.setButtonText (here ? "STOP" : item.installed ? "REMOVE" : asking == (int) i ? "YES, LOAD " + juce::String (juce::roundToInt (item.recipe.bytes / 1.0e6)) + " MB" : "LOAD...");
+        r.load.setEnabled (here || free);
+        r.own.setVisible (large && ! item.installed && ! here);
         r.own.setEnabled (free);
         r.page.setVisible (large);
-        if (at)
+        if (here)
             repaint();
     }
     if (renderer.isBusy())
     {
-        message = "Converting   " + juce::String (juce::roundToInt (100.0 * renderer.getProgress())) + " %";
+        message = (inputs.size() > 1 ? juce::String ((int) at + 1) + " of " + juce::String ((int) inputs.size()) + ", " + inputs[juce::jmin (at, inputs.size() - 1)].getFileName() + "   " : juce::String ("Converting   ")) + juce::String (juce::roundToInt (100.0 * renderer.getProgress())) + " %";
         repaint();
     }
 }
@@ -642,7 +719,7 @@ void FileView::mouseDrag (const juce::MouseEvent& e)
     if (! dragging && output.existsAsFile() && e.getDistanceFromDragStart() > 6)
     {
         dragging = true;
-        juce::DragAndDropContainer::performExternalDragDropOfFiles ({ output.getFullPathName() }, false, this, [this] { dragging = false; });
+        juce::DragAndDropContainer::performExternalDragDropOfFiles (outputs, false, this, [this] { dragging = false; });
     }
 }
 
@@ -650,14 +727,18 @@ void FileView::resized()
 {
     auto r = getLocalBounds().reduced (14, 12);
     auto b = r.removeFromBottom (30);
-    chooseButton.setBounds (b.removeFromLeft (160));
-    b.removeFromLeft (8);
-    startButton.setBounds (b.removeFromLeft (120));
-    b.removeFromLeft (8);
-    showButton.setBounds (b.removeFromLeft (120));
-    b.removeFromLeft (20);
+    chooseButton.setBounds (b.removeFromLeft (130));
+    b.removeFromLeft (6);
+    startButton.setBounds (b.removeFromLeft (104));
+    b.removeFromLeft (6);
+    showButton.setBounds (b.removeFromLeft (112));
+    b.removeFromLeft (12);
+    kind.setBounds (b.removeFromLeft (76));
+    b.removeFromLeft (6);
+    place.setBounds (b.removeFromLeft (112));
+    b.removeFromLeft (12);
     engine.setBounds (b.removeFromLeft (150));
-    b.removeFromLeft (8);
+    b.removeFromLeft (6);
     device.setBounds (b.removeFromLeft (juce::jmin (270, b.getWidth())));
     r.removeFromBottom (10);
     auto side = r.removeFromRight (r.getWidth() * 52 / 100).reduced (14, 12);
@@ -673,22 +754,11 @@ void FileView::resized()
     said.setBounds (words);
     everything.setBounds (side.removeFromTop (24).withTrimmedBottom (2).removeFromRight (170));
     const auto which = (std::size_t) store.engine();
-    const int extra = store.engine() == networks::LargeStore::Rvc ? 1 : 0;
-    const int count = extra + (int) std::count_if (store.items().begin(), store.items().end(), [which] (const auto& i) { return i.role[which] > 0; });
+    rvcButton.setBounds (side.withHeight (28).withY (side.getBottom() - 30).removeFromLeft (180));
+    if (store.engine() == networks::LargeStore::Rvc)
+        return; // their networks are on the page RVC
+    const int count = (int) std::count_if (store.items().begin(), store.items().end(), [which] (const auto& i) { return i.role[which] > 0; });
     const int h = side.getHeight() / juce::jmax (1, count);
-    if (extra > 0)
-    {
-        auto a = side.removeFromTop (h);
-        rvcArea = a.toFloat();
-        auto c = a.removeFromBottom (32).withTrimmedBottom (6);
-        addVoice.setBounds (c.removeFromLeft (116));
-        c.removeFromLeft (6);
-        addIndex.setBounds (c.removeFromLeft (106));
-        c.removeFromLeft (6);
-        dropVoice.setBounds (c.removeFromLeft (84));
-        a.removeFromBottom (4);
-        rvcVoice.setBounds (a.removeFromBottom (26).withTrimmedRight (juce::jmax (0, a.getWidth() - 324)));
-    }
     for (std::size_t i = 0; i < rows.size(); ++i)
     {
         auto& row = rows[i];
@@ -728,29 +798,28 @@ void FileView::paint (juce::Graphics& g)
     auto t = r.reduced (18.0f, 14.0f);
     g.setColour (colours::textPrimary);
     g.setFont (font (16.0f, true));
-    g.drawText (input == juce::File() ? juce::String ("Drop a recording here") : input.getFileName(), t.removeFromTop (26.0f), juce::Justification::centredLeft, true);
+    g.drawText (nameOfInputs(), t.removeFromTop (26.0f), juce::Justification::centredLeft, true);
     g.setFont (font (13.0f));
     g.setColour (colours::textSecondary);
-    const auto* theirs = rvc ? store.chosen() : nullptr;
-    const auto target = rvc ? (theirs != nullptr ? theirs->name : juce::String()) : processor.getVoice (Slot::TargetA).name;
-    const juce::String how = rvc ? "This voice says what the file says" + juce::String (processor.readSettings().on (Param::RestoreOn) ? ", which is restored first" : "") + ". Transpose moves its pitch, Accent of the Voice is the share of its index; the other controls of the voice change have no say here."
-                             : which == networks::LargeStore::Natural ? juce::String ("The voice itself says or sings what the file says, copied from its recordings. Pitch Mode, Material and Transpose decide the key, Identity Similarity how far it leans towards the voice, Expression Preservation how much of your accents and crescendi comes back, Emotion Preservation how much of the height to which a mood carries your voice, Breath Preservation from 30 % on how much of your breath is put on held notes. With Restoration on and Voice Change off a bad recording is mended by its own voice; Faithful / Clean says how far the old sound is believed where it is still good.")
+    const auto theirs = rvc ? processor.getRvcVoice() : std::nullopt;
+    const auto target = rvc ? (theirs ? theirs->name : juce::String()) : processor.getVoice (Slot::TargetA).name;
+    const juce::String how = rvc ? "This voice says what the file says" + juce::String (processor.readSettings().on (Param::RestoreOn) ? ", which is mended first" : "") + ", as Applio does it. Its settings are on the RVC page under FILES; of the controls of this window only Input, Output, Mix and Match count here."
+                             : which == networks::LargeStore::Natural ? juce::String ("The voice itself says or sings what the file says, copied from its recordings. Pitch Mode, Material and Transpose decide the key, Identity Similarity how far it leans towards the voice, Expression Preservation how much of your accents and crescendi comes back, Emotion Preservation how much of the height to which a mood carries your voice, Breath Preservation from 30 % on how much of your breath is put on held notes, Volume Envelope below 100 % how much of your loudness lies on it all. With Restoration on and Voice Change off a bad recording is mended by its own voice; Faithful / Clean says how far the old sound is believed where it is still good.")
                              : large ? "The settings below work out what every moment should become, in High quality; then BigVGAN makes all of the sound anew. Natural Texture brings back the grain of your performance."
                                    : "The whole file is converted in High quality with the settings below: your recording, recoloured.";
     const bool changing = processor.readSettings().on (Param::ConvertOn);
     if (wordsShown)
         g.drawFittedText ((changing ? "Target: " + (target.isEmpty() ? juce::String ("none") : target) + ". The recording is mended first, then it changes its voice." : juce::String ("The recording is mended by its own voice."))
-                              + " The restoration hears better when it is told what is said: the words below. The result is saved next to the original as 24-bit WAV and says about itself how it was made.",
+                              + " The restoration hears better when it is told what is said: the words below. The result says about itself how it was made.",
                           t.removeFromTop (54.0f).toNearestInt(), juce::Justification::topLeft, 4);
     else
-        g.drawFittedText ("Target: " + (target.isEmpty() ? juce::String ("none") : target) + ". " + how + " The result is saved next to the original as 24-bit WAV. "
-                              "It says about itself that the voice was converted: a statement in its metadata, for people and for machines. A bounce in a DAW does not keep such metadata.",
+        g.drawFittedText ("Target: " + (target.isEmpty() ? juce::String ("none") : target) + ". " + how + " The result says about itself that the voice was converted: a statement in its metadata, for people and for machines. A bounce in a DAW does not keep such metadata.",
                           t.removeFromTop (large ? 104.0f : 54.0f).toNearestInt(), juce::Justification::topLeft, large ? 7 : 3);
     if (const auto e = expectation(); e.isNotEmpty())
         g.drawFittedText (e, t.removeFromTop (20.0f).toNearestInt(), juce::Justification::centredLeft, 1);
     g.setColour (wrong ? colours::warning : colours::good);
     g.setFont (font (14.0f, true));
-    g.drawFittedText (message, t.removeFromTop (40.0f).toNearestInt(), juce::Justification::centredLeft, 2);
+    g.drawFittedText (message, t.removeFromTop (inputs.size() > 1 ? 74.0f : 40.0f).toNearestInt(), juce::Justification::centredLeft, inputs.size() > 1 ? 4 : 2);
     if (wordsShown)
     {
         g.setColour (colours::textPrimary);
@@ -762,17 +831,38 @@ void FileView::paint (juce::Graphics& g)
     auto s = side.reduced (14.0f, 12.0f);
     g.setColour (colours::textPrimary);
     g.setFont (font (13.5f, true));
-    g.drawText (rvc ? "VOICES OF RVC AND APPLIO" : "BIG NETWORKS", s.removeFromTop (20.0f), juce::Justification::centredLeft, true);
+    g.drawText (rvc ? "VOICE OF RVC OR APPLIO" : "BIG NETWORKS", s.removeFromTop (20.0f), juce::Justification::centredLeft, true);
     if (rvc)
     {
-        g.setFont (font (12.0f));
-        g.setColour (store.voiceProblem().isNotEmpty() ? colours::warning : colours::textSecondary);
-        juce::String text = store.addingVoice() ? store.activity()
-                            : store.voiceProblem().isNotEmpty() ? store.voiceProblem()
-                            : mayUse ? "May you use this voice? It is yours, or its person has agreed. Then choose the file."
-                            : theirs == nullptr ? "The small .pth of about 55 MB that the training leaves behind, version 2, 32, 40 or 48 kHz."
-                            : theirs->index().existsAsFile() ? "With its index." : "Without an index: Accent of the Voice has nothing to go by.";
-        g.drawFittedText (text, rvcArea.withTrimmedBottom (64.0f).toNearestInt(), juce::Justification::topLeft, 3);
+        const auto p = processor.readSettings();
+        const auto value = [&p] (Param q) { return params::valueText (q, p[q]); };
+        s.removeFromTop (6.0f);
+        g.setFont (font (14.0f, true));
+        g.setColour (theirs && ! theirs->old ? colours::textPrimary : colours::warning);
+        g.drawText (theirs ? theirs->name : juce::String ("No voice is chosen"), s.removeFromTop (22.0f), juce::Justification::centredLeft, true);
+        g.setFont (font (12.5f));
+        g.setColour (colours::textSecondary);
+        if (! theirs)
+        {
+            g.drawFittedText ("Add the .pth that a training with RVC or Applio has left behind on the RVC page, and choose it there.", s.removeFromTop (40.0f).toNearestInt(), juce::Justification::topLeft, 2);
+            return;
+        }
+        g.drawFittedText (theirs->about(), s.removeFromTop (20.0f).toNearestInt(), juce::Justification::topLeft, 1);
+        s.removeFromTop (8.0f);
+        juce::StringArray lines;
+        lines.add ("Pitch " + value (Param::RvcFilePitch) + ", by " + value (Param::RvcFileEar) + (p.choice (Param::RvcFileHigh) > 0 && p.choice (Param::RvcFileEar) == 0 ? ", high notes: " + value (Param::RvcFileHigh) : juce::String()));
+        lines.add (theirs->index().existsAsFile() ? "Search Feature Ratio " + value (Param::RvcFileIndex) : juce::String ("Without an index"));
+        lines.add ("Volume Envelope " + value (Param::RvcFileEnvelope) + ", Protect Consonants " + value (Param::RvcFileProtect));
+        if (p.on (Param::RvcFileAutotune))
+            lines.add ("Autotune " + value (Param::RvcFileAutotuneAmount));
+        if (p.on (Param::RvcFileProposed))
+            lines.add ("Proposed Pitch " + value (Param::RvcFileProposedHz));
+        if (p.on (Param::RvcFileFormant))
+            lines.add ("Formants: quefrency " + value (Param::RvcFileQuefrency) + ", timbre " + value (Param::RvcFileTimbre));
+        if (p.choice (Param::RvcFileCleanup) > 0)
+            lines.add ("Audio Cleanup: " + value (Param::RvcFileCleanup) + ", up to " + value (Param::RvcFileCleanupDb));
+        g.drawFittedText (lines.joinIntoString ("\n"), s.withTrimmedBottom (40.0f).toNearestInt(), juce::Justification::topLeft, 9);
+        return;
     }
     for (std::size_t i = 0; i < rows.size(); ++i)
     {
@@ -781,7 +871,7 @@ void FileView::paint (juce::Graphics& g)
         if (role == 0)
             continue;
         auto a = rows[i]->area.withTrimmedBottom (34.0f);
-        const bool at = store.working() == (int) i;
+        const bool here = store.working() == (int) i;
         g.setColour (item.installed ? colours::good : role == 2 ? colours::warning : colours::textMuted);
         g.fillEllipse (a.getX(), a.getY() + 5.0f, 8.0f, 8.0f);
         a.removeFromLeft (16.0f);
@@ -790,7 +880,7 @@ void FileView::paint (juce::Graphics& g)
         g.drawText (item.title + (item.installed ? "   installed" : role == 2 ? "   needed" : "   recommended"), a.removeFromTop (18.0f), juce::Justification::centredLeft, true);
         juce::String text = item.purpose;
         g.setColour (colours::textSecondary);
-        if (at)
+        if (here)
             text = store.activity();
         else if (item.problem.isNotEmpty())
         {
@@ -822,7 +912,7 @@ NetworksView::NetworksView (ZygoteVoiceProcessor& p)
     addAndMakeVisible (text);
     const auto& n = p.getNetworks();
     juce::String t;
-    t << "The natural engine, live and for files. Everything runs on this computer and nothing is sent anywhere. A network is loaded with a button on the FILE page, checked by its fingerprint, and tried before it is used.\n\n";
+    t << "The natural engine, and voices of RVC and Applio, live and for files. Everything runs on this computer and nothing is sent anywhere. A network is loaded with a button on the FILE page or the RVC page, checked by its fingerprint, and tried before it is used.\n\n";
     for (const auto& i : p.getLargeStore().items())
         t << i.title << (i.installed ? "   installed\n   " : "   not installed\n   ") << i.purpose << "\n   " << juce::String (i.recipe.licence) << "\n\n";
     if (n.ready())

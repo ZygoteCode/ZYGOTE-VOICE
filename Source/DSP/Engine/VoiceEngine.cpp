@@ -218,7 +218,11 @@ void VoiceEngine::chunk (float* const* io, int channels, int n) noexcept
     const auto run = [&] (int quality, std::array<std::vector<float>, 2 * Pipeline::kLanes>& to) {
         float* partials[Pipeline::kLanes] { to[0].data(), to[2].data() };
         float* rest[Pipeline::kLanes] { to[1].data(), to[3].data() };
-        pipelines[(std::size_t) quality].process (mono.data(), partials, rest, n);
+        if (! offline.rests)
+            pipelines[(std::size_t) quality].process (mono.data(), partials, rest, n);
+        else
+            for (auto& t : to)
+                std::fill_n (t.begin(), n, 0.0f);
         const std::int64_t at = position - pipelines[(std::size_t) quality].latency();
         for (std::size_t l = 0; l < (std::size_t) Pipeline::kLanes; ++l)
         {

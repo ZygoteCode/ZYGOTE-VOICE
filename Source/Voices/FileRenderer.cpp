@@ -3,6 +3,7 @@
 #include "Large/LargeEngine.h"
 #include "Large/Natural.h"
 #include "Voices/NaturalVoices.h"
+#include "Voices/SoundFile.h"
 
 namespace zygote::voices
 {
@@ -31,6 +32,28 @@ juce::Result textOf (large::LargeNets& nets, const std::vector<float>& x, const 
     return juce::Result::ok();
 }
 } // namespace
+
+void FileRenderer::Order::Rvc::follow (const voice::ParamSet& p)
+{
+    using voice::Param;
+    settings.semitones = p.get (Param::RvcFilePitch);
+    settings.index = p.unit (Param::RvcFileIndex);
+    settings.envelope = p.unit (Param::RvcFileEnvelope);
+    settings.protect = p.get (Param::RvcFileProtect);
+    settings.ear = (large::PitchEar) p.choice (Param::RvcFileEar);
+    settings.speaker = juce::roundToInt (p.get (Param::RvcFileSpeaker));
+    settings.autotune = p.on (Param::RvcFileAutotune);
+    settings.strength = p.unit (Param::RvcFileAutotuneAmount);
+    settings.proposed = p.on (Param::RvcFileProposed);
+    settings.wanted = p.get (Param::RvcFileProposedHz);
+    settings.formants = p.on (Param::RvcFileFormant);
+    settings.quefrency = p.get (Param::RvcFileQuefrency);
+    settings.timbre = p.get (Param::RvcFileTimbre);
+    settings.high = (large::HighNotes) p.choice (Param::RvcFileHigh);
+    settings.ceiling = p.get (Param::RvcFileCeiling);
+    cleanup = (large::Cleanup) p.choice (Param::RvcFileCleanup);
+    decibels = p.get (Param::RvcFileCleanupDb);
+}
 
 FileRenderer::FileRenderer() : Thread ("ZYGOTE VOICE file renderer") {}
 
@@ -155,6 +178,8 @@ juce::Result FileRenderer::render (const Order& o, const std::function<bool (dou
     {
         p.set (voice::Param::ConvertOn, 0.0);
         p.set (voice::Param::LayerOn, 0.0);
+        if (o.rvc != nullptr) // the light engine only puts the sound in its place
+            p.set (voice::Param::RestoreOn, 0.0);
     }
     const auto engine = std::make_unique<voice::VoiceEngine>();
     engine->setParameters (p);
@@ -211,9 +236,11 @@ juce::Result FileRenderer::render (const Order& o, const std::function<bool (dou
         }
         return x;
     };
-    const bool restoring = p.on (voice::Param::RestoreOn);
+    const bool restoring = o.parameters.on (voice::Param::RestoreOn);
     voice::KnownSource normal;
-    if (o.profile != nullptr && o.profile->restored == restoring)
+    if (o.rvc != nullptr)
+        ; // it needs none
+    else if (o.profile != nullptr && o.profile->restored == restoring)
         normal = *o.profile;
     else if (restoring) // the restored voice is the one that counts, and only the engine knows it
     {
@@ -232,7 +259,8 @@ juce::Result FileRenderer::render (const Order& o, const std::function<bool (dou
         if (! voice::knowSource (t, normal))
             return silent;
     }
-    engine->setProfile (&normal);
+    if (o.rvc == nullptr)
+        engine->setProfile (&normal);
     if (! keepGoing (0.05))
         return juce::Result::fail ("Stopped.");
 
@@ -242,61 +270,65 @@ juce::Result FileRenderer::render (const Order& o, const std::function<bool (dou
         large::LargeNets nets (o.nets);
         std::string error;
         auto x = samples (total);
-        if (restoring && o.rvc != nullptr) // the natural engine has learnt to hear bad recordings
-        {
-            std::array<std::vector<float>, (std::size_t) voice::Pipeline::kLanes> heard;
-            engine->offline.heard = &heard;
-            if (const auto r = walk (total, nullptr, 0.05, 0.15); r.failed())
-                return r;
-            engine->offline = {};
-            x = std::move (heard[0]);
-            x.resize ((std::size_t) total, 0.0f);
-        }
+        if (const double gain = juce::Decibels::decibelsToGain (p.get (voice::Param::InputGain)); gain != 1.0)
+            for (auto& v : x)
+                v = (float) (v * gain);
         const auto part = [&keepGoing] (double from, double to) { return [&keepGoing, from, to] (double q) { return keepGoing (from + (to - from) * q); }; };
         std::vector<float> y;
         double made = 44100.0;
+        // What is said in it: the restoration hears better with the text in its hand.
+        // If the scribe cannot work here (a card with too little memory) it does without, and says so.
+        if (restoring || o.himself)
+            if (const auto r = textOf (nets, large::resample (x, rate, 16000.0), o, text, part (0.05, 0.10)); r.failed())
+            {
+                if (! keepGoing (0.05))
+                    return juce::Result::fail ("Stopped.");
+                text.problem = r.getErrorMessage();
+            }
+        const auto* const script = text.script.words.empty() ? nullptr : &text.script;
+        // A bad recording of the performer is mended first, by the network that has learnt nothing else; then it changes its voice.
+        if (restoring && ! o.himself && nets.has ("restorer"))
+        {
+            auto bad = large::resample (x, rate, 44100.0);
+            large::NaturalVoice own;
+            large::NaturalSettings how;
+            how.himself = true;
+            how.key = large::NaturalSettings::Key::Kept;
+            how.tone = 0.0;
+            how.likeness = 0.0;
+            how.shut = 1.0;
+            how.trust = trustOf (o.parameters);
+            how.script = script;
+            std::vector<float> good;
+            if (! large::NaturalVoice::make (nets, bad, own, part (0.10, 0.13), error, true, script) || ! large::convertNaturally (nets, own, bad, how, good, part (0.13, 0.15), error))
+                return juce::Result::fail (error);
+            x = large::resample (good, 44100.0, rate);
+            x.resize ((std::size_t) total, 0.0f);
+        }
+        else if (restoring && o.rvc != nullptr)
+            return juce::Result::fail ("The restoration is on, and its networks are not installed: load those of the natural engine first (page FILE), or switch the restoration off.");
         if (o.rvc != nullptr)
         {
-            std::unique_ptr<const large::RvcIndex> index;
-            if (! o.rvc->index.empty() && (index = large::RvcIndex::read (o.rvc->index, error)) == nullptr)
+            const auto& r = *o.rvc;
+            if (r.cleanup != large::Cleanup::Off && ! large::cleanUp (nets, r.cleanup, r.decibels, x, rate, part (0.15, 0.20), error))
                 return juce::Result::fail (error);
-            const large::RvcSettings how { p.get (voice::Param::Transpose), p.unit (voice::Param::Accent) };
-            if (! large::convertWithRvc (nets, o.rvc->folder, o.rvc->kind, index.get(), large::resample (x, rate, 16000.0), how, y, part (0.15, 0.90), error))
-                return juce::Result::fail (error);
-            made = o.rvc->kind.rate;
+            const auto heard = large::resampleAsSoxr (x, rate, 16000.0);
+            auto how = r.settings;
+            // A card with little memory may hold twenty seconds at a time, or ten, where it cannot hold forty.
+            while (! large::convertWithRvc (nets, r.voice, heard, how, y, part (0.20, 0.95), error))
+            {
+                if (! keepGoing (0.20))
+                    return juce::Result::fail ("Stopped.");
+                if (o.nets.card < 0 || how.longest <= 12.0 || (double) heard.size() / 16000.0 <= 0.5 * how.longest)
+                    return juce::Result::fail (error);
+                how.longest *= 0.5;
+                nets.forget();
+            }
+            made = r.voice.kind.rate();
         }
         else
         {
             std::vector<float> reference;
-            // What is said in it: the restoration hears better with the text in its hand.
-            // If the scribe cannot work here (a card with too little memory) it does without, and says so.
-            if (restoring || o.himself)
-                if (const auto r = textOf (nets, large::resample (x, rate, 16000.0), o, text, part (0.05, 0.10)); r.failed())
-                {
-                    if (! keepGoing (0.05))
-                        return juce::Result::fail ("Stopped.");
-                    text.problem = r.getErrorMessage();
-                }
-            const auto* const script = text.script.words.empty() ? nullptr : &text.script;
-            // A bad recording of the performer is mended first, by the network that has learnt nothing else; then it changes its voice.
-            if (restoring && ! o.himself && nets.has ("restorer"))
-            {
-                auto bad = large::resample (x, rate, 44100.0);
-                large::NaturalVoice own;
-                large::NaturalSettings how;
-                how.himself = true;
-                how.key = large::NaturalSettings::Key::Kept;
-                how.tone = 0.0;
-                how.likeness = 0.0;
-                how.shut = 1.0;
-                how.trust = trustOf (o.parameters);
-                how.script = script;
-                std::vector<float> good;
-                if (! large::NaturalVoice::make (nets, bad, own, part (0.10, 0.13), error, true, script) || ! large::convertNaturally (nets, own, bad, how, good, part (0.13, 0.15), error))
-                    return juce::Result::fail (error);
-                x = large::resample (good, 44100.0, rate);
-                x.resize ((std::size_t) total, 0.0f);
-            }
             if (o.himself)
                 reference = large::resample (x, rate, 44100.0);
             large::NaturalVoice voice;
@@ -329,12 +361,15 @@ juce::Result FileRenderer::render (const Order& o, const std::function<bool (dou
                 how.trust = trustOf (o.parameters);
                 how.script = script;
             }
-            if (! large::convertNaturally (nets, voice, large::resample (x, rate, 44100.0), how, y, part (0.25, 0.90), error))
+            const auto heard = large::resample (x, rate, 44100.0);
+            if (! large::convertNaturally (nets, voice, heard, how, y, part (0.25, 0.90), error))
                 return juce::Result::fail (error);
+            large::withLoudnessOf (heard, 44100.0, y, 44100.0, p.unit (voice::Param::Envelope));
         }
         fresh[0] = large::resample (y, made, rate);
         fresh[0].resize ((std::size_t) total, 0.0f);
         engine->offline.sound[0] = &fresh[0];
+        engine->offline.rests = true;
     }
     else if (o.large)
     {
@@ -366,19 +401,14 @@ juce::Result FileRenderer::render (const Order& o, const std::function<bool (dou
 
     juce::TemporaryFile temporary (o.output);
     {
-        std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (temporary.getFile());
-        if (! static_cast<juce::FileOutputStream&> (*stream).openedOk())
-            return juce::Result::fail ("The result cannot be written to " + o.output.getFullPathName());
-        juce::WavAudioFormat wav;
-        const auto writer = wav.createWriterFor (stream, juce::AudioFormatWriterOptions {}
-                                                             .withSampleRate (rate)
-                                                             .withNumChannels (channels)
-                                                             .withBitsPerSample (24)
-                                                             .withMetadataValues (provenance (o)));
+        juce::String problem;
+        const auto writer = SoundWriter::open (temporary.getFile(), rate, channels, provenance (o), problem);
         if (writer == nullptr)
-            return juce::Result::fail ("The result cannot be written to " + o.output.getFullPathName());
-        if (const auto r = walk (total, [&] (const juce::AudioBuffer<float>& part, int n) { return writer->writeFromAudioSampleBuffer (part, 0, n); }, o.large || anew ? 0.90 : 0.05, 1.0); r.failed())
+            return juce::Result::fail (problem);
+        if (const auto r = walk (total, [&] (const juce::AudioBuffer<float>& part, int n) { return writer->write (part, n); }, o.rvc != nullptr ? 0.95 : o.large || anew ? 0.90 : 0.05, 1.0); r.failed())
             return r;
+        if (! writer->finish())
+            return juce::Result::fail ("The disk is full or the file is locked.");
     }
     return temporary.overwriteTargetFileWithTemporary() ? juce::Result::ok() : juce::Result::fail ("The result cannot be written to " + o.output.getFullPathName());
 }

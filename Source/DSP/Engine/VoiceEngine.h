@@ -67,6 +67,7 @@ public:
         std::array<std::vector<std::array<float, (std::size_t) kSurface>>, (std::size_t) Pipeline::kLanes>* surfaces = nullptr;
         std::array<std::vector<float>, (std::size_t) Pipeline::kLanes>* heard = nullptr; // sample for sample with the input
         std::array<const std::vector<float>*, (std::size_t) Pipeline::kLanes> sound {};  // the same, to be used instead
+        bool rests = false; // and nobody asks what the engine itself would have said: it need not work
     } offline;
 
 private:

@@ -50,7 +50,7 @@ Param findParam (std::string_view id) noexcept
 
 const char* sectionName (Section s) noexcept
 {
-    static constexpr const char* names[] = { "Global", "Restoration", "Identity", "Pitch", "Performance", "Second Lane" };
+    static constexpr const char* names[] = { "Global", "Restoration", "Identity", "Pitch", "Performance", "Second Lane", "RVC Live", "RVC Files" };
     return names[(std::size_t) s];
 }
 

@@ -25,8 +25,7 @@
 //   zvoice_lab large <folder> <in.wav> <out> [card or -1]     the big networks on a recording: <out>.content (256 a frame), <out>.pitch (Hz and
 //       certainty every 10 ms), <out>.mel (128 a frame), <out>.wav (the recording through BigVGAN)
 //   zvoice_lab natural <performance.wav> <voice.wav> <out.wav> <folder of the big networks> [card] [name=value ..]
-//   zvoice_lab rvc <voice.pth> <voice.index or -> <in.wav> <out.wav> <folder of the big networks> <folder of the graphs> <where to lay it down>
-//       [card or -1] [semitones] [share of the index] [protect]     a voice of RVC v2 or Applio
+//   zvoice_lab rvc add | file | live | pitch | clean | gate | index ..     voices of RVC and Applio, see rvcVoice()
 //   zvoice_lab cards                            graphics cards as the engine for files sees them
 #include "DSP/Analysis/VoiceTrack.h"
 #include "DSP/Engine/Conversion.h"
@@ -37,11 +36,14 @@
 #include "Large/NaturalLive.h"
 #include "Large/Scribe.h"
 #include "Large/Recipe.h"
-#include "Large/Rvc.h"
+#include "Large/Rvc/Cleanup.h"
+#include "Large/Rvc/Rvc.h"
+#include "Large/Rvc/RvcLive.h"
 #include "Large/Surface.h"
 #include "RenderTool/WavFile.h"
 #include "Weights/TensorFile.h"
 
+#include <map>
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -1341,56 +1343,193 @@ int naturalVoice (int argc, char** argv)
     return tools::writeWavFloat32 (argv[4], out, error) ? 0 : fail();
 }
 
+/** Everything about voices of RVC and Applio:
+    rvc add <voice.pth> <folder of the voice> <folder with the files of rvc.zip>
+    rvc file <folder of the voice> <voice.index or -> <in.wav> <out.wav> <folder of the big networks> <card or -1> [name=value ..]     a whole recording, as Applio does it
+    rvc live .. the same ..                                                                                                            a moment at a time, as fast as it goes
+        names: pitch index envelope protect ear speaker autotune strength proposed wanted formants quefrency timbre high ceiling cleanup db formula hear=<folder of another ear>
+               live: chunk ahead before silence voice (0: no gate for voices)
+    rvc pitch <in.wav> <rmvpe|fcpe|crepe|swiftf0> <out.f64> <folder of the big networks> <card> [high] | clean <in.wav> <out.wav> <light|speech> <dB> <folder of the big networks>
+    rvc bend <in.wav> <out.wav> <quefrency> <timbre> | gate <in.wav> <samples of a block> | index <voice.index> <rows.f32> <out.f32> <width> [all] */
 int rvcVoice (int argc, char** argv)
 {
-    if (argc == 6 && std::string (argv[2]) == "index") // the neighbours alone: rvc index <voice.index> <rows of 768.f32> <out.f32>
-    {
-        std::string error;
-        const auto index = large::RvcIndex::read (argv[3], error);
-        if (index == nullptr)
-            return std::fprintf (stderr, "%s\n", error.c_str()), 1;
-        std::ifstream f (argv[4], std::ios::binary);
-        std::ofstream o (argv[5], std::ios::binary);
-        for (std::array<float, large::RvcIndex::kWidth> x; f.read (reinterpret_cast<char*> (x.data()), sizeof (x));)
-        {
-            index->lean (x.data(), 1.0f);
-            o.write (reinterpret_cast<const char*> (x.data()), sizeof (x));
-        }
-        return 0;
-    }
-    if (argc < 9)
-        return 2;
     std::string error;
     const auto fail = [&error] { return std::fprintf (stderr, "%s\n", error.c_str()), 1; };
-    const auto kind = large::RvcKind::of (argv[2], error);
-    if (! kind)
-        return fail();
-    const std::filesystem::path graphs = argv[7], there = argv[8];
-    std::ifstream f (graphs / (kind->graph + ".txt"), std::ios::binary);
-    const auto recipe = large::Recipe::read (kind->graph, std::string ((std::istreambuf_iterator<char> (f)), {}));
-    if (! recipe)
-        return error = "the table is damaged", fail();
-    std::filesystem::create_directories (there);
-    std::filesystem::copy_file (graphs / (kind->graph + ".onnx"), there / (kind->graph + ".onnx"), std::filesystem::copy_options::overwrite_existing);
-    if (! large::layDown (*recipe, argv[2], there / (kind->graph + ".weights"), nullptr, error))
-        return fail();
-    std::unique_ptr<const large::RvcIndex> index;
-    if (std::string (argv[3]) != "-" && (index = large::RvcIndex::read (argv[3], error)) == nullptr)
-        return fail();
+    const std::string what = argc > 2 ? argv[2] : "";
+    const auto bytesOf = [] (const std::filesystem::path& p) { std::ifstream f (p, std::ios::binary); return std::string ((std::istreambuf_iterator<char> (f)), {}); };
+    const auto earOf = [] (const std::string& name) { for (int e = 0; e < large::kPitchEars; ++e) if (name == large::fileOf ((large::PitchEar) e)) return (large::PitchEar) e; return large::PitchEar::Rmvpe; };
     std::vector<float> x, y;
     double rate = 0.0;
-    if (! readMono (argv[4], x, rate, error))
+    if (what == "index" && argc >= 7)
+    {
+        const int width = std::atoi (argv[6]);
+        const auto index = large::RvcIndex::read (argv[3], width, error);
+        if (index == nullptr)
+            return fail();
+        const auto raw = bytesOf (argv[4]);
+        std::vector<float> rows (raw.size() / sizeof (float));
+        std::memcpy (rows.data(), raw.data(), rows.size() * sizeof (float));
+        const auto t = std::chrono::steady_clock::now();
+        const int count = (int) rows.size() / width;
+        if (argc > 7)
+            index->leanAll (rows.data(), count, 1.0f);
+        else
+            for (int k = 0; k < count; ++k)
+                index->lean (rows.data() + (std::ptrdiff_t) k * width, 1.0f);
+        std::printf ("%d of %d sounds in %.1f ms\n", count, (int) index->size(), 1000.0 * secondsSince (t));
+        std::ofstream (argv[5], std::ios::binary).write (reinterpret_cast<const char*> (rows.data()), (std::streamsize) (rows.size() * sizeof (float)));
+        return 0;
+    }
+    if (what == "add" && argc == 6)
+    {
+        const auto kind = large::RvcKind::of (argv[3], error);
+        const std::filesystem::path graphs = argv[5];
+        if (! kind || ! large::addRvcVoice (argv[3], *kind, argv[4], [&] (const std::string& n) { return bytesOf (graphs / n); }, nullptr, error))
+            return fail();
+        std::printf ("%s", kind->text().c_str());
+        return 0;
+    }
+    if (what == "bend" && argc == 7)
+    {
+        if (! readMono (argv[3], x, rate, error))
+            return fail();
+        large::FormantShift().whole (x, std::atof (argv[5]), std::atof (argv[6]));
+        tools::AudioData out;
+        out.sampleRate = rate;
+        out.channels = { x };
+        return tools::writeWavFloat32 (argv[4], out, error) ? 0 : fail();
+    }
+    if (what == "gate" && argc == 5)
+    {
+        if (! readMono (argv[3], x, rate, error))
+            return fail();
+        x = large::resample (x, rate, 16000.0);
+        large::Vad vad;
+        const int block = std::atoi (argv[4]);
+        for (int at = 0; at + block <= (int) x.size(); at += block)
+            std::printf ("%d", vad.isSpeech (x.data() + at, block) ? 1 : 0);
+        std::printf ("\n");
+        return 0;
+    }
+    if (what == "pitch" && argc >= 8)
+    {
+        if (! readMono (argv[3], x, rate, error))
+            return fail();
+        large::LargeNets nets ({ ZYGOTE_ORT_LIBRARY, argv[6], std::atoi (argv[7]), 4 });
+        std::vector<double> hz;
+        if (! large::pitchOf (nets, earOf (argv[4]), large::resample (x, rate, 16000.0), argc > 8 ? (large::HighNotes) std::atoi (argv[8]) : large::HighNotes::Off, 1250.0, hz, nullptr, error))
+            return fail();
+        std::ofstream (argv[5], std::ios::binary).write (reinterpret_cast<const char*> (hz.data()), (std::streamsize) (hz.size() * sizeof (double)));
+        return 0;
+    }
+    if (what == "clean" && argc == 8)
+    {
+        if (! readMono (argv[3], x, rate, error))
+            return fail();
+        large::LargeNets nets ({ ZYGOTE_ORT_LIBRARY, argv[7], -1, 4 });
+        if (! large::cleanUp (nets, std::string (argv[5]) == "light" ? large::Cleanup::Light : large::Cleanup::Speech, std::atof (argv[6]), x, rate, nullptr, error))
+            return fail();
+        tools::AudioData out;
+        out.sampleRate = rate;
+        out.channels = { x };
+        return tools::writeWavFloat32 (argv[4], out, error) ? 0 : fail();
+    }
+    if (argc < 9 || (what != "file" && what != "live"))
+        return 2;
+    large::RvcVoice voice;
+    voice.folder = argv[3];
+    if (const auto kind = large::RvcKind::read (bytesOf (voice.folder / "kind.txt")))
+        voice.kind = *kind;
+    else
+        return error = "no voice in this folder", fail();
+    if (std::string (argv[4]) != "-")
+        voice.index = argv[4];
+    voice.ear = argv[7];
+    if (! readMono (argv[5], x, rate, error))
         return fail();
-    large::LargeNets nets ({ ZYGOTE_ORT_LIBRARY, argv[6], argc > 9 ? std::atoi (argv[9]) : -1, 4 });
-    const large::RvcSettings s { argc > 10 ? std::atof (argv[10]) : 0.0, argc > 11 ? std::atof (argv[11]) : 0.75, argc > 12 ? std::atof (argv[12]) : 0.33 };
-    const auto t = std::chrono::steady_clock::now();
-    if (! large::convertWithRvc (nets, there, *kind, index.get(), large::resample (x, rate, 16000.0), s, y, nullptr, error))
-        return fail();
-    std::printf ("%s, %d sounds in the index, %.1f s of sound in %.1f s\n", kind->graph.c_str(), index ? (int) index->size() : 0, (double) x.size() / rate, secondsSince (t));
+    const bool live = what == "live";
+    std::map<std::string, std::string> named;
+    for (int i = 9; i < argc; ++i)
+        if (const std::string a = argv[i]; a.find ('=') != std::string::npos)
+            named[a.substr (0, a.find ('='))] = a.substr (a.find ('=') + 1);
+    const auto number = [&named] (const char* name, double usual) { return named.count (name) != 0 ? std::atof (named[name].c_str()) : usual; };
+    if (named.count ("hear") != 0)
+        voice.ear = named["hear"];
+    const large::LargeNets::Setup setup { ZYGOTE_ORT_LIBRARY, argv[7], std::atoi (argv[8]), 4 };
     tools::AudioData out;
-    out.sampleRate = kind->rate;
+    out.sampleRate = voice.kind.rate();
+    if (! live)
+    {
+        large::LargeNets nets (setup);
+        large::RvcSettings s;
+        s.semitones = number ("pitch", 0.0);
+        s.index = number ("index", s.index);
+        s.envelope = number ("envelope", s.envelope);
+        s.protect = number ("protect", s.protect);
+        s.ear = earOf (named.count ("ear") != 0 ? named["ear"] : "rmvpe");
+        s.speaker = (int) number ("speaker", 0);
+        s.autotune = number ("autotune", 0) > 0.5;
+        s.strength = number ("strength", s.strength);
+        s.proposed = number ("proposed", 0) > 0.5;
+        s.wanted = number ("wanted", s.wanted);
+        s.formants = named.count ("quefrency") + named.count ("timbre") > 0;
+        s.quefrency = number ("quefrency", s.quefrency);
+        s.timbre = number ("timbre", s.timbre);
+        s.high = (large::HighNotes) (int) number ("high", 0);
+        s.ceiling = number ("ceiling", s.ceiling);
+        s.formula = number ("formula", 0) > 0.5;
+        const auto t = std::chrono::steady_clock::now();
+        if (! large::cleanUp (nets, (large::Cleanup) (int) number ("cleanup", 0), number ("db", 12.0), x, rate, nullptr, error) || ! large::convertWithRvc (nets, voice, large::resampleAsSoxr (x, rate, 16000.0), s, y, nullptr, error))
+            return fail();
+        std::printf ("%.1f s of sound in %.1f s\n", (double) x.size() / rate, secondsSince (t));
+        out.channels = { y };
+        return tools::writeWavFloat32 (argv[6], out, error) ? 0 : fail();
+    }
+    auto talk = std::make_shared<large::RvcMoments::Talk>();
+    talk->semitones = (float) number ("pitch", 0.0);
+    talk->index = (float) number ("index", 0.0);
+    talk->envelope = (float) number ("envelope", 1.0);
+    talk->protect = (float) number ("protect", 0.33);
+    talk->speaker = (int) number ("speaker", 0);
+    talk->autotune = number ("autotune", 0) > 0.5;
+    talk->strength = (float) number ("strength", 1.0);
+    talk->proposed = number ("proposed", 0) > 0.5;
+    talk->wanted = (float) number ("wanted", 155.0);
+    talk->formants = named.count ("quefrency") + named.count ("timbre") > 0;
+    talk->quefrency = (float) number ("quefrency", 1.0);
+    talk->timbre = (float) number ("timbre", 1.0);
+    talk->silence = (float) number ("silence", -60.0);
+    talk->onlyVoice = number ("voice", 1) > 0.5;
+    const large::RvcMoments::Size size { (int) number ("chunk", 5), (int) number ("ahead", 5), (int) number ("before", 250) };
+    const auto began = std::chrono::steady_clock::now();
+    const auto m = large::RvcMoments::open (setup, voice, earOf (named.count ("ear") != 0 ? named["ear"] : "fcpe"), size, talk, nullptr, error);
+    if (m == nullptr)
+        return fail();
+    const double opened = secondsSince (began);
+    x = large::resample (x, rate, 16000.0);
+    const auto taken = (std::size_t) m->heardSamples (m->step()), all = taken + (std::size_t) m->heardSamples (m->reach());
+    const auto length = x.size();
+    x.resize (x.size() + all, 0.0f);
+    std::vector<float> said ((std::size_t) m->step());
+    std::vector<double> times;
+    for (std::size_t at = 0; at + all <= x.size(); at += taken)
+    {
+        const auto t = std::chrono::steady_clock::now();
+        if (! m->next (x.data() + at, said.data(), error))
+            return fail();
+        times.push_back (1000.0 * secondsSince (t));
+        y.insert (y.end(), said.begin(), said.end());
+        if (named.count ("clock") != 0) // at the pace of a real performance: a card that waits works more slowly
+            std::this_thread::sleep_until (began + std::chrono::duration_cast<std::chrono::steady_clock::duration> (std::chrono::duration<double> (opened + (double) (at + taken) / 16000.0)));
+    }
+    y.resize ((std::size_t) ((double) length * voice.kind.rate() / 16000.0), 0.0f);
+    std::sort (times.begin(), times.end());
+    const auto& s = m->spent();
+    const double each = 1000.0 / std::max (1, s.chunks);
+    std::printf ("opened in %.1f s; %d chunks of %d ms: half of them under %.1f ms, 95 %% under %.1f, the slowest %.1f (ear %.1f, pitch %.1f, index %.1f, words %.1f, sound %.1f, rest %.1f)\n", opened, s.chunks, 10 * m->getSize().chunk,
+                 times[times.size() / 2], times[times.size() * 95 / 100], times.back(), each * s.ear, each * s.pitch, each * s.index, each * s.words, each * s.sound, each * s.rest);
     out.channels = { y };
-    return tools::writeWavFloat32 (argv[5], out, error) ? 0 : fail();
+    return tools::writeWavFloat32 (argv[6], out, error) ? 0 : fail();
 }
 
 int main (int argc, char** argv)

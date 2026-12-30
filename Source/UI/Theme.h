@@ -37,6 +37,8 @@ inline juce::Colour colourOf (voice::Section s)
         case Section::Pitch: return juce::Colour (0xff62c6e4);
         case Section::Performance: return juce::Colour (0xfff0aa3c);
         case Section::Lane: return juce::Colour (0xff5fd394);
+        case Section::Rvc:
+        case Section::RvcFile: return juce::Colour (0xff7fb2f5);
         case Section::Global: break;
     }
     return colours::metalLight;

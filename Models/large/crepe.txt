@@ -1,0 +1,48 @@
+zygote weights 1
+file	full.pth
+page	https://github.com/maxrmorrison/torchcrepe
+url	https://raw.githubusercontent.com/maxrmorrison/torchcrepe/745670a18bf8c5f1a2f08c910c72433badde3e08/torchcrepe/assets/full.pth
+bytes	88991291
+sha256	133225604dedd2e4005f8bbd1bd0a2ec073ba8b7a6cd31ff6d5edbbfa3539986
+licence	MIT
+size	89059328
+input	moments	8 1024
+output	pitch	8 360
+copy	0	524288	conv1.weight
+copy	2097152	1024	conv1.bias
+copy	2101248	1024	conv1_BN.weight
+copy	2105344	1024	conv1_BN.bias
+copy	2109440	1024	conv1_BN.running_mean
+copy	2113536	1024	conv1_BN.running_var
+copy	2117632	8388608	conv2.weight
+copy	35672064	128	conv2.bias
+copy	35676160	128	conv2_BN.weight
+copy	35680256	128	conv2_BN.bias
+copy	35684352	128	conv2_BN.running_mean
+copy	35688448	128	conv2_BN.running_var
+copy	35692544	1048576	conv3.weight
+copy	39886848	128	conv3.bias
+copy	39890944	128	conv3_BN.weight
+copy	39895040	128	conv3_BN.bias
+copy	39899136	128	conv3_BN.running_mean
+copy	39903232	128	conv3_BN.running_var
+copy	39907328	1048576	conv4.weight
+copy	44101632	128	conv4.bias
+copy	44105728	128	conv4_BN.weight
+copy	44109824	128	conv4_BN.bias
+copy	44113920	128	conv4_BN.running_mean
+copy	44118016	128	conv4_BN.running_var
+copy	44122112	2097152	conv5.weight
+copy	52510720	256	conv5.bias
+copy	52514816	256	conv5_BN.weight
+copy	52518912	256	conv5_BN.bias
+copy	52523008	256	conv5_BN.running_mean
+copy	52527104	256	conv5_BN.running_var
+copy	52531200	8388608	conv6.weight
+copy	86085632	512	conv6.bias
+copy	86089728	512	conv6_BN.weight
+copy	86093824	512	conv6_BN.bias
+copy	86097920	512	conv6_BN.running_mean
+copy	86102016	512	conv6_BN.running_var
+copy	86106112	737280	classifier.weight
+copy	89055232	360	classifier.bias

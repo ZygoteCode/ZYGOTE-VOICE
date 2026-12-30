@@ -13,9 +13,11 @@ enum class Section
     Identity,
     Pitch,
     Performance,
-    Lane
+    Lane,
+    Rvc,    // voices of RVC and Applio, live
+    RvcFile // the same for whole files
 };
-inline constexpr int kNumSections = 6;
+inline constexpr int kNumSections = 8;
 
 enum class Unit
 {
@@ -23,6 +25,10 @@ enum class Unit
     Db,
     Semitones,
     Ms,
+    Seconds,
+    Hertz,
+    Number, // with two decimals
+    Count,  // a whole number
     Choice,
     Toggle
 };
@@ -62,7 +68,8 @@ enum class Quality
     Balanced,
     High,
     NaturalFast, // the natural engine (Large/NaturalLive.h)
-    Natural
+    Natural,
+    Rvc // a voice that somebody has trained with RVC or Applio (Large/Rvc/RvcLive.h)
 };
 inline constexpr int kNumQualities = 3; // of the light engine
 /** What the light engine does for a choice: where the natural one is wanted it takes its place, balanced, until that is ready or when it cannot work. */

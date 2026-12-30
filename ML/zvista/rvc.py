@@ -1,15 +1,21 @@
-"""Voices that people have trained with RVC v2 or Applio, as a graph without weights: the numbers come from the user's own .pth when he loads it.
-Written from the published structure (RVC-Project, MIT; VITS with a source of its own for the pitch). Not in the graph, because the plug-in does it
-better itself: the sine under the generator, the noise, and the neighbours of the .index.
+"""Voices that people have trained with RVC (version 1 and 2) or with Applio, as graphs without weights: the numbers come from the user's own .pth when he loads it.
+Written from the published structures (RVC-Project and Applio, both MIT; VITS with a source of its own for the pitch; MRF HiFi-GAN and RefineGAN as Applio has them).
 
-    phone  (1, T, 768)   ContentVec, last layer, 100 times a second
-    pitch  (1, T)        1 .. 255, steps of a mel scale from 50 to 1100 Hz; 1 = nobody sings
-    noise  (1, 192, T)   normal numbers times 0.66666
-    source (1, 1, T hop) sine on the running phase of the pitch, 0.1 loud, and a little noise
-    -> sound (1, T hop) at 32, 40 or 48 kHz
+A voice is two graphs, so that the words are heard with all that is said around them, and the sound can be made piece by piece:
 
-    python -m zvista.rvc [32000 40000 48000]      (inside ML/; writes ../Models/large/rvc<rate>.onnx and .txt, and compares with Applio's own code)"""
-import math, sys
+    words   phone (1, T, 768 or 256)   what is said, 100 times a second: 768 numbers for version 2, 256 for version 1
+            pitch (1, T)               1 .. 255, steps of a mel scale from 50 to 1100 Hz; 1 = nobody sings. Not for voices without a pitch
+            -> told (1, 384, T)        of 192 numbers the mean, and then the logarithm of their spread
+    sound   z (1, 192, T)              mean + spread * noise * 0.66666
+            who (1, 256)               the row of the speaker in emb_g
+            source (1, K, T hop)       what swings under the voice: one sine on the running phase of the pitch and a little noise (hifi, refine), nine (mrf), nothing (plain)
+            noise0..3 (1, 32, L + 240) refine only: normal numbers at the rates of its four stages, L = T * (product of the rates so far)
+            -> sound (1, T hop)
+
+Not in the graphs, because the plug-in does it better itself: the sines, the noise, the neighbours of the .index (Source/Large/Rvc*.cpp).
+
+    python -m zvista.rvc           (inside ML/; writes ../Models/large/rvc.zip and compares every one of them with Applio's own code)"""
+import copy, math, sys, zipfile
 from pathlib import Path
 
 import numpy as np
@@ -18,27 +24,30 @@ import torch.nn.functional as F
 from torch import nn
 
 APPLIO = Path("C:/Applio")
-RATES = {32000: ((10, 8, 2, 2), (20, 16, 4, 4)), 40000: ((10, 10, 2, 2), (16, 16, 4, 4)), 48000: ((12, 10, 2, 2), (24, 20, 4, 4))}
 D, WIDE, HEADS, REACH, WHO = 192, 768, 2, 10, 256
+# rates and kernels of the generator; "a": the older ones of version 1, which has five stages where version 2 has four
+RATES = {"24": (24000, (10, 6, 2, 2), (20, 12, 4, 4)), "32": (32000, (10, 8, 2, 2), (20, 16, 4, 4)), "40": (40000, (10, 10, 2, 2), (16, 16, 4, 4)), "48": (48000, (12, 10, 2, 2), (24, 20, 4, 4)),
+         "32a": (32000, (10, 4, 2, 2, 2), (16, 16, 4, 4, 4)), "48a": (48000, (10, 6, 2, 2, 2), (16, 16, 4, 4, 4))}
+MAKES = {"hifi": tuple(RATES), "plain": tuple(RATES), "mrf": ("24", "32", "40", "48"), "refine": ("24", "32", "40", "48")}
+HARMONICS = 9
+CHANNELS, SHIFTS, STEP = 32, 48, 5  # of the noise that RefineGAN is given: rows, how often each is used again, and how many samples later
 
 
 class Attention(nn.Module):
-    """Self attention that knows how far two frames lie apart, up to ten either way."""
+    """Self attention that knows how far two frames lie apart, up to ten either way. The band around the diagonal is moved into its place by reading the numbers in rows of another length: no table of T x T places."""
     def __init__(self):
         super().__init__()
         self.conv_q, self.conv_k, self.conv_v, self.conv_o = (nn.Conv1d(D, D, 1) for _ in range(4))
         self.emb_rel_k, self.emb_rel_v = (nn.Parameter(torch.zeros(1, 2 * REACH + 1, D // HEADS)) for _ in range(2))
 
     def forward(self, x):
-        T, n = x.shape[2], D // HEADS
+        T, n, W = x.shape[2], D // HEADS, 2 * REACH + 1
         q, k, v = (f(x)[0].reshape(HEADS, n, -1).transpose(1, 2) for f in (self.conv_q, self.conv_k, self.conv_v))  # (heads, T, n)
         q = q / math.sqrt(n)
-        at = torch.arange(T, device=x.device)
-        apart = (at[None] - at[:, None]).clamp(-REACH - 1, REACH + 1) + REACH + 1                                        # 0 and the last: too far
-        near = F.pad(q @ self.emb_rel_k[0].T, (1, 1))
-        p = torch.softmax(q @ k.transpose(1, 2) + near.gather(2, apart[None].expand(HEADS, -1, -1)), -1)
-        around = at[:, None] + torch.arange(2 * REACH + 1, device=x.device)[None]
-        y = p @ v + F.pad(p, (REACH, REACH)).gather(2, around[None].expand(HEADS, -1, -1)) @ self.emb_rel_v[0]
+        near = F.pad(q @ self.emb_rel_k[0].T, (0, T)).reshape(HEADS, -1)[:, : T * (T + W - 1)].reshape(HEADS, T, T + W - 1)[:, :, REACH: REACH + T]
+        p = torch.softmax(q @ k.transpose(1, 2) + near, -1)
+        around = F.pad(F.pad(p, (REACH, REACH)).reshape(HEADS, -1), (0, T)).reshape(HEADS, T, T + W)[:, :, :W]
+        y = p @ v + around @ self.emb_rel_v[0]
         return self.conv_o(y.transpose(1, 2).reshape(1, D, -1))
 
 
@@ -73,14 +82,26 @@ class Layers(nn.Module):
         return x
 
 
-class Words(nn.Module):
-    def __init__(self):
+class Reader(nn.Module):
+    def __init__(self, heard, pitch):
         super().__init__()
-        self.emb_phone, self.emb_pitch, self.encoder, self.proj = nn.Linear(768, D), nn.Embedding(256, D), Layers(), nn.Conv1d(D, 2 * D, 1)
+        self.emb_phone, self.encoder, self.proj = nn.Linear(heard, D), Layers(), nn.Conv1d(D, 2 * D, 1)
+        self.emb_pitch = nn.Embedding(256, D) if pitch else None
 
-    def forward(self, phone, pitch):
-        x = F.leaky_relu((self.emb_phone(phone) + self.emb_pitch(pitch)) * math.sqrt(D), 0.1)
-        return self.proj(self.encoder(x.transpose(1, 2))).split(D, 1)
+    def forward(self, phone, pitch=None):
+        x = self.emb_phone(phone)
+        if self.emb_pitch is not None:
+            x = x + self.emb_pitch(pitch)
+        return self.proj(self.encoder(F.leaky_relu(x * math.sqrt(D), 0.1).transpose(1, 2)))
+
+
+class Words(nn.Module):
+    def __init__(self, heard=768, pitch=True):
+        super().__init__()
+        self.enc_p = Reader(heard, pitch)
+
+    def forward(self, phone, *pitch):
+        return self.enc_p(phone, *(p.long() for p in pitch))
 
 
 class Wave(nn.Module):
@@ -125,57 +146,168 @@ class Flow(nn.Module):
 
 
 class Res(nn.Module):
-    def __init__(self, c, k):
+    def __init__(self, c, k, slope=0.1):
         super().__init__()
+        self.slope = slope
         self.convs1 = nn.ModuleList(nn.Conv1d(c, c, k, dilation=d, padding=(k - 1) * d // 2) for d in (1, 3, 5))
         self.convs2 = nn.ModuleList(nn.Conv1d(c, c, k, padding=(k - 1) // 2) for _ in range(3))
 
     def forward(self, x):
         for a, b in zip(self.convs1, self.convs2):
-            x = x + b(F.leaky_relu(a(F.leaky_relu(x, 0.1)), 0.1))
+            x = x + b(F.leaky_relu(a(F.leaky_relu(x, self.slope)), self.slope))
         return x
 
 
 class Source(nn.Module):
-    def __init__(self):
+    def __init__(self, sines=1):
         super().__init__()
-        self.l_linear = nn.Linear(1, 1)
+        self.l_linear = nn.Linear(sines, 1)
 
     def forward(self, x):
         return torch.tanh(self.l_linear(x.transpose(1, 2))).transpose(1, 2)
 
 
-class Sound(nn.Module):
-    def __init__(self, rates, kernels):
+def beside(rates, c):
+    """How the source gets into every stage: one convolution with the stride that is left."""
+    strides = [math.prod(rates[i + 1:]) for i in range(len(rates))]
+    return nn.ModuleList(nn.Conv1d(1, c[i], 2 * s if s > 1 else 1, s, padding=s // 2 if s > 1 else 0) for i, s in enumerate(strides))
+
+
+class Hifi(nn.Module):
+    """HiFi-GAN; with a source of its own for the pitch, or without one (plain)."""
+    def __init__(self, rates, kernels, source=True):
         super().__init__()
         c = [512 // 2 ** (i + 1) for i in range(len(rates))]
-        self.m_source, self.conv_pre, self.cond = Source(), nn.Conv1d(D, 512, 7, padding=3), nn.Conv1d(WHO, 512, 1)
+        self.conv_pre, self.cond = nn.Conv1d(D, 512, 7, padding=3), nn.Conv1d(WHO, 512, 1)
         self.ups = nn.ModuleList(nn.ConvTranspose1d(2 * c[i], c[i], k, u, padding=(k - u) // 2) for i, (u, k) in enumerate(zip(rates, kernels)))
-        strides = [math.prod(rates[i + 1:]) for i in range(len(rates))]
-        self.noise_convs = nn.ModuleList(nn.Conv1d(1, c[i], 2 * s if s > 1 else 1, s, padding=s // 2 if s > 1 else 0) for i, s in enumerate(strides))
+        if source: self.m_source, self.noise_convs = Source(), beside(rates, c)
+        self.source = source
         self.resblocks = nn.ModuleList(Res(x, k) for x in c for k in (3, 7, 11))
         self.conv_post = nn.Conv1d(c[-1], 1, 7, padding=3, bias=False)
 
-    def forward(self, x, source, g):
-        s = self.m_source(source)
+    def forward(self, x, g, source=None):
+        s = self.m_source(source) if self.source else None
         x = self.conv_pre(x) + self.cond(g)
-        for i, (up, own) in enumerate(zip(self.ups, self.noise_convs)):
-            x = up(F.leaky_relu(x, 0.1)) + own(s)
+        for i, up in enumerate(self.ups):
+            x = up(F.leaky_relu(x, 0.1))
+            if s is not None: x = x + self.noise_convs[i](s)
             x = (self.resblocks[3 * i](x) + self.resblocks[3 * i + 1](x) + self.resblocks[3 * i + 2](x)) / 3
         return torch.tanh(self.conv_post(F.leaky_relu(x)))[:, 0]
 
 
-class Rvc(nn.Module):
-    def __init__(self, rate):
+class Layer(nn.Module):
+    def __init__(self, c, k, d):
         super().__init__()
-        self.enc_p, self.flow, self.dec = Words(), Flow(), Sound(*RATES[rate])
-        self.who = nn.Parameter(torch.zeros(WHO))  # the first row of emb_g: a voice of one's own is number 0
-        self.hop = math.prod(RATES[rate][0])
+        self.conv1, self.conv2 = nn.Conv1d(c, c, k, dilation=d, padding=(k - 1) * d // 2), nn.Conv1d(c, c, k, padding=k // 2)
 
-    def forward(self, phone, pitch, noise, source):
-        g = self.who[None, :, None]
-        m, logs = self.enc_p(phone, pitch.long())
-        return self.dec(self.flow(m + torch.exp(logs) * noise, g), source, g)
+    def forward(self, x):
+        return x + self.conv2(F.leaky_relu(self.conv1(F.leaky_relu(x, 0.1)), 0.1))
+
+
+class Stack(nn.Module):
+    def __init__(self, c, k):
+        super().__init__()
+        self.layers = nn.ModuleList(Layer(c, k, d) for d in (1, 3, 5))
+
+    def forward(self, x):
+        for l in self.layers: x = l(x)
+        return x
+
+
+class Mrf(nn.Module):
+    """MRF HiFi-GAN of Applio: nine harmonics under the voice."""
+    def __init__(self, rates, kernels):
+        super().__init__()
+        c = [512 // 2 ** (i + 1) for i in range(len(rates))]
+        self.m_source, self.conv_pre, self.cond = Source(HARMONICS), nn.Conv1d(D, 512, 7, padding=3), nn.Conv1d(WHO, 512, 1)
+        self.upsamples = nn.ModuleList(nn.ConvTranspose1d(2 * c[i], c[i], k, u, padding=(k - u) // 2) for i, (u, k) in enumerate(zip(rates, kernels)))
+        self.noise_convs = beside(rates, c)
+        self.mrfs = nn.ModuleList(nn.ModuleList(Stack(x, k) for k in (3, 7, 11)) for x in c)
+        self.conv_post = nn.Conv1d(c[-1], 1, 7, padding=3)
+
+    def forward(self, x, g, source):
+        s = self.m_source(source)
+        x = self.conv_pre(x) + self.cond(g)
+        for up, own, (a, b, c) in zip(self.upsamples, self.noise_convs, self.mrfs):
+            x = up(F.leaky_relu(x, 0.1)) + own(s)
+            x = (a(x) + b(x) + c(x)) / 3
+        return torch.tanh(self.conv_post(F.leaky_relu(x)))[:, 0]
+
+
+def slower(u):
+    """The filter that takes one of u samples and nothing that would fold: windowed sines after Kaiser, 64 crossings (torchaudio.functional.resample with the numbers of Applio)."""
+    crossings, roll, beta = 64, 0.9475937167399596, 14.769656459379492
+    width = math.ceil(crossings * u / roll)
+    t = np.clip(np.arange(-width, width + u) / u * roll, -crossings, crossings)
+    w = np.i0(beta * np.sqrt(1 - (t / crossings) ** 2)) / np.i0(beta)
+    return width, torch.tensor(np.sinc(t) * w * roll / u, dtype=torch.float32)[None, None]
+
+
+class Grain(nn.Module):
+    def __init__(self, c):
+        super().__init__()
+        self.weight = nn.Parameter(torch.zeros(c))
+
+    def forward(self, x, n):
+        return F.leaky_relu(x + n * self.weight[None, :, None], 0.2)
+
+
+class Parallel(nn.Module):
+    def __init__(self, i, o):
+        super().__init__()
+        self.o, self.input_conv = o, nn.Conv1d(i, o, 7, padding=3)
+        self.blocks = nn.ModuleList(nn.ModuleList((Grain(o), Res(o, k, 0.2), Grain(o))) for k in (3, 7, 11))
+
+    def noise(self, given, draw, L):
+        """Another noise for every channel and every use, from the 32 rows that are given: the same rows some samples later."""
+        first = draw * (SHIFTS // 6)
+        return torch.cat([given[:, :, (first + k) * STEP: (first + k) * STEP + L] for k in range(max(1, self.o // CHANNELS))], 1)[:, : self.o]
+
+    def forward(self, x, given):
+        x, out = self.input_conv(x), 0
+        for i, (a, r, b) in enumerate(self.blocks):
+            out = out + b(r(a(x, self.noise(given, 2 * i, x.shape[2]))), self.noise(given, 2 * i + 1, x.shape[2]))
+        return out / 3
+
+
+class Refine(nn.Module):
+    """RefineGAN of Applio: the sine is made slower step by step, and what it was on the way joins the voice on its way up."""
+    def __init__(self, rates, kernels=None):
+        super().__init__()
+        self.m_source = nn.ModuleDict(dict(merge=nn.ModuleList([nn.Linear(1, 1, bias=False)])))
+        self.pre_conv, self.rates = nn.Conv1d(1, 16, 7, padding=3), rates
+        self.downsample_blocks = nn.ModuleList(nn.Conv1d(16 * 2 ** i, 32 * 2 ** i, 7, padding=3) for i in range(4))
+        self.mel_conv, self.cond = nn.Conv1d(D, 256, 7, padding=3), nn.Conv1d(WHO, 256, 1)
+        self.upsample_conv_blocks = nn.ModuleList(Parallel(c + c // 4, c // 2) for c in (512, 256, 128, 64))
+        self.conv_post = nn.Conv1d(32, 1, 7, padding=3, bias=False)
+        self.filters = {u: slower(u) for u in set(rates)}
+
+    def forward(self, x, g, source, *noise):
+        s = self.pre_conv(torch.tanh(self.m_source["merge"][0](source.transpose(1, 2))).transpose(1, 2))
+        downs = []
+        for block, u in zip(self.downsample_blocks, self.rates[::-1]):
+            s = F.leaky_relu(s, 0.2)
+            downs.append(s)
+            width, h = self.filters[u]
+            s = block(F.conv1d(F.pad(s, (width, width + u)).transpose(0, 1), h.to(s), stride=u).transpose(0, 1)[:, :, :-1])
+        x = torch.cat([self.mel_conv(x) + self.cond(g), s], 1)
+        for u, res, down, n in zip(self.rates, self.upsample_conv_blocks, downs[::-1], noise):
+            x = F.interpolate(F.leaky_relu(x, 0.2), scale_factor=float(u), mode="linear")
+            x = res(torch.cat([x, down], 1), n)
+        return torch.tanh(self.conv_post(F.leaky_relu(x, 0.2)))[:, 0]
+
+
+class Sound(nn.Module):
+    def __init__(self, make, rates):
+        super().__init__()
+        self.make, (self.rate, self.rates, kernels) = make, RATES[rates]
+        self.hop = math.prod(self.rates)
+        self.flow = Flow()
+        self.dec = {"hifi": Hifi, "plain": lambda r, k: Hifi(r, k, False), "mrf": Mrf, "refine": Refine}[make](self.rates, kernels)
+
+    def forward(self, z, who, *more):
+        g = who[:, :, None]
+        return self.dec(self.flow(z, g), g, *more)
 
 
 def plain(tensors):
@@ -190,89 +322,175 @@ def plain(tensors):
     return out
 
 
-def load(rate, tensors):
-    m, t = Rvc(rate), plain(tensors)
-    own = {k: t["emb_g.weight"][0] if k == "who" else t[k] for k in m.state_dict()}
-    m.load_state_dict(own)
+def fill(m, tensors):
+    t = plain(tensors)
+    m.load_state_dict({k: t[k] for k in m.state_dict()})
     return m.eval().requires_grad_(False)
 
 
+def kind(config, version, f0, vocoder):
+    """Which graphs a voice needs, from what its .pth says about itself: (words, sound)."""
+    make = "plain" if not f0 else {"HiFi-GAN": "hifi", "MRF HiFi-GAN": "mrf", "RefineGAN": "refine"}[vocoder]
+    rates = next(k for k, (r, u, w) in RATES.items() if r == config[-1] and u == tuple(config[12]))
+    return f"rvc_words_{768 if version == 'v2' else 256}{'_pitch' if f0 else ''}", f"rvc_sound_{make}_{rates}"
+
+
+def load(path, device="cpu"):
+    """A finished voice (the small .pth): words, sound, the table of its speakers."""
+    c = torch.load(path, map_location="cpu", weights_only=True)
+    version, f0, vocoder = c.get("version", "v1"), bool(c.get("f0", 1)), c.get("vocoder", "HiFi-GAN")
+    w, s = kind(c["config"], version, f0, vocoder)
+    return (fill(Words(int(w.split("_")[2]), f0), c["weight"]).to(device), fill(Sound(*s.split("_")[2:]), c["weight"]).to(device), c["weight"]["emb_g.weight"].float().to(device), c)
+
+
+# ---- what the plug-in does itself: here only for comparisons -------------------------------------------------------------------------------------------------------
+MEL = lambda f: 1127 * np.log(1 + np.asarray(f, np.float64) / 700)
+
+
+def steps(f):
+    """Hz -> 1 .. 255 as RVC counts the pitch."""
+    m = MEL(f)
+    return np.where(m > 0, np.clip((m - MEL(50)) * 254 / (MEL(1100) - MEL(50)) + 1, 1, 255), 1).round()
+
+
+def sines(make, f, rate, hop, rng, start=None):
+    """The source of a generator for the pitches f, a hundred a second: (K, T hop). start: the phases of the overtones"""
+    f = np.asarray(f, np.float64)
+    if make == "refine":
+        at = np.clip((np.arange(len(f) * hop) + 0.5) / hop - 0.5, 0, len(f) - 1); g = np.interp(at, np.arange(len(f)), f)
+    else: g = np.repeat(f, hop)
+    p, n = np.cumsum(g / rate), HARMONICS if make == "mrf" else 1
+    start = np.zeros(n) if start is None else start
+    y = 0.1 * np.sin(2 * np.pi * (p[None] * np.arange(1, n + 1)[:, None] + start[:, None])); on = (g > 0)[None]
+    return (y * on + np.where(on, 0.003, 0.1 / 3) * rng.standard_normal(y.shape)).astype(np.float32)
+
+
+def grains(rates, T, rng):
+    return [rng.standard_normal((CHANNELS, T * math.prod(rates[: i + 1]) + SHIFTS * STEP)).astype(np.float32) for i in range(4)]
+
+
 def example(m, T=40, seed=1):
+    """Something to ask a graph: phases, words and noise made of formulas and chance."""
     rng = np.random.default_rng(seed)
     f = 150 * 2 ** (0.3 * np.sin(np.arange(T) / 7)); f[T // 2: T // 2 + 5] = 0
-    mel = 1127 * np.log(1 + f / 700); lo, hi = (1127 * np.log(1 + x / 700) for x in (50, 1100))
-    pitch = np.where(f > 0, np.clip((mel - lo) * 254 / (hi - lo) + 1, 1, 255), 1).round()
-    phone = np.repeat(rng.standard_normal((T // 2, 768)) * 0.3, 2, 0)
-    return [torch.from_numpy(np.asarray(a, np.float32))[None] for a in (phone, pitch, rng.standard_normal((192, T)) * 0.66666, 0.1 * np.sin(np.cumsum(np.repeat(f, m.hop)) / 6000)[None])], f
+    t = lambda a: torch.from_numpy(np.asarray(a, np.float32))[None]
+    if isinstance(m, Words):
+        phone = t(np.repeat(rng.standard_normal((T // 2 + 1, m.enc_p.emb_phone.in_features)) * 0.3, 2, 0)[:T])
+        return (phone, t(steps(f))) if m.enc_p.emb_pitch is not None else (phone,)
+    x = [t(rng.standard_normal((D, T))), t(rng.standard_normal(WHO) * 0.1)]
+    if m.make != "plain": x.append(t(sines(m.make, f, m.rate, m.hop, rng)))
+    if m.make == "refine": x += [t(n) for n in grains(m.rates, T, rng)]
+    return tuple(x)
 
 
-def make(rate):
+NAMES = {"words": (("phone", "pitch"), "told"), "sound": (("z", "who", "source", "noise0", "noise1", "noise2", "noise3"), "sound")}
+AXES = {"phone": {1: "frames"}, "pitch": {1: "frames"}, "told": {2: "frames"}, "z": {2: "frames"}, "source": {2: "samples"}, "sound": {1: "samples"}, **{f"noise{i}": {2: f"grains{i}"} for i in range(4)}}
+
+
+def graph(m, name, tensors, box):
+    """One graph and its table into the box: every weight of the graph by its own name in the .pth. The places are the same in every voice, the numbers are not. Then once more for graphics cards, in 16 bits."""
     import onnx
     import onnxruntime as ort
     from onnx import numpy_helper
     from . import audio, graphs
-    P = torch.load(APPLIO / f"rvc/models/pretraineds/hifi-gan/f0G{rate // 1000}k.pth", map_location="cpu", weights_only=True)
-    s = {k: v for k, v in P.get("model", P.get("weight")).items() if not k.startswith("enc_q")}
-    m = load(rate, s)
-    x, f = example(m)
-    want = m(*x)
-    # Applio's own code with the same noise
-    sys.path.insert(0, str(APPLIO))
+    x = example(m); given, got = NAMES[name.split("_")[1]]; given = given[: len(x)]
+    there = audio.ROOT / "ML/exports/rvc"; there.mkdir(parents=True, exist_ok=True)
+    whole, weights = there / f"{name}_whole.onnx", name.split("_")[1]  # "words" or "sound": two files in the folder of a voice
+    own, table, places, at = {n for n, _ in m.named_parameters()}, [], {}, 0
+    for half in (False, True):
+        net = graphs.Halved(copy.deepcopy(m)) if half else m
+        torch.onnx.export(net, x, str(whole), input_names=list(given), output_names=[got], dynamic_axes={k: AXES[k] for k in (*given, got) if k in AXES}, opset_version=17, dynamo=False, do_constant_folding=False, training=torch.onnx.TrainingMode.PRESERVE)
+        g = onnx.load(str(whole)); whole.unlink(); casts = []
+        for i in list(g.graph.initializer):
+            n = i.name.removeprefix("m.")
+            if n not in own:
+                assert int(np.prod(i.dims)) <= 64 or isinstance(getattr(m, "dec", None), Refine), (name, i.name, list(i.dims))  # nobody's voice stays in the graph
+                continue
+            size = 4 * int(np.prod(i.dims))
+            if n not in places:
+                op = ("norm", n[:-6] + "weight_v", n[:-6] + "weight_g") if n[:-6] + "weight_v" in tensors else ("copy", n); assert op[1] in tensors, n
+                table.append(f"{op[0]}\t{at}\t{size // 4}\t" + ("0\t" if op[0] == "norm" else "") + "\t".join("weight." + k for k in op[1:])); places[n] = at
+                at += -(-size // 4096) * 4096 if size > 4096 else -(-size // 64) * 64
+            if half:
+                w = onnx.TensorProto(name=i.name + "_32", data_type=onnx.TensorProto.FLOAT, dims=list(i.dims)); graphs.outside(w, places[n], size, weights, False)
+                g.graph.initializer.append(w); g.graph.initializer.remove(i); casts.append(onnx.helper.make_node("Cast", [w.name], [i.name], to=onnx.TensorProto.FLOAT16))
+            else: graphs.outside(i, places[n], size, weights, False)
+        assert set(places) == own, own - set(places)
+        [g.graph.node.insert(k, c) for k, c in enumerate(casts)]
+        for n in g.graph.node: n.ClearField("doc_string")
+        g.producer_name = "ZYGOTE VOICE"; box[name + (".card.onnx" if half else ".onnx")] = g.SerializeToString()
+    box[name + ".txt"] = ("\n".join(["zygote weights 1", "file\ta voice of RVC or Applio", "bytes\t1", "sha256\t" + "0" * 64, f"size\t{at}", *table]) + "\n").encode()
+    numbers = np.zeros(at, np.uint8)
+    for n, p in m.named_parameters():
+        b = np.ascontiguousarray(p.detach().numpy(), np.float32); numbers[places[n]: places[n] + b.nbytes] = np.frombuffer(b.tobytes(), np.uint8)
+    numbers.tofile(there / f"{weights}.weights"); y, far = example(m, 87, 5), []
+    for half in (False, True):  # another length, in both kinds
+        (there / "try.onnx").write_bytes(box[name + (".card.onnx" if half else ".onnx")])
+        a = ort.InferenceSession(str(there / "try.onnx"), providers=["CPUExecutionProvider"]).run(None, dict(zip(given, (v.numpy() for v in y))))[0]; far.append(float(np.abs(a - m(*y).numpy()).max()))
+    (there / "try.onnx").unlink()
+    print(f"{name}: {len(box[name + '.onnx']) / 1e3:.0f} KB, {len(table)} tensors, {at / 1e6:.0f} MB; ONNX Runtime at another length {far[0]:.1e}, in 16 bits {far[1]:.1e} (loudest {float(m(*y).abs().max()):.2f})", flush=True)
+    assert far[0] < 2e-4 * max(1.0, float(m(*y).abs().max()))
+
+
+def theirs(version, f0, vocoder, rates, tensors=None, seed=0):
+    """Applio's own network for such a voice, with the numbers of a published one or with any; and these numbers under the names of a finished .pth."""
+    if str(APPLIO) not in sys.path: sys.path.insert(0, str(APPLIO))
     from rvc.lib.algorithm.synthesizers import Synthesizer
-    a = Synthesizer(1025, 32, 192, 192, 768, 2, 6, 3, 0, "1", [3, 7, 11], [[1, 3, 5]] * 3, list(RATES[rate][0]), 512, list(RATES[rate][1]), len(s["emb_g.weight"]), 256, rate, True, 768).eval()
-    left = a.load_state_dict({k.replace("weight_g", "parametrizations.weight.original0").replace("weight_v", "parametrizations.weight.original1"): v.float() for k, v in s.items()}, strict=False)
-    assert not left.unexpected_keys and all(k.startswith("enc_q") for k in left.missing_keys), left
-    with torch.no_grad():
-        g = a.emb_g(torch.tensor([0])).unsqueeze(-1)
-        mu, logs, mask = a.enc_p(x[0], x[1].long(), torch.tensor([x[0].shape[1]]))
-        z = a.flow(mu + torch.exp(logs) * x[2], mask, g=g, reverse=True)
-        a.dec.m_source.l_sin_gen.forward = lambda *_: (x[3].transpose(1, 2), None, None)
-        theirs = a.dec(z, x[1], g=g)[:, 0]
-    print(f"{rate}: largest difference from Applio's code {float((want - theirs).abs().max()):.1e}, loudest {float(want.abs().max()):.2f}")
-    assert float((want - theirs).abs().max()) < 1e-4
-    name = f"rvc{rate // 1000}"
-    whole = audio.ROOT / f"ML/exports/{name}_whole.onnx"
-    steps = {"phone": {1: "frames"}, "pitch": {1: "frames"}, "noise": {2: "frames"}, "source": {2: "samples"}, "sound": {1: "samples"}}
-    torch.onnx.export(m, tuple(x), str(whole), input_names=["phone", "pitch", "noise", "source"], output_names=["sound"], dynamic_axes=steps, opset_version=17, dynamo=False, do_constant_folding=False, training=torch.onnx.TrainingMode.PRESERVE)
-    g = onnx.load(str(whole))
-    own = {n for n, _ in m.named_parameters()}
-    big = {i.name: numpy_helper.to_array(i) for i in g.graph.initializer if i.name in own}
-    assert len(big) == len(own), own - set(big)
-    # Every weight of the graph by its own name: the places are the same in every voice, the numbers are not.
-    table, at = [], 0
-    for i in g.graph.initializer:
-        if i.name not in big:
-            continue
-        n = i.name
-        if n == "who": op = ("first", "emb_g.weight")
-        elif n[:-6] + "weight_v" in s: op = ("norm", n[:-6] + "weight_v", n[:-6] + "weight_g")
-        else: op = ("copy", n); assert n in s, n
-        size = 4 * int(np.prod(i.dims))
-        table.append(f"{op[0]}\t{at}\t{size // 4}\t" + ("0\t" if op[0] == "norm" else "") + "\t".join("weight." + k for k in op[1:]))
-        i.ClearField("raw_data"); i.ClearField("float_data"); i.data_location = onnx.TensorProto.EXTERNAL
-        del i.external_data[:]
-        for k, v in (("location", name + ".weights"), ("offset", str(at)), ("length", str(size))):
-            e = i.external_data.add(); e.key, e.value = k, v
-        at += -(-size // 4096) * 4096 if size > 4096 else -(-size // 64) * 64
-    assert max((int(np.prod(i.dims)) for i in g.graph.initializer if i.name not in big), default=0) <= 64  # nobody's voice stays in the graph
-    for n in g.graph.node:
-        n.ClearField("doc_string")
-    g.producer_name = "ZYGOTE VOICE"
-    onnx.save(g, str(graphs.OUT / f"{name}.onnx"))
-    (graphs.OUT / f"{name}.txt").write_text("\n".join(["zygote weights 1", "file\ta voice of RVC v2 or Applio", "bytes\t1", "sha256\t" + "0" * 64, f"size\t{at}", *table]) + "\n", encoding="utf-8")
-    weights = np.zeros(at, np.uint8)
-    for i in g.graph.initializer:
-        if i.name in big:
-            a0 = int(next(e.value for e in i.external_data if e.key == "offset")); b = np.ascontiguousarray(big[i.name], np.float32)
-            weights[a0: a0 + b.nbytes] = np.frombuffer(b.tobytes(), np.uint8)
-    there = audio.ROOT / "ML/exports/large"; there.mkdir(parents=True, exist_ok=True)
-    weights.tofile(there / f"{name}.weights"); (there / f"{name}.onnx").write_bytes((graphs.OUT / f"{name}.onnx").read_bytes())
-    y, _ = example(m, 86, 5)  # another length
-    got = ort.InferenceSession(str(there / f"{name}.onnx"), providers=["CPUExecutionProvider"]).run(None, dict(zip(("phone", "pitch", "noise", "source"), (v.numpy() for v in y))))[0]
-    print(f"{name}: graph {(graphs.OUT / f'{name}.onnx').stat().st_size / 1e3:.0f} KB, {len(table)} tensors, {at / 1e6:.0f} MB; ONNX Runtime at another length: {float(np.abs(got - m(*y).numpy()).max()):.1e}", flush=True)
-    whole.unlink()
+    rate, u, k = RATES[rates]; torch.manual_seed(seed)
+    config = [1025, 32, D, D, WIDE, HEADS, 6, 3, 0, "1", [3, 7, 11], [[1, 3, 5]] * 3, list(u), 512, list(k), len(tensors["emb_g.weight"]) if tensors else 3, WHO, rate]
+    a = Synthesizer(*config, use_f0=f0, text_enc_hidden_dim=768 if version == "v2" else 256, vocoder=vocoder).eval().requires_grad_(False)
+    new = lambda s: s.replace("weight_g", "parametrizations.weight.original0").replace("weight_v", "parametrizations.weight.original1")
+    if tensors:
+        left = a.load_state_dict({new(q): v.float() for q, v in tensors.items() if not q.startswith("enc_q")}, strict=False); assert not left.unexpected_keys and all(q.startswith("enc_q") for q in left.missing_keys), left
+    else:  # any numbers, none of them nothing: the last layer of every coupling begins as zero
+        for q, v in a.named_parameters():
+            if ".post." in q: v.data.normal_(0, 0.01)
+            elif q.endswith((".gamma", ".beta")): v.data.normal_(float(q.endswith("gamma")), 0.05)  # equal ones would be kept once in the graph
+            elif ".m_source." in q or q.endswith("0.weight") and ".blocks." in q or q.endswith("2.weight") and ".blocks." in q: v.data.normal_(0.05, 0.02)
+    old = lambda s: s.replace("parametrizations.weight.original0", "weight_g").replace("parametrizations.weight.original1", "weight_v")
+    return a, {old(q): v for q, v in a.state_dict().items() if not q.startswith("enc_q")}, config
 
 
-if __name__ == "__main__":
-    for r in sys.argv[1:] or RATES:
-        make(int(r))
+def beside_applio(a, words, sound, table, seed=3, T=60, who=1):
+    """The same question to both, with the same noise: the largest difference of the sound."""
+    rng = np.random.default_rng(seed); x = example(words, T, seed); told = words(*x); m, logs = told.split(D, 1); n = torch.from_numpy(rng.standard_normal((1, D, T)).astype(np.float32))
+    z = m + torch.exp(logs) * n * 0.66666; g = table[who][None]
+    f = 150 * 2 ** (0.3 * np.sin(np.arange(T) / 7)); f[T // 2: T // 2 + 5] = 0; t = lambda v: torch.from_numpy(np.asarray(v, np.float32))[None]
+    more = [] if sound.make == "plain" else [t(sines(sound.make, f, sound.rate, sound.hop, rng))]
+    if sound.make == "refine": more += [t(v) for v in grains(sound.rates, T, rng)]
+    ours = sound(z, g, *more)
+    M, L, mask = a.enc_p(x[0], x[1].long() if len(x) > 1 else None, torch.tensor([T])); G = a.emb_g(torch.tensor([who])).unsqueeze(-1)
+    Z = a.flow((M + torch.exp(L) * n * 0.66666) * mask, mask, g=G, reverse=True)
+    if sound.make == "plain": out = a.dec(Z, g=G)
+    elif sound.make == "hifi": a.dec.m_source.l_sin_gen.forward = lambda *_: (more[0].transpose(1, 2), None, None); out = a.dec(Z, t(f), g=G)
+    elif sound.make == "mrf": a.dec.m_source.l_sin_gen.forward = lambda *_: (more[0].transpose(1, 2), None, None); out = a.dec(Z, t(f), g=G)
+    else:
+        a.dec.m_source.forward = lambda *_: a.dec.m_source.merge(more[0].transpose(1, 2)); calls = iter([(s, d) for s in range(4) for d in range(6)]); real = torch.randn_like
+        torch.randn_like = lambda v, **_: (lambda s, d: sound.dec.upsample_conv_blocks[s].noise(more[1 + s], d, v.shape[2]))(*next(calls))
+        try: out = a.dec(Z, t(f), g=G)
+        finally: torch.randn_like = real
+    return float((ours - out[:, 0]).abs().max()), float(out.abs().max())
+
+
+@torch.no_grad()
+def main():
+    from . import graphs
+    box, own = {}, lambda f: (lambda c: c.get("model", c.get("weight")))(torch.load(APPLIO / f"rvc/models/pretraineds/{f}.pth", map_location="cpu", weights_only=True))
+    published = {("v2", "hifi", r): f"hifi-gan/f0G{r}k" for r in ("32", "40", "48")} | {("v2", "refine", r): f"refinegan/f0G{r}k" for r in ("24", "32")}
+    for make, all_rates in MAKES.items():
+        for r in all_rates:
+            version = "v1" if r.endswith("a") or (make == "plain" and r == "40") else "v2"; f = published.get((version, make, r))
+            a, tensors, config = theirs(version, make != "plain", {"mrf": "MRF HiFi-GAN", "refine": "RefineGAN"}.get(make, "HiFi-GAN"), r, own(f) if f else None)
+            words, sound = fill(Words(768 if version == "v2" else 256, make != "plain"), tensors), fill(Sound(make, r), tensors)
+            far, loud = beside_applio(a, words, sound, tensors["emb_g.weight"].float()); w, s = kind(config, version, make != "plain", {"mrf": "MRF HiFi-GAN", "refine": "RefineGAN"}.get(make, "HiFi-GAN"))
+            print(f"{s} ({version}, {f or 'any numbers'}): {far:.1e} away from Applio's code, loudest {loud:.2f}", flush=True); assert far < 1e-4 * max(1.0, loud) and loud > 1e-3 and s == f"rvc_sound_{make}_{r}"
+            if w + ".onnx" not in box: graph(words, w, tensors, box)
+            graph(sound, s, tensors, box)
+    w = "rvc_words_768"  # version 2 without a pitch
+    if w + ".onnx" not in box: a, tensors, _ = theirs("v2", False, "HiFi-GAN", "40"); words = fill(Words(768, False), tensors); print(beside_applio(a, words, fill(Sound("plain", "40"), tensors), tensors["emb_g.weight"].float())); graph(words, w, tensors, box)
+    with zipfile.ZipFile(graphs.OUT / "rvc.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for n in sorted(box): z.writestr(zipfile.ZipInfo(n, (2026, 12, 30, 0, 0, 0)), box[n], zipfile.ZIP_DEFLATED, 9)
+    print(f"rvc.zip: {len(box)} files, {sum(map(len, box.values())) / 1e6:.1f} MB in {(graphs.OUT / 'rvc.zip').stat().st_size / 1e6:.2f} MB")
+
+
+if __name__ == "__main__": main()

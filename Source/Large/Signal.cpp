@@ -14,6 +14,7 @@ namespace zygote::large
 namespace
 {
 constexpr double kTurn = 6.283185307179586;
+constexpr int kFilterSteps = 512; // of the tables of the resamplers
 
 double bessel (double x)
 {
@@ -115,24 +116,15 @@ std::vector<float> bankOf (double rate, int size, int bands, double low, double 
 }
 } // namespace
 
-std::vector<float> resample (const std::vector<float>& x, double from, double to, bool sharp)
+namespace
+{
+/** cut: the middle of the slope, in shares of the lower half rate; crossings of the sine on each side; beta of the window after Kaiser. table: of this filter. */
+std::vector<float> resampled (const std::vector<float>& x, double from, double to, double cut, int crossings, const std::vector<float>& table)
 {
     if (x.empty() || std::abs (from - to) < 1.0e-9)
         return x;
-    constexpr int kSteps = 512;
-    constexpr double kBeta = 9.0;
-    const double cut = (sharp ? 0.985 : 0.97) * std::min (1.0, to / from), reach = (sharp ? 192 : 48) / cut; // in samples of x
-    const auto tableOf = [] (int crossings) {
-        std::vector<float> t ((std::size_t) (crossings * kSteps + 2), 0.0f);
-        for (int i = 0; i <= crossings * kSteps; ++i)
-        {
-            const double v = (double) i / kSteps, u = v / crossings;
-            t[(std::size_t) i] = (float) ((i == 0 ? 1.0 : std::sin (0.5 * kTurn * v) / (0.5 * kTurn * v)) * bessel (kBeta * std::sqrt (std::max (0.0, 1.0 - u * u))) / bessel (kBeta));
-        }
-        return t;
-    };
-    static const std::vector<float> usual = tableOf (48), fine = tableOf (192);
-    const auto& table = sharp ? fine : usual;
+    cut *= std::min (1.0, to / from);
+    const double reach = crossings / cut; // in samples of x
     std::vector<float> y ((std::size_t) std::ceil ((double) x.size() * to / from));
     const auto n = (std::ptrdiff_t) x.size();
     for (std::size_t i = 0; i < y.size(); ++i)
@@ -142,7 +134,7 @@ std::vector<float> resample (const std::vector<float>& x, double from, double to
         double sum = 0.0;
         for (std::ptrdiff_t k = a; k <= b; ++k)
         {
-            const double p = std::abs ((double) k - at) * cut * kSteps;
+            const double p = std::abs ((double) k - at) * cut * kFilterSteps;
             const auto j = (std::size_t) p;
             const auto u = (float) (p - (double) j);
             sum += x[(std::size_t) k] * (table[j] + u * (table[j + 1] - table[j]));
@@ -150,6 +142,30 @@ std::vector<float> resample (const std::vector<float>& x, double from, double to
         y[i] = (float) (cut * sum);
     }
     return y;
+}
+
+std::vector<float> filterOf (int crossings, double beta)
+{
+    std::vector<float> t ((std::size_t) (crossings * kFilterSteps + 2), 0.0f);
+    for (int i = 0; i <= crossings * kFilterSteps; ++i)
+    {
+        const double v = (double) i / kFilterSteps, u = v / crossings;
+        t[(std::size_t) i] = (float) ((i == 0 ? 1.0 : std::sin (0.5 * kTurn * v) / (0.5 * kTurn * v)) * bessel (beta * std::sqrt (std::max (0.0, 1.0 - u * u))) / bessel (beta));
+    }
+    return t;
+}
+} // namespace
+
+std::vector<float> resample (const std::vector<float>& x, double from, double to, bool sharp)
+{
+    static const std::vector<float> usual = filterOf (48, 9.0), fine = filterOf (192, 9.0);
+    return resampled (x, from, to, sharp ? 0.985 : 0.97, sharp ? 192 : 48, sharp ? fine : usual);
+}
+
+std::vector<float> resampleAsSoxr (const std::vector<float>& x, double from, double to)
+{
+    static const std::vector<float> table = filterOf (124, 18.3);
+    return resampled (x, from, to, 0.9557, 124, table);
 }
 
 namespace
@@ -201,6 +217,15 @@ MelRows melForPitch (const std::vector<float>& x)
 {
     static const auto bank = bankOf (16000.0, 1024, 128, 30.0, 8000.0, [] (double f) { return 2595.0 * std::log10 (1.0 + f / 700.0); }, [] (double m) { return 700.0 * (std::pow (10.0, m / 2595.0) - 1.0); });
     return rowsOf (x, 1024, 160, 0, 1 + (int) (x.size() / 160), bank, 128, 0.0);
+}
+
+MelRows melForFcpe (const std::vector<float>& x)
+{
+    static const auto bank = bankOf (16000.0, 1024, 128, 0.0, 8000.0, slaney, slaneyBack);
+    auto out = rowsOf (x, 1024, 160, 80, std::max (1, (int) (x.size() / 160)), bank, 128, 1.0e-9);
+    out.rows.insert (out.rows.end(), out.rows.end() - 128, out.rows.end());
+    ++out.frames;
+    return out;
 }
 
 namespace

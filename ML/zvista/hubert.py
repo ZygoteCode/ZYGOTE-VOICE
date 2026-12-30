@@ -63,8 +63,8 @@ def load(name="contentvec", device="cuda"):
             t[k.replace("feature_projection.layer_norm", "norm").replace("feature_projection.projection", "project")] = v
         elif k == "encoder.pos_conv_embed.conv.bias":
             t["position.bias"] = v
-        elif k == "encoder.pos_conv_embed.conv.weight_v":
-            t["position.weight"] = v * s[k[:-1] + "g"] / v.norm(dim=(0, 1), keepdim=True)
+        elif k in ("encoder.pos_conv_embed.conv.weight_v", "encoder.pos_conv_embed.conv.parametrizations.weight.original1"):  # the names of older and of newer files
+            t["position.weight"] = v * s[k[:-1] + ("g" if k.endswith("v") else "0")] / v.norm(dim=(0, 1), keepdim=True)
         elif k.startswith("encoder.layer_norm"):
             t[k.replace("encoder.layer_norm", "start")] = v
         elif k.startswith("encoder.layers"):

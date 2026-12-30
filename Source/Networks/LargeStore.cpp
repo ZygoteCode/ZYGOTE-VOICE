@@ -1,7 +1,8 @@
 #include "Networks/LargeStore.h"
 
-#include "Large/Scribe.h"
 #include "Large/NaturalLive.h"
+#include "Large/Scribe.h"
+#include "Large/Sha256.h"
 
 #include <ZygoteVoiceLarge.h>
 
@@ -12,6 +13,7 @@ namespace
 struct Places
 {
     juce::File folder, library;
+    bool trusting = false;
 };
 Places& places()
 {
@@ -42,6 +44,42 @@ juce::MemoryBlock resource (const juce::String& name)
     return {};
 }
 std::filesystem::path pathOf (const juce::File& f) { return std::filesystem::path (f.getFullPathName().toWideCharPointer()); }
+
+/** A graph or a table for voices of RVC: 28 of them, packed. */
+std::string rvcPart (const std::string& name)
+{
+    static const auto packed = resource ("rvc.zip");
+    juce::MemoryInputStream in (packed, false);
+    juce::ZipFile zip (in);
+    juce::MemoryBlock b;
+    if (const int i = zip.getIndexOfFileName (juce::String (name)); i >= 0)
+        if (const std::unique_ptr<juce::InputStream> s (zip.createStreamForEntry (i)); s != nullptr)
+            s->readIntoMemoryBlock (b);
+    return { static_cast<const char*> (b.getData()), b.getSize() };
+}
+
+constexpr const char* kEar = "contentvec"; // the name of everybody who hears for a voice of RVC, each in a folder of his own
+constexpr const char* kSwift = "swiftf0.onnx"; // so small that it comes with the plug-in, numbers and all
+constexpr const char* kEmbedders[] = { "", "", "spin", "spin_v2", "hubert_zh", "hubert_ja", "hubert_ko", "custom" }; // in the order of LargeStore::Embedder
+
+juce::File homeOf (const juce::File& all, const LargeStore::Item& i) { return i.home.isEmpty() ? all : all.getChildFile (i.home); }
+juce::String homeOfEmbedder (int e) { return e < LargeStore::Spin ? juce::String() : "Embedders/" + juce::String (kEmbedders[juce::jlimit (0, 7, e)]); }
+
+/** DeepFilterNet3 comes as an archive of three finished graphs with their numbers inside. */
+large::Recipe speechCleaner()
+{
+    large::Recipe r;
+    r.name = large::kSpeechCleaner;
+    r.file = "DeepFilterNet3_onnx.tar.gz";
+    r.page = "https://github.com/Rikorose/DeepFilterNet";
+    r.url = "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/d375b2d8309e0935d165700c91da9de862a99c31/models/DeepFilterNet3_onnx.tar.gz";
+    r.sha256 = "c94d91f70911001c946e0fabb4aa9adc37045f45a03b56008cb0c8244cb63616";
+    r.licence = "MIT or Apache-2.0";
+    r.bytes = 7983136;
+    r.size = 16u << 20;
+    return r;
+}
+constexpr const char* kSpeechGraphs[] = { "enc.onnx", "erb_dec.onnx", "df_dec.onnx" };
 } // namespace
 
 juce::File LargeStore::folder()
@@ -49,10 +87,10 @@ juce::File LargeStore::folder()
     return places().folder != juce::File() ? places().folder : juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("ZYGOTE VOICE").getChildFile ("Networks");
 }
 juce::File LargeStore::library() { return places().library != juce::File() ? places().library : juce::File::getSpecialLocation (juce::File::currentExecutableFile).getSiblingFile ("onnxruntime.dll"); }
-void LargeStore::setPlaces (const juce::File& f, const juce::File& l) { places() = { f, l }; }
-bool LargeStore::isFromThatFile (const large::Recipe& r)
+void LargeStore::setPlaces (const juce::File& f, const juce::File& l, bool trusting) { places() = { f, l, trusting }; }
+bool LargeStore::isFromThatFile (const large::Recipe& r, const juce::File& home)
 {
-    const auto table = large::Recipe::read (r.name, folder().getChildFile (juce::String (r.name) + ".txt").loadFileAsString().toStdString());
+    const auto table = large::Recipe::read (r.name, home.getChildFile (juce::String (r.name) + ".txt").loadFileAsString().toStdString());
     return table && table->sha256 == r.sha256 && table->size == r.size && table->pieces == r.pieces;
 }
 juce::MemoryBlock LargeStore::partOfThePlugin (const juce::String& file) { return resource (file); }
@@ -72,7 +110,14 @@ LargeStore::LargeStore() : Thread ("ZYGOTE VOICE networks")
                                  { "scribe_ear", "Whisper large v3 (OpenAI)", "Writes down what is said, so that the restoration knows the words. You can correct them before you convert. The largest and best of its family.", 0, 0, 1, { "scribe_open", "scribe_hand" } },
                                  { "live", "The natural voice, live", "The same voice while you speak or sing (Quality: Natural), and the restoration: networks of ours that have learnt to work a moment at a time, and an ear that hears that way.", 0, 0, 1,
                                    { "live_restorer", "quick", "quick_restorer" } },
-                                 { "contentvec", "ContentVec", "Hears what is said, the way voices of RVC v2 and Applio have learnt to.", 0, 2, 0, {} } };
+                                 { "contentvec", "ContentVec", "Hears what is said, the way nearly all voices of RVC and Applio have learnt to.", 0, 2, 0, { "contentvec_old" } },
+                                 { "fcpe", "FCPE", "Hears the pitch in no time: what Applio takes for the live signal.", 0, 2, 0, {} },
+                                 { "crepe", "CREPE", "Hears the pitch, slowly: one more to choose from, live and for files.", 0, 3, 0, {} },
+                                 { "spin", "Spin", "Hears what is said, for voices that were trained with it (Embedder in Applio).", 0, 3, 0, {} },
+                                 { "spin_v2", "Spin v2", "Hears what is said, for voices that were trained with it (Embedder in Applio).", 0, 3, 0, {} },
+                                 { "hubert_zh", "Chinese HuBERT", "Hears what is said, for voices that were trained with chinese-hubert-base.", 0, 3, 0, {} },
+                                 { "hubert_ja", "Japanese HuBERT", "Hears what is said, for voices that were trained with japanese-hubert-base.", 0, 3, 0, {} },
+                                 { "hubert_ko", "Korean HuBERT", "Hears what is said, for voices that were trained with korean-hubert-base.", 0, 3, 0, {} } };
     const auto recipeOf = [] (const char* name) { return large::Recipe::read (name, resource (juce::String (name) + ".txt").toString().toStdString()); };
     for (const auto& k : all)
         if (auto r = recipeOf (k.name))
@@ -83,11 +128,28 @@ LargeStore::LargeStore() : Thread ("ZYGOTE VOICE networks")
                 if (auto m = recipeOf (n); m && m->sha256 == r->sha256)
                     i.more.push_back (std::move (*m));
             i.recipe = std::move (*r);
+            i.part = k.name;
+            for (int e = Spin; e < Custom; ++e)
+                if (i.part == kEmbedders[e])
+                {
+                    i.home = homeOfEmbedder (e);
+                    i.recipe.name = kEar;
+                }
             i.title = k.title;
             i.purpose = k.purpose;
             i.role = { 0, k.large, k.rvc, k.natural };
             list.push_back (std::move (i));
         }
+    {
+        Item i;
+        i.recipe = speechCleaner();
+        i.part = large::kSpeechCleaner;
+        i.title = "DeepFilterNet3";
+        i.purpose = "Takes the noise out of a file before it is converted (Audio Cleanup: Speech). It knows speech; music and held notes may suffer.";
+        i.role = { 0, 0, 3, 0 };
+        i.mayDownload = true;
+        list.push_back (std::move (i));
+    }
     juce::PropertiesFile::Options o;
     o.applicationName = "settings";
     o.filenameSuffix = ".xml";
@@ -122,26 +184,36 @@ void LargeStore::renewGraphs()
     }();
     const bool closely = settings->getValue ("graphs") != mine;
     bool good = true;
-    const auto renew = [&] (const large::Recipe& r) {
+    const auto put = [&] (const juce::File& there, const juce::MemoryBlock& data) {
+        juce::MemoryBlock old;
+        if (! data.isEmpty() && ((std::size_t) there.getSize() != data.getSize() || (closely && ! (there.loadFileAsData (old) && old == data))))
+            good = there.replaceWithData (data.getData(), data.getSize()) && good;
+    };
+    const auto renew = [&] (const large::Recipe& r, const juce::File& home, const juce::String& part) {
         const auto name = juce::String (r.name);
-        if ((std::uint64_t) folder().getChildFile (name + ".weights").getSize() != r.size || ! isFromThatFile (r))
+        if ((std::uint64_t) home.getChildFile (name + ".weights").getSize() != r.size || ! isFromThatFile (r, home))
             return;
         auto files = graphsBeside (name);
-        files.addArray ({ name + ".onnx", name + ".card.onnx", name + ".check" });
+        files.addArray ({ name + ".onnx", name + ".card.onnx" });
         for (const auto& f : files)
-            if (const auto data = resource (f); ! data.isEmpty())
-            {
-                const auto there = folder().getChildFile (f);
-                juce::MemoryBlock old;
-                if ((std::size_t) there.getSize() != data.getSize() || (closely && ! (there.loadFileAsData (old) && old == data)))
-                    good = there.replaceWithData (data.getData(), data.getSize()) && good;
-            }
+            put (home.getChildFile (f), resource (f));
+        put (home.getChildFile (name + ".check"), resource (part + ".check"));
     };
     for (const auto& i : list)
     {
-        renew (i.recipe);
-        std::for_each (i.more.begin(), i.more.end(), renew);
+        renew (i.recipe, homeOf (folder(), i), i.part);
+        for (const auto& m : i.more)
+            renew (m, folder(), m.name);
     }
+    if (const auto own = folder().getChildFile (homeOfEmbedder (Custom)); own.getChildFile (juce::String (kEar) + ".weights").existsAsFile())
+        for (const auto& f : { juce::String (kEar) + ".onnx", juce::String (kEar) + ".live.card.onnx" })
+            put (own.getChildFile (f), resource (f));
+    if (folder().isDirectory())
+        put (folder().getChildFile (kSwift), resource (kSwift));
+    if (closely && ! places().trusting)
+        for (const auto& f : folder().getChildFile ("RVC").findChildFiles (juce::File::findDirectories, false))
+            if (const auto kind = large::RvcKind::read (f.getChildFile ("kind.txt").loadFileAsString().toStdString()))
+                good = large::renewRvcGraphs (*kind, pathOf (f), rvcPart) && good;
     if (closely && good && folder().isDirectory())
         settings->setValue ("graphs", mine);
 }
@@ -150,22 +222,119 @@ void LargeStore::look()
 {
     renewGraphs();
     const large::LargeNets nets (setup());
-    const auto there = [&nets] (const large::Recipe& r) { return nets.has (r.name.c_str()) && (std::uint64_t) folder().getChildFile (juce::String (r.name) + ".weights").getSize() == r.size && isFromThatFile (r); };
+    const auto there = [] (const large::Recipe& r, const juce::File& home) {
+        auto where = large::LargeNets::Setup {};
+        where.folder = pathOf (home);
+        return large::LargeNets (where).has (r.name.c_str()) && (places().trusting || ((std::uint64_t) home.getChildFile (juce::String (r.name) + ".weights").getSize() == r.size && isFromThatFile (r, home)));
+    };
     for (auto& i : list)
-        i.installed = there (i.recipe) && std::all_of (i.more.begin(), i.more.end(), there);
-    known.clear();
+        i.installed = i.recipe.name == large::kSpeechCleaner ? large::hasSpeechCleaner (nets) : there (i.recipe, homeOf (folder(), i)) && std::all_of (i.more.begin(), i.more.end(), [&there] (const large::Recipe& r) { return there (r, folder()); });
+    std::vector<Voice> found_;
     for (const auto& f : folder().getChildFile ("RVC").findChildFiles (juce::File::findDirectories, false))
         if (const auto info = juce::JSON::parse (f.getChildFile ("voice.json")); info["confirmed"].operator bool())
-            for (const char* g : large::RvcKind::kGraphs)
-                if (info["graph"].toString() == g && f.getChildFile (juce::String (g) + ".weights").existsAsFile() && f.getChildFile (juce::String (g) + ".onnx").existsAsFile())
-                    known.push_back ({ info["name"].toString(), f, { g, (int) info["rate"] } });
-    std::sort (known.begin(), known.end(), [] (const Voice& a, const Voice& b) { return a.name.compareIgnoreCase (b.name) < 0; });
+        {
+            Voice v { f.getFileName(), info["name"].toString(), f, {}, false };
+            if (const auto kind = large::RvcKind::read (f.getChildFile ("kind.txt").loadFileAsString().toStdString()))
+                v.kind = *kind;
+            else if (info["graph"].toString().startsWith ("rvc"))
+                v.old = true;
+            if (v.old || large::RvcNets::isThere ({ v.kind, pathOf (f), {}, {} }))
+                found_.push_back (std::move (v));
+        }
+    std::sort (found_.begin(), found_.end(), [] (const Voice& a, const Voice& b) { return a.name.compareIgnoreCase (b.name) < 0; });
+    const juce::ScopedLock l (guard);
+    known = std::move (found_);
 }
+
+juce::String LargeStore::Voice::about() const
+{
+    if (old)
+        return "Added with version 0.1 of this plug-in: add its .pth once more.";
+    using Make = large::RvcKind::Make;
+    static constexpr const char* makes[] { "HiFi-GAN", "HiFi-GAN without a pitch", "MRF HiFi-GAN", "RefineGAN" };
+    juce::String t = "Version " + juce::String (kind.version) + ", " + juce::String (kind.rate() / 1000) + " kHz, " + makes[(std::size_t) (kind.make == Make::Hifi ? 0 : kind.make == Make::Plain ? 1 : kind.make == Make::Mrf ? 2 : 3)];
+    if (! kind.about.empty())
+        t << ", " << juce::String::fromUTF8 (kind.about.c_str());
+    if (kind.speakers > 1)
+        t << ", " << kind.speakers << " speakers";
+    return t;
+}
+
+std::vector<LargeStore::Voice> LargeStore::voices() const
+{
+    const juce::ScopedLock l (guard);
+    return known;
+}
+
+std::optional<LargeStore::Voice> LargeStore::findVoice (const juce::String& id) const
+{
+    const juce::ScopedLock l (guard);
+    for (const auto& v : known)
+        if (id.isNotEmpty() && v.id == id)
+            return v;
+    return std::nullopt;
+}
+
+juce::String LargeStore::lastVoice() const
+{
+    const auto id = settings->getValue ("rvc");
+    const juce::ScopedLock l (guard);
+    const bool there = std::any_of (known.begin(), known.end(), [&id] (const Voice& v) { return v.id == id; });
+    return there ? id : known.empty() ? juce::String() : known.front().id;
+}
+
+LargeStore::Embedder LargeStore::embedderOf (const Voice& v, int chosen)
+{
+    if (v.kind.version == 1) // only ContentVec has the numbers that it listens to
+        return ContentVec;
+    if (chosen > Auto && chosen <= Custom)
+        return (Embedder) chosen;
+    static constexpr std::pair<const char*, Embedder> names[] { { "spin", Spin }, { "spin-v2", SpinV2 }, { "chinese-hubert-base", Chinese }, { "japanese-hubert-base", Japanese }, { "korean-hubert-base", Korean }, { "custom", Custom } };
+    for (const auto& [name, e] : names)
+        if (v.kind.embedder == name)
+            return e;
+    return ContentVec;
+}
+
+large::RvcVoice LargeStore::forEngine (const Voice& v, int embedder) const
+{
+    const auto home = homeOfEmbedder (embedderOf (v, embedder));
+    return { v.kind, pathOf (v.folder), v.index().existsAsFile() ? pathOf (v.index()) : std::filesystem::path(), pathOf (home.isEmpty() ? folder() : folder().getChildFile (home)) };
+}
+
+bool LargeStore::hasCustomEmbedder() const { return folder().getChildFile (homeOfEmbedder (Custom)).getChildFile (juce::String (kEar) + ".weights").existsAsFile(); }
+
+std::vector<int> LargeStore::lacking (const std::optional<Voice>& v, int embedder, large::PitchEar ear, bool cleansSpeech) const
+{
+    const auto who = embedderOf (v ? *v : Voice {}, embedder);
+    std::vector<int> out;
+    if (who == Custom && ! hasCustomEmbedder())
+        out.push_back (-1);
+    const auto want = [&] (const juce::String& part) {
+        for (std::size_t i = 0; i < list.size(); ++i)
+            if (list[i].part == part && ! list[i].installed)
+                return out.push_back ((int) i);
+    };
+    if (who != Custom)
+        want (who == ContentVec ? juce::String (kEar) : juce::String (kEmbedders[who]));
+    if (ear != large::PitchEar::Swift && (! v || v->kind.pitch()))
+        want (large::fileOf (ear));
+    if (cleansSpeech)
+        want (large::kSpeechCleaner);
+    return out;
+}
+
+LargeStore::Pace LargeStore::paceOf (const juce::String& key) const
+{
+    const auto s = juce::StringArray::fromTokens (settings->getValue ("pace" + key), " ", {});
+    return s.size() == 2 ? Pace { juce::jlimit (0, 273, s[0].getIntValue()), juce::jlimit (0.0, 3.0, s[1].getDoubleValue()) } : Pace {};
+}
+void LargeStore::rememberPace (const juce::String& key, const Pace& p) { settings->setValue ("pace" + key, juce::String (p.chunk) + " " + juce::String (p.allowance, 4)); }
 
 bool LargeStore::ready() const
 {
     const auto e = engine();
-    return e == Light || (library().existsAsFile() && ! list.empty() && std::all_of (list.begin(), list.end(), [e] (const Item& i) { return i.installed || i.role[(std::size_t) e] < 2; }) && (e != Rvc || chosen() != nullptr));
+    return e == Light || (library().existsAsFile() && ! list.empty() && std::all_of (list.begin(), list.end(), [e] (const Item& i) { return i.installed || i.role[(std::size_t) e] != 2; }));
 }
 
 bool LargeStore::canWrite() const
@@ -197,13 +366,13 @@ juce::String LargeStore::activity() const
 
 bool LargeStore::begin (int item, const juce::File& official)
 {
-    if (isThreadRunning() || item < 0 || (item >= (int) list.size() && item != kVoice))
+    if (isThreadRunning() || item < 0 || (item >= (int) list.size() && item < kVoice))
         return false;
     given = official;
     at = item;
     step = 0;
     progress = 0.0;
-    if (item == kVoice)
+    if (item >= kVoice)
         trouble.clear();
     else
         list[(std::size_t) item].problem.clear();
@@ -216,15 +385,15 @@ std::vector<int> LargeStore::missing (Engine e) const
 {
     std::vector<int> out;
     for (std::size_t i = 0; i < list.size(); ++i)
-        if (list[i].role[(std::size_t) e] > 0 && ! list[i].installed && list[i].mayDownload)
+        if (const int role = list[i].role[(std::size_t) e]; (role == 1 || role == 2) && ! list[i].installed && list[i].mayDownload)
             out.push_back ((int) i);
     // What does not work without comes first.
     std::stable_sort (out.begin(), out.end(), [this, e] (int a, int b) { return list[(std::size_t) a].role[(std::size_t) e] > list[(std::size_t) b].role[(std::size_t) e]; });
     return out;
 }
-bool LargeStore::downloadAll (Engine e)
+bool LargeStore::downloadAll (std::vector<int> all)
 {
-    auto all = missing (e);
+    all.erase (std::remove_if (all.begin(), all.end(), [this] (int i) { return i < 0 || i >= (int) list.size() || list[(std::size_t) i].installed || ! list[(std::size_t) i].mayDownload; }), all.end());
     if (all.empty() || isThreadRunning())
         return false;
     const int first = all.front();
@@ -237,63 +406,58 @@ void LargeStore::remove (int item)
 {
     if (isThreadRunning() || item < 0 || item >= (int) list.size())
         return;
-    const auto drop = [] (const large::Recipe& r) {
+    const auto drop = [] (const large::Recipe& r, const juce::File& home) {
         for (const char* e : { ".weights", ".onnx", ".txt", ".check", ".card.onnx" })
-            (void) folder().getChildFile (juce::String (r.name) + e).deleteFile();
+            (void) home.getChildFile (juce::String (r.name) + e).deleteFile();
         for (const auto& f : graphsBeside (r.name))
-            (void) folder().getChildFile (f).deleteFile();
+            (void) home.getChildFile (f).deleteFile();
     };
-    drop (list[(std::size_t) item].recipe);
-    if (list[(std::size_t) item].recipe.name == large::scribe::kNets[0])
+    const auto& i = list[(std::size_t) item];
+    if (i.recipe.name == large::kSpeechCleaner)
+        for (const char* f : kSpeechGraphs)
+            (void) folder().getChildFile (large::kSpeechCleaner).getChildFile (f).deleteFile();
+    else
+        drop (i.recipe, homeOf (folder(), i));
+    if (i.recipe.name == large::scribe::kNets[0])
         (void) folder().getChildFile (large::scribe::kTable).deleteFile();
-    for (const auto& r : list[(std::size_t) item].more)
-        drop (r);
+    for (const auto& r : i.more)
+        drop (r, folder());
     look();
     sendChangeMessage();
 }
 
 bool LargeStore::addVoice (const juce::File& pth) { return pth.existsAsFile() && begin (kVoice, pth); }
+bool LargeStore::setCustomEmbedder (const juce::File& file) { return file.existsAsFile() && begin (kEmbedder, file); }
 
-juce::Result LargeStore::addIndex (int v, const juce::File& file)
+juce::Result LargeStore::addIndex (const juce::String& id, const juce::File& file)
 {
-    if (v < 0 || v >= (int) known.size())
+    const auto v = findVoice (id);
+    if (! v || v->old)
         return juce::Result::fail ("Choose a voice first.");
+    auto done = juce::Result::ok();
     std::string error;
-    if (large::RvcIndex::read (pathOf (file), error) == nullptr)
+    if (file == juce::File())
+        (void) v->index().deleteFile();
+    else if (large::RvcIndex::read (pathOf (file), v->kind.width(), error) == nullptr)
         return juce::Result::fail (error);
-    const auto done = file.copyFileTo (known[(std::size_t) v].index()) ? juce::Result::ok() : juce::Result::fail ("The index could not be copied.");
+    else if (! file.copyFileTo (v->index()))
+        done = juce::Result::fail ("The index could not be copied. Is the voice at work? Then switch the live engine off first.");
     sendChangeMessage();
     return done;
 }
 
-void LargeStore::removeVoice (int v)
+void LargeStore::removeVoice (const juce::String& id)
 {
-    if (isThreadRunning() || v < 0 || v >= (int) known.size())
+    const auto v = findVoice (id);
+    if (isThreadRunning() || ! v)
         return;
-    const auto& f = known[(std::size_t) v].folder;
-    for (const char* g : large::RvcKind::kGraphs)
-        for (const char* e : { ".onnx", ".weights" })
-            (void) f.getChildFile (juce::String (g) + e).deleteFile();
-    (void) f.getChildFile ("voice.json").deleteFile();
-    (void) f.getChildFile ("voice.index").deleteFile();
-    if (f.getNumberOfChildFiles (juce::File::findFilesAndDirectories) == 0)
-        (void) f.deleteFile();
+    for (const char* f : { "words.onnx", "words.card.onnx", "words.weights", "sound.onnx", "sound.card.onnx", "sound.weights", "who.bin", "kind.txt", "voice.index", "voice.json", // and what version 0.1 has left:
+                           "rvc32.onnx", "rvc32.weights", "rvc40.onnx", "rvc40.weights", "rvc48.onnx", "rvc48.weights" })
+        (void) v->folder.getChildFile (f).deleteFile();
+    if (v->folder.getNumberOfChildFiles (juce::File::findFilesAndDirectories) == 0)
+        (void) v->folder.deleteFile();
     look();
     sendChangeMessage();
-}
-
-const LargeStore::Voice* LargeStore::chosen() const
-{
-    const auto name = settings->getValue ("rvc");
-    for (const auto& v : known)
-        if (v.folder.getFileName() == name)
-            return &v;
-    return known.empty() ? nullptr : &known.front();
-}
-void LargeStore::choose (int v)
-{
-    if (v >= 0 && v < (int) known.size())
-        settings->setValue ("rvc", known[(std::size_t) v].folder.getFileName());
 }
 
 juce::Result LargeStore::workVoice()
@@ -303,35 +467,86 @@ juce::Result LargeStore::workVoice()
     if (! kind)
         return juce::Result::fail (error);
     const auto name = given.getFileNameWithoutExtension();
-    const auto recipe = large::Recipe::read (kind->graph, resource (juce::String (kind->graph) + ".txt").toString().toStdString());
-    const auto graph = resource (juce::String (kind->graph) + ".onnx");
     const auto home = folder().getChildFile ("RVC").getChildFile (juce::File::createLegalFileName (name));
     if (const auto r = home.createDirectory(); r.failed())
         return r;
-    if (! recipe || graph.isEmpty())
-        return juce::Result::fail ("This build lacks the graph for such voices.");
-    if (home.getBytesFreeOnVolume() < (juce::int64) recipe->size + (100 << 20))
-        return juce::Result::fail ("The disk needs " + juce::String (((juce::int64) recipe->size + (100 << 20)) / 1000000) + " MB of free space for this.");
+    const auto need = (juce::int64) large::sizeOfRvcVoice (*kind, rvcPart) + (100 << 20);
+    if (home.getBytesFreeOnVolume() < need)
+        return juce::Result::fail ("The disk needs " + juce::String (need / 1000000) + " MB of free space for this.");
     step = 1;
-    if (! large::layDown (*recipe, pathOf (given), pathOf (home.getChildFile (juce::String (kind->graph) + ".weights")), [this] (double p) { progress = p; return ! threadShouldExit(); }, error))
+    if (! large::addRvcVoice (pathOf (given), *kind, pathOf (home), rvcPart, [this] (double p) { progress = p; return ! threadShouldExit(); }, error))
+    {
+        if (home.getNumberOfChildFiles (juce::File::findFilesAndDirectories) == 0)
+            (void) home.deleteFile();
         return juce::Result::fail (error);
+    }
+    for (const char* f : { "rvc32", "rvc40", "rvc48" }) // version 0.1 kept the voice so
+        for (const char* e : { ".onnx", ".weights" })
+            (void) home.getChildFile (juce::String (f) + e).deleteFile();
+    // Applio leaves the index beside the voice: "added_IVF512_Flat_nprobe_1_name_v2.index", or "name.index". What lies there alone, or has the name of the voice, is taken along.
+    auto beside = given.getParentDirectory().findChildFiles (juce::File::findFiles, false, "*.index");
+    beside.removeIf ([] (const juce::File& f) { return f.getFileName().startsWithIgnoreCase ("trained_"); });
+    const auto stem = name.upToFirstOccurrenceOf ("_", false, false);
+    juce::File index;
+    for (const auto& f : beside)
+        if (beside.size() == 1 || (stem.length() > 1 && f.getFileName().containsIgnoreCase (stem)))
+            index = f;
+    if (index != juce::File() && large::RvcIndex::read (pathOf (index), kind->width(), error) != nullptr)
+        (void) index.copyFileTo (home.getChildFile ("voice.index"));
     auto* o = new juce::DynamicObject();
     o->setProperty ("name", name);
-    o->setProperty ("graph", juce::String (kind->graph));
-    o->setProperty ("rate", kind->rate);
+    o->setProperty ("rate", kind->rate());
     o->setProperty ("confirmed", true);
     o->setProperty ("date", juce::Time::getCurrentTime().toISO8601 (true));
-    if (! home.getChildFile (juce::String (kind->graph) + ".onnx").replaceWithData (graph.getData(), graph.getSize()) || ! home.getChildFile ("voice.json").replaceWithText (juce::JSON::toString (juce::var (o))))
+    if (! home.getChildFile ("voice.json").replaceWithText (juce::JSON::toString (juce::var (o))))
         return juce::Result::fail ("Nothing can be written to " + home.getFullPathName());
     settings->setValue ("rvc", home.getFileName());
     return juce::Result::ok();
 }
 
+/** Nobody knows the fingerprint of what somebody has trained himself: it is taken if all numbers of such a network are in it and it answers in numbers. Its tensors may have any of the names that the official ones have. */
+juce::Result LargeStore::workEmbedder()
+{
+    const auto home = folder().getChildFile (homeOfEmbedder (Custom));
+    if (const auto r = home.createDirectory(); r.failed())
+        return r;
+    const auto weights = home.getChildFile (juce::String (kEar) + ".weights"), graph = home.getChildFile (juce::String (kEar) + ".onnx");
+    step = 1;
+    std::string error, first;
+    bool good = false;
+    for (const auto& part : { juce::String (kEar), juce::String (kEmbedders[Spin]), juce::String (kEmbedders[Chinese]), juce::String (kEmbedders[Japanese]), juce::String (kEmbedders[Korean]) })
+        if (const auto recipe = large::Recipe::read (kEar, resource (part + ".txt").toString().toStdString()); recipe && ! good && ! threadShouldExit())
+        {
+            good = large::layDown (*recipe, pathOf (given), pathOf (weights), [this] (double p) { progress = p; return ! threadShouldExit(); }, error);
+            first = first.empty() ? error : first;
+        }
+    if (! good)
+        return juce::Result::fail ("This is no HuBERT of the usual size (pytorch_model.bin, 12 layers of 768 numbers): " + juce::String (first));
+    for (const auto& f : { graph, home.getChildFile (juce::String (kEar) + ".live.card.onnx") })
+        if (const auto data = resource (f.getFileName()); ! f.replaceWithData (data.getData(), data.getSize()))
+            return juce::Result::fail ("Nothing can be written to " + home.getFullPathName());
+    step = 2;
+    auto where = setup();
+    where.card = -1;
+    large::LargeNets nets (where);
+    std::vector<large::Array> y;
+    std::vector<float> x (16000);
+    for (std::size_t i = 0; i < x.size(); ++i)
+        x[i] = (float) (0.1 * std::sin (0.05 * (double) i));
+    const auto net = nets.open (pathOf (graph), { { "samples", 16000 } }, error);
+    if (net == nullptr || ! net->run ({ { { 1, 16000 }, x } }, y, error) || y.empty() || ! std::all_of (y[0].data.begin(), y[0].data.end(), [] (float v) { return std::isfinite (v); }))
+    {
+        (void) weights.deleteFile();
+        return juce::Result::fail (error.empty() ? juce::String ("This network does not answer in numbers.") : juce::String (error));
+    }
+    return juce::Result::ok();
+}
+
 void LargeStore::run()
 {
-    if (at.load() == kVoice)
+    if (at.load() >= kVoice)
     {
-        const auto r = workVoice();
+        const auto r = at.load() == kVoice ? workVoice() : workEmbedder();
         trouble = r.failed() ? r.getErrorMessage() : juce::String();
         look();
         sendChangeMessage();
@@ -410,8 +625,12 @@ juce::Result LargeStore::work (Item& i)
         if (const auto r = load (i, official); r.failed())
             return r;
     }
+    if (i.recipe.name == large::kSpeechCleaner)
+        return unpack (i, official);
+    if (const auto r = homeOf (home, i).createDirectory(); r.failed())
+        return r;
     for (std::size_t k = 0; k < parts.size(); ++k)
-        if (const auto r = workOn (*parts[k], official, (double) k / (double) parts.size(), 1.0 / (double) parts.size()); r.failed())
+        if (const auto r = workOn (*parts[k], k == 0 ? homeOf (home, i) : home, k == 0 ? i.part : juce::String (parts[k]->name), official, (double) k / (double) parts.size(), 1.0 / (double) parts.size()); r.failed())
             return r;
     return i.recipe.name == large::scribe::kNets[0] ? tryScribe() : i.recipe.name == "live" ? tryLive() : juce::Result::ok();
 }
@@ -463,9 +682,44 @@ juce::Result LargeStore::tryScribe()
     return juce::Result::ok();
 }
 
-juce::Result LargeStore::workOn (const large::Recipe& recipe, const juce::File& official, double from, double share)
+/** The fingerprint first; then three files of the archive, and nothing else of it. */
+juce::Result LargeStore::unpack (const Item& i, const juce::File& official)
 {
-    const auto home = folder();
+    step = 1;
+    juce::MemoryBlock packed;
+    if (official.getSize() != (juce::int64) i.recipe.bytes || ! official.loadFileAsData (packed))
+        return juce::Result::fail ("This is not the official file " + juce::String (i.recipe.file) + ".");
+    large::Sha256 print;
+    print.add (packed.getData(), packed.getSize());
+    if (print.finish() != i.recipe.sha256)
+        return juce::Result::fail ("This is not the official file " + juce::String (i.recipe.file) + ": its fingerprint is another one.");
+    juce::MemoryBlock tar;
+    juce::GZIPDecompressorInputStream (new juce::MemoryInputStream (packed, false), true, juce::GZIPDecompressorInputStream::gzipFormat).readIntoMemoryBlock (tar, 256 << 20);
+    const auto home = folder().getChildFile (large::kSpeechCleaner);
+    if (const auto r = home.createDirectory(); r.failed())
+        return r;
+    const auto* data = static_cast<const char*> (tar.getData());
+    int laid = 0;
+    for (std::size_t place = 0; place + 512 <= tar.getSize() && data[place] != 0;) // a header of 512 bytes for every file: its name, at 124 its size in octal digits
+    {
+        const auto name = juce::String::fromUTF8 (data + place, 100).upToFirstOccurrenceOf (juce::String::charToString (0), false, false).fromLastOccurrenceOf ("/", false, false);
+        std::uint64_t size = 0;
+        for (int k = 0; k < 11; ++k)
+            if (const char c = data[place + 124 + (std::size_t) k]; c >= '0' && c <= '7')
+                size = 8 * size + (std::uint64_t) (c - '0');
+        place += 512;
+        if (size > tar.getSize() - place)
+            break;
+        for (const char* f : kSpeechGraphs)
+            if (name == f)
+                laid += home.getChildFile (f).replaceWithData (data + place, (std::size_t) size) ? 1 : 0;
+        place += (std::size_t) ((size + 511) / 512 * 512);
+    }
+    return laid == (int) std::size (kSpeechGraphs) ? juce::Result::ok() : juce::Result::fail ("The archive could not be unpacked to " + home.getFullPathName());
+}
+
+juce::Result LargeStore::workOn (const large::Recipe& recipe, const juce::File& home, const juce::String& part, const juce::File& official, double from, double share)
+{
     step = 1;
     progress = from;
     std::string error;
@@ -475,7 +729,8 @@ juce::Result LargeStore::workOn (const large::Recipe& recipe, const juce::File& 
         return juce::Result::fail (error);
     for (const char* e : { ".onnx", ".txt", ".check", ".card.onnx" })
     {
-        const auto data = resource (name + e);
+        const bool his = juce::String (e) == ".txt" || juce::String (e) == ".check"; // the graph is that of the one he stands in for
+        const auto data = resource ((his ? part : name) + e);
         if (data.isEmpty() && juce::String (e) == ".card.onnx")
             (void) home.getChildFile (name + e).deleteFile(); // not every network has one
         else if (data.isEmpty() || ! home.getChildFile (name + e).replaceWithData (data.getData(), data.getSize()))
@@ -488,7 +743,7 @@ juce::Result LargeStore::workOn (const large::Recipe& recipe, const juce::File& 
         return juce::Result::ok(); // tried out together with others (tryScribe, tryLive)
     // The answers of the laboratory have to come out here too, on the processor and on the card that will be used.
     step = 2;
-    const auto check = resource (name + ".check");
+    const auto check = resource (part + ".check");
     std::vector<float> numbers (check.getSize() / sizeof (float));
     std::memcpy (numbers.data(), check.getData(), numbers.size() * sizeof (float));
     const auto runtime = large::Runtime::open (pathOf (library()), error);

@@ -38,6 +38,7 @@ ZygoteVoiceProcessor::ZygoteVoiceProcessor()
         refitting.clear();
         ++voiceGeneration;
     };
+    chooseRvcVoice (large->lastVoice());
     startTimerHz (15);
 }
 
@@ -62,7 +63,7 @@ void ZygoteVoiceProcessor::prepareToPlay (double sampleRate, int maximumExpected
     natural.prepare (sampleRate, block, isNonRealtime());
     beside.setSize (2, block, false, false, true);
     for (auto& b : behind)
-        b.prepare ((int) (4.0 * sampleRate));
+        b.prepare ((int) (voices::LiveNatural::kLongest * sampleRate));
     behindFade.fill (1 << 20);
     behindBefore = 0;
     updateNatural();
@@ -240,7 +241,8 @@ void ZygoteVoiceProcessor::process (float* const* io, int channels, int n) noexc
             return (float) voice::powerToDb (a * voice::dbToPower (old) + (1.0 - a) * power / n);
         };
         auto& s = naturalSeen;
-        const auto& talk = natural.getTalk();
+        const bool rvc = current.choice (voice::Param::Quality) == (int) voice::Quality::Rvc;
+        const float moved = rvc ? natural.getRvcTalk().moved.load (std::memory_order_relaxed) : natural.getTalk().moved.load (std::memory_order_relaxed);
         const auto fall = (float) std::exp (-n / (0.4 * fs));
         s.inputDb = smooth (s.inputDb, inPower);
         s.outputDb = smooth (s.outputDb, outPower);
@@ -249,10 +251,10 @@ void ZygoteVoiceProcessor::process (float* const* io, int channels, int n) noexc
         s.time += n;
         s.quality = current.choice (voice::Param::Quality);
         s.voice = current.on (voice::Param::ConvertOn);
-        s.restoring = current.on (voice::Param::RestoreOn);
+        s.restoring = ! rvc && current.on (voice::Param::RestoreOn);
         s.frame.sourceF0 = natural.pitchNow() > 1.0f ? (double) natural.pitchNow() : 0.0;
-        s.frame.targetF0 = s.frame.sourceF0 * std::exp2 ((double) talk.moved.load (std::memory_order_relaxed) / 12.0);
-        s.frame.singing = s.frame.heardSinging = talk.sings.load (std::memory_order_relaxed);
+        s.frame.targetF0 = s.frame.sourceF0 * std::exp2 ((double) moved / 12.0);
+        s.frame.singing = s.frame.heardSinging = ! rvc && natural.getTalk().sings.load (std::memory_order_relaxed);
         s.frame.confidence = s.frame.sourceF0 > 0.0 ? 1.0f : 0.0f;
         s.frame.frame = (std::int64_t) ((double) s.time / fs * 44100.0 / 512.0);
     }
@@ -316,7 +318,11 @@ void ZygoteVoiceProcessor::updateNatural()
     const auto p = readSettings();
     const auto quality = (voice::Quality) p.choice (voice::Param::Quality);
     const auto& a = chosen[(std::size_t) voice::VoiceEngine::TargetA];
-    const bool converts = p.on (voice::Param::ConvertOn) && a.id.isNotEmpty(), restores = p.on (voice::Param::RestoreOn), chosenNow = quality >= voice::Quality::NaturalFast && (converts || restores);
+    const auto theirs = quality == voice::Quality::Rvc && p.on (voice::Param::ConvertOn) ? getRvcVoice() : std::nullopt;
+    const bool converts = p.on (voice::Param::ConvertOn) && a.id.isNotEmpty(), restores = p.on (voice::Param::RestoreOn);
+    const bool chosenNow = quality == voice::Quality::Rvc ? theirs.has_value() : quality >= voice::Quality::NaturalFast && (converts || restores);
+    if (std::exchange (rvcChosen, theirs.has_value()) != rvcChosen)
+        naturalTick = 0; // another engine needs other networks
     auto& talk = natural.getTalk();
     using Key = large::NaturalMoments::Key;
     const auto pitch = (voice::PitchMode) p.choice (voice::Param::PitchMode);
@@ -326,12 +332,32 @@ void ZygoteVoiceProcessor::updateNatural()
                : material == voice::Material::Speech ? Key::Speech : Key::Auto;
     talk.semitones = converts ? (float) p.get (voice::Param::Transpose) : 0.0f;
     talk.expression = converts ? (float) p.unit (voice::Param::Expression) : 1.0f;
-    lightMute = converts && sets[(std::size_t) voice::VoiceEngine::TargetA] == nullptr;
+    natural.setEnvelope ((float) p.unit (voice::Param::Envelope));
+    {
+        auto& t = natural.getRvcTalk();
+        t.semitones = (float) p.get (voice::Param::RvcPitch);
+        t.index = (float) p.unit (voice::Param::RvcIndex);
+        t.envelope = (float) p.unit (voice::Param::RvcEnvelope);
+        t.protect = (float) p.get (voice::Param::RvcProtect);
+        t.speaker = juce::roundToInt (p.get (voice::Param::RvcSpeaker));
+        t.autotune = p.on (voice::Param::RvcAutotune);
+        t.strength = (float) p.unit (voice::Param::RvcAutotuneAmount);
+        t.proposed = p.on (voice::Param::RvcProposed);
+        t.wanted = (float) p.get (voice::Param::RvcProposedHz);
+        t.formants = p.on (voice::Param::RvcFormant);
+        t.quefrency = (float) p.get (voice::Param::RvcQuefrency);
+        t.timbre = (float) p.get (voice::Param::RvcTimbre);
+        t.silence = (float) p.get (voice::Param::RvcSilence);
+        t.onlyVoice = p.on (voice::Param::RvcVad);
+    }
+    lightMute = theirs || (converts && sets[(std::size_t) voice::VoiceEngine::TargetA] == nullptr);
     if (chosenNow == naturalChosen && ! chosenNow)
         return;
     std::optional<voices::LiveNatural::Wish> wish;
     juce::String problem;
-    if (chosenNow)
+    if (theirs)
+        wish = wishForRvc (p, *theirs, problem);
+    else if (chosenNow)
     {
         voices::LiveNatural::Wish w;
         w.nets = large->setup();
@@ -353,12 +379,61 @@ void ZygoteVoiceProcessor::updateNatural()
     }
     naturalChosen = chosenNow;
     naturalProblem = problem;
-    if (wish)
-        if (const auto s = natural.getState(); s.what == voices::LiveNatural::State::Working && s.allowance > 0.0)
+    if (wish && ! wish->rvc)
+        if (const auto s = natural.getState(); s.what == voices::LiveNatural::State::Working && s.allowance > 0.0 && s.chunk == 0)
             // The latency stays while it plays. More than a quarter of a second of gaps, on a computer that is fast enough: from the next time on there is more room.
             if (const double needed = (double) s.missed > 0.25 * engine.sampleRate() && s.load < 0.97 ? voices::LiveNatural::roomier (s.allowance) : s.allowance; std::abs (needed - wish->allowance) > 1.0e-6)
                 large->rememberAllowance (wish->nets.card, wish->size.chunk, needed);
     natural.want (std::move (wish));
+}
+
+/** What the live engine shall open for a voice of RVC, or what is missing for it. */
+std::optional<voices::LiveNatural::Wish> ZygoteVoiceProcessor::wishForRvc (const voice::ParamSet& p, const networks::LargeStore::Voice& v, juce::String& problem)
+{
+    using State = voices::LiveNatural::State;
+    const auto ear = (large::PitchEar) p.choice (voice::Param::RvcEar);
+    const int embedder = p.choice (voice::Param::RvcEmbedder);
+    const bool look = naturalTick++ % 15 == 0 || ! naturalChosen; // whether the networks are there is asked once in a second
+    if (v.old)
+        problem = v.about();
+    else if (look ? ! large->lacking (v, embedder, ear, false).empty() : naturalProblem.isNotEmpty())
+        problem = "This voice needs networks that are not installed: page RVC.";
+    if (problem.isNotEmpty())
+        return std::nullopt;
+    voices::LiveNatural::Wish w;
+    w.nets = large->setup();
+    voices::LiveNatural::Wish::Rvc r;
+    r.voice = large->forEngine (v, embedder);
+    r.ear = ear;
+    const auto frames = [&p] (voice::Param q, double each) { return juce::roundToInt (p.get (q) / each); };
+    const double ms = p.get (voice::Param::RvcChunk);
+    r.size = { ms < 20.0 ? 0 : juce::jmax (2, juce::roundToInt (ms / 10.0)), frames (voice::Param::RvcCrossfade, 10.0), frames (voice::Param::RvcExtra, 0.01) };
+    // What an earlier session has found out about this computer with such a voice.
+    const auto key = juce::String (w.nets.card) + "_" + juce::String ((int) ear) + "_" + juce::String (large::RvcKind::nameOf (v.kind.make)) + "_" + juce::String (r.size.chunk) + (r.voice.index.empty() ? "" : "i");
+    const auto known = large->paceOf (key);
+    r.found = known.chunk;
+    w.allowance = known.allowance;
+    w.rvc = std::move (r);
+    if (const auto s = natural.getState(); s.what == State::Working && s.chunk > 0 && rvcChosen)
+    {
+        // The latency stays while it plays. More than a twentieth of a second of gaps, on a computer that is fast enough: from the next time on there is more room.
+        const networks::LargeStore::Pace now { s.chunk, (double) s.missed > 0.05 * engine.sampleRate() && s.load < 0.9 ? voices::LiveNatural::roomier (s.allowance, true) : s.allowance };
+        if (now.chunk != known.chunk || std::abs (now.allowance - known.allowance) > 1.0e-6)
+            large->rememberPace (key, now);
+    }
+    return w;
+}
+
+void ZygoteVoiceProcessor::chooseRvcVoice (const juce::String& id)
+{
+    rvcVoice = id;
+    rvcName.clear();
+    if (const auto v = getRvcVoice())
+    {
+        rvcName = v->name;
+        large->setLastVoice (id);
+    }
+    updateHostDisplay (ChangeDetails {}.withNonParameterStateChanged (true));
 }
 
 void ZygoteVoiceProcessor::learnProfileAgain()
@@ -492,6 +567,11 @@ void ZygoteVoiceProcessor::getStateInformation (juce::MemoryBlock& destData)
             v.setProperty (kSlotNames[s], chosen[s].id, nullptr);
             v.setProperty (juce::String (kSlotNames[s]) + "Name", chosen[s].name, nullptr);
         }
+    if (rvcVoice.isNotEmpty())
+    {
+        v.setProperty ("rvc", rvcVoice, nullptr);
+        v.setProperty ("rvcName", rvcName, nullptr);
+    }
     tree.appendChild (v, nullptr);
     for (std::size_t k = 0; k < profile.size(); ++k)
     {
@@ -611,6 +691,11 @@ void ZygoteVoiceProcessor::setStateInformation (const void* data, int sizeInByte
         chosen[s].id = v.getProperty (kSlotNames[s]).toString();
         chosen[s].name = v.getProperty (juce::String (kSlotNames[s]) + "Name").toString();
         loadVoice ((voice::VoiceEngine::Slot) s);
+    }
+    if (const auto theirs = v.getProperty ("rvc").toString(); theirs.isNotEmpty()) // a session of version 0.1 has none, and goes on with the last one
+    {
+        rvcVoice = theirs;
+        rvcName = v.getProperty ("rvcName").toString();
     }
     ++voiceGeneration;
     updateNatural();

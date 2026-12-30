@@ -44,6 +44,31 @@ inline void installEcho (const std::filesystem::path& folder, bool quick = true)
     write ("live_restorer.12.8.onnx", tiny::echoMendShort);
 }
 
+/** Stand-ins for a voice of RVC and all that it hears with (ML/tools/make_tiny_weights.py, rvc): it hums at 180 Hz, or what it is moved to, as loud as what went in. The voice lies in the folder `voice` of the others, as the
+    plug-in lays one down. */
+inline std::filesystem::path installRvcEcho (const std::filesystem::path& folder, const std::string& name = "Echo")
+{
+    const auto voice = folder / "RVC" / name;
+    std::filesystem::create_directories (voice);
+    const auto write = [] (const std::filesystem::path& file, const auto& bytes) { std::ofstream (file, std::ios::binary).write (reinterpret_cast<const char*> (bytes.data()), (std::streamsize) (bytes.size() * sizeof (bytes[0]))); };
+    const std::vector<char> nothing (4, 0);
+    const std::string about = "zygote voice 1\nversion\t2\nmake\thifi\nstages\t48\nspeakers\t2\nlast layer\t0\nembedder\tcontentvec\nabout\t7 epochs\n", said = "{\"name\": \"" + name + "\", \"confirmed\": true}";
+    for (const auto& [as, graph] : { std::pair { "contentvec", &tiny::rvcEar }, std::pair { "contentvec_old", &tiny::rvcEar }, std::pair { "fcpe", &tiny::rvcFcpe }, std::pair { "rmvpe", &tiny::echoPitch } })
+    {
+        for (const char* e : { ".weights", ".txt", ".check" })
+            write (folder / (std::string (as) + e), nothing);
+        write (folder / (std::string (as) + ".onnx"), *graph);
+    }
+    write (voice / "words.onnx", tiny::rvcWords);
+    write (voice / "sound.onnx", tiny::rvcSound);
+    write (voice / "words.weights", nothing);
+    write (voice / "sound.weights", nothing);
+    write (voice / "who.bin", std::vector<float> (512, 0.0f));
+    write (voice / "kind.txt", about);
+    write (voice / "voice.json", said);
+    return voice;
+}
+
 /** Noise that somebody switches on and off at odd times; bright: more highs than lows, which the stand-in takes for a voice an octave higher. */
 inline std::vector<float> bursts (double rate, double seconds, bool bright, unsigned seed = 1)
 {

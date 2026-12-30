@@ -1,0 +1,68 @@
+zygote weights 1
+file	DDSP_200k.pt
+page	https://huggingface.co/ChiTu/FCPE
+url	https://huggingface.co/ChiTu/FCPE/resolve/aeec888cd3eecd9a350945205a86340ef9293548/DDSP_200k.pt
+bytes	43362881
+sha256	8544427eebbf2baef6213cc9a05057e46961617a8e5bd96975a0d42da6a09059
+licence	CC BY-NC-SA 4.0, not for commercial use
+size	43356160
+input	mel	1 64 128
+output	pitch	1 64 360
+copy	0	196608	model.input_stack.0.weight
+copy	786432	512	model.input_stack.0.bias
+copy	790528	512	model.input_stack.1.weight
+copy	794624	512	model.input_stack.1.bias
+copy	798720	786432	model.input_stack.3.weight
+copy	3944448	512	model.input_stack.3.bias
+copy	3948544	512	model.net.encoder_layers.0.conformer.net.0.weight
+copy	3952640	512	model.net.encoder_layers.0.conformer.net.0.bias
+copy	3956736	1048576	model.net.encoder_layers.0.conformer.net.2.weight
+copy	8151040	2048	model.net.encoder_layers.0.conformer.net.2.bias
+copy	8159232	31744	model.net.encoder_layers.0.conformer.net.4.conv.weight
+copy	8286208	1024	model.net.encoder_layers.0.conformer.net.4.conv.bias
+copy	8290304	524288	model.net.encoder_layers.0.conformer.net.6.weight
+copy	10387456	512	model.net.encoder_layers.0.conformer.net.6.bias
+copy	10391552	512	model.net.encoder_layers.1.conformer.net.0.weight
+copy	10395648	512	model.net.encoder_layers.1.conformer.net.0.bias
+copy	10399744	1048576	model.net.encoder_layers.1.conformer.net.2.weight
+copy	14594048	2048	model.net.encoder_layers.1.conformer.net.2.bias
+copy	14602240	31744	model.net.encoder_layers.1.conformer.net.4.conv.weight
+copy	14729216	1024	model.net.encoder_layers.1.conformer.net.4.conv.bias
+copy	14733312	524288	model.net.encoder_layers.1.conformer.net.6.weight
+copy	16830464	512	model.net.encoder_layers.1.conformer.net.6.bias
+copy	16834560	512	model.net.encoder_layers.2.conformer.net.0.weight
+copy	16838656	512	model.net.encoder_layers.2.conformer.net.0.bias
+copy	16842752	1048576	model.net.encoder_layers.2.conformer.net.2.weight
+copy	21037056	2048	model.net.encoder_layers.2.conformer.net.2.bias
+copy	21045248	31744	model.net.encoder_layers.2.conformer.net.4.conv.weight
+copy	21172224	1024	model.net.encoder_layers.2.conformer.net.4.conv.bias
+copy	21176320	524288	model.net.encoder_layers.2.conformer.net.6.weight
+copy	23273472	512	model.net.encoder_layers.2.conformer.net.6.bias
+copy	23277568	512	model.net.encoder_layers.3.conformer.net.0.weight
+copy	23281664	512	model.net.encoder_layers.3.conformer.net.0.bias
+copy	23285760	1048576	model.net.encoder_layers.3.conformer.net.2.weight
+copy	27480064	2048	model.net.encoder_layers.3.conformer.net.2.bias
+copy	27488256	31744	model.net.encoder_layers.3.conformer.net.4.conv.weight
+copy	27615232	1024	model.net.encoder_layers.3.conformer.net.4.conv.bias
+copy	27619328	524288	model.net.encoder_layers.3.conformer.net.6.weight
+copy	29716480	512	model.net.encoder_layers.3.conformer.net.6.bias
+copy	29720576	512	model.net.encoder_layers.4.conformer.net.0.weight
+copy	29724672	512	model.net.encoder_layers.4.conformer.net.0.bias
+copy	29728768	1048576	model.net.encoder_layers.4.conformer.net.2.weight
+copy	33923072	2048	model.net.encoder_layers.4.conformer.net.2.bias
+copy	33931264	31744	model.net.encoder_layers.4.conformer.net.4.conv.weight
+copy	34058240	1024	model.net.encoder_layers.4.conformer.net.4.conv.bias
+copy	34062336	524288	model.net.encoder_layers.4.conformer.net.6.weight
+copy	36159488	512	model.net.encoder_layers.4.conformer.net.6.bias
+copy	36163584	512	model.net.encoder_layers.5.conformer.net.0.weight
+copy	36167680	512	model.net.encoder_layers.5.conformer.net.0.bias
+copy	36171776	1048576	model.net.encoder_layers.5.conformer.net.2.weight
+copy	40366080	2048	model.net.encoder_layers.5.conformer.net.2.bias
+copy	40374272	31744	model.net.encoder_layers.5.conformer.net.4.conv.weight
+copy	40501248	1024	model.net.encoder_layers.5.conformer.net.4.conv.bias
+copy	40505344	524288	model.net.encoder_layers.5.conformer.net.6.weight
+copy	42602496	512	model.net.encoder_layers.5.conformer.net.6.bias
+copy	42606592	512	model.norm.weight
+copy	42610688	512	model.norm.bias
+norm	42614784	184320	0	model.output_proj.weight_v	model.output_proj.weight_g
+copy	43352064	360	model.output_proj.bias

@@ -31,6 +31,7 @@ ZygoteVoiceEditor::ZygoteVoiceEditor (ZygoteVoiceProcessor& p)
       restore (p, feed),
       chain (p, feed),
       file (p),
+      rvc (p),
       networks (p)
 {
     auto& s = p.getValueTreeState();
@@ -52,13 +53,15 @@ ZygoteVoiceEditor::ZygoteVoiceEditor (ZygoteVoiceProcessor& p)
     quality.sideBySide = material.sideBySide = monitor.sideBySide = true;
     targetButton.setTooltip ("The voice to convert to. Click to open the library.");
     targetButton.setColour (juce::TextButton::buttonColourId, ui::colourOf (Section::Identity).withAlpha (0.35f));
-    targetButton.onClick = [this] { showView (View::Voices); };
+    targetButton.onClick = [this] { showView (theirs ? View::Rvc : View::Voices); };
+    rvc.onFiles = [this] { file.followEngine(); showView (View::File); };
+    file.onRvc = [this] { showView (View::Rvc); };
     profileButton.setTooltip ("What is normal for your voice (pitch, loudness, effort) is learnt from the first eight seconds and saved with the session. Learn it again for another singer or microphone.");
     profileButton.onClick = [this] { processor.learnProfileAgain(); };
 
-    const char* names[] = { "VOICES", "RESTORE", "PERFORMANCE", "SPECTROGRAM", "CHAIN", "FILE", "NETWORKS" };
+    const char* names[] = { "VOICES", "RESTORE", "PERFORMANCE", "SPECTRUM", "CHAIN", "FILE", "RVC", "NETWORKS" };
     const char* tips[] = { "The library: make, choose, compare and delete voices.", "Repair a damaged recording, before the voice change or without one.", "Waveform, pitch and spectrum of source and result.", "Source, result and change over time and frequency.",
-                           "The stages of the conversion and what they do now.", "Convert or restore a whole file, and load the networks.", "The networks of this build." };
+                           "The stages of the conversion and what they do now.", "Convert or restore whole files, and load the networks.", "Voices that were trained with RVC or Applio: choose them, and set them live and for files.", "The networks of this build." };
     for (int i = 0; i < (int) View::Count; ++i)
     {
         auto& t = tabs[(std::size_t) i];
@@ -74,7 +77,7 @@ ZygoteVoiceEditor::ZygoteVoiceEditor (ZygoteVoiceProcessor& p)
     for (juce::Component* comp : std::initializer_list<juce::Component*> { &presetBar, &undoButton, &redoButton, &slotA, &slotB, &copySlot, &quality, &material, &monitor, &match, &bypass, &input, &output, &mix, &inMeter,
                                                                           &outMeter, &targetButton, &profileButton })
         addAndMakeVisible (comp);
-    for (juce::Component* comp : std::initializer_list<juce::Component*> { &browser, &restore, &performance, &spectrogram, &chain, &file, &networks })
+    for (juce::Component* comp : std::initializer_list<juce::Component*> { &browser, &restore, &performance, &spectrogram, &chain, &file, &rvc, &networks })
         addChildComponent (comp);
 
     const auto group = [&] (Section section, const juce::String& title) {
@@ -107,7 +110,7 @@ ZygoteVoiceEditor::ZygoteVoiceEditor (ZygoteVoiceProcessor& p)
             }
             groups.push_back (std::move (x));
         };
-        some (Section::Identity, "LIVE AND FILES", { Param::ConvertOn, Param::PitchMode, Param::Transpose, Param::Expression });
+        some (Section::Identity, "LIVE AND FILES", { Param::ConvertOn, Param::PitchMode, Param::Transpose, Param::Expression, Param::Envelope });
         some (Section::Performance, "FILES", { Param::Similarity, Param::Emotion, Param::Breath });
         for (int i = 0; i < voice::kNumQualities; ++i)
             quality.box.setItemEnabled (i + 1, false);
@@ -139,7 +142,7 @@ void ZygoteVoiceEditor::showView (View v)
 {
     view = v;
     tabs[(std::size_t) v].setToggleState (true, juce::dontSendNotification);
-    juce::Component* all[] { &browser, &restore, &performance, &spectrogram, &chain, &file, &networks };
+    juce::Component* all[] { &browser, &restore, &performance, &spectrogram, &chain, &file, &rvc, &networks };
     for (int i = 0; i < (int) View::Count; ++i)
         all[i]->setVisible (i == (int) v);
 }
@@ -161,6 +164,11 @@ void ZygoteVoiceEditor::refreshVoices()
     juce::String t = a.id.isEmpty() ? juce::String ("CHOOSE A TARGET VOICE") : a.name;
     if (a.problem.isNotEmpty() && ! natural) // what the light engine lacks
         t << "  (" << a.problem << ")";
+    if (theirs)
+    {
+        const auto v = processor.getRvcVoice();
+        t = v ? v->name + "   (RVC)" : juce::String ("CHOOSE A VOICE OF RVC");
+    }
     targetButton.setButtonText (t);
     voiceGeneration = processor.getVoiceGeneration();
 }
@@ -206,18 +214,26 @@ void ZygoteVoiceEditor::refreshFromProcessor()
         chain.repaint();
     else if (view == View::File)
         file.refresh();
+    else if (view == View::Rvc)
+        rvc.refresh();
     presetBar.update();
     if (processor.getEditHistory().getChangeCount() != historyCount)
         refreshHistoryButtons();
     if (processor.getVoiceGeneration() != voiceGeneration)
         refreshVoices();
-    if (const bool now = processor.wantsNatural() && processor.getNaturalState().what != voices::LiveNatural::State::Failed; now != natural)
+    const bool now_ = processor.wantsNatural() && processor.getNaturalState().what != voices::LiveNatural::State::Failed, asRvc = processor.readSettings().choice (Param::Quality) == (int) voice::Quality::Rvc;
+    if (now_ != natural || asRvc != theirs || (asRvc && rvcShown != processor.getRvcVoiceId()))
     {
-        natural = now;
+        natural = now_;
+        theirs = asRvc;
+        rvcShown = processor.getRvcVoiceId();
         refreshVoices();
         for (auto& g : groups)
             for (std::size_t k = 0; k < g.controls.size(); ++k)
-                g.controls[k]->setAlpha (natural && groups.size() > 2 && ! voices::LiveNatural::uses (g.parameters[k]) ? 0.35f : 1.0f);
+            {
+                const auto q = g.parameters[k];
+                g.controls[k]->setAlpha ((theirs && q != Param::ConvertOn) || (natural && groups.size() > 2 && ! voices::LiveNatural::uses (q)) ? 0.35f : 1.0f);
+            }
     }
 
     const auto db = [] (float v) { return v > -100.0f ? juce::String (v, 1) + " dB" : juce::String ("-"); };
@@ -231,11 +247,12 @@ void ZygoteVoiceEditor::refreshFromProcessor()
         using Natural = voices::LiveNatural::State;
         const auto n = processor.getNaturalState();
         const auto percent = juce::String (juce::roundToInt (100.0 * n.progress)) + " %";
-        const juce::String doing = s.on (Param::ConvertOn) && processor.getVoice (Slot::TargetA).id.isNotEmpty() ? (s.on (Param::RestoreOn) ? "NATURAL: RESTORING, CONVERTING" : "NATURAL: CONVERTING") : "NATURAL: RESTORING";
+        const juce::String engine = processor.wantsRvc() ? "RVC: " : "NATURAL: ";
+        const juce::String doing = processor.wantsRvc() ? juce::String (s.on (Param::RestoreOn) ? "RVC: CONVERTING (NO RESTORATION WITH RVC VOICES LIVE)" : "RVC: CONVERTING") : s.on (Param::ConvertOn) && processor.getVoice (Slot::TargetA).id.isNotEmpty() ? (s.on (Param::RestoreOn) ? "NATURAL: RESTORING, CONVERTING" : "NATURAL: CONVERTING") : "NATURAL: RESTORING";
         if (n.what == Natural::Listening)
             now = "NATURAL: GETTING TO KNOW YOUR VOICE, " + percent;
         else if (n.what == Natural::Opening)
-            now = "NATURAL: OPENING THE NETWORKS, " + percent;
+            now = engine + "OPENING THE NETWORKS, " + percent;
         else if (n.what == Natural::Failed)
             now = (processor.getNetworks().ready() ? "LIGHT ENGINE. " : "ORIGINAL PASSES. ") + n.problem;
         else if (n.tooSlow())
@@ -246,7 +263,12 @@ void ZygoteVoiceEditor::refreshFromProcessor()
     const juce::String right = now.isNotEmpty() ? now + ms : juce::String (t.voice ? (t.restoring ? "RESTORING, CONVERTING" : "CONVERTING") : t.restoring ? "RESTORING" : (processor.getNetworks().ready() ? "NO VOICE: ORIGINAL PASSES" : "NO VOICE, NO RESTORATION: ORIGINAL PASSES")) + "     LATENCY "
                                + juce::String (1000.0 * t.latency / juce::jmax (1.0, feed.sampleRate()), 1) + " ms";
     juce::String source;
-    if (const double usual = processor.usualPitch(); processor.wantsNatural() && processor.getNaturalState().what == voices::LiveNatural::State::Working)
+    if (theirs)
+    {
+        const auto v = processor.getRvcVoice();
+        source = v ? v->about() : processor.getRvcVoiceId().isNotEmpty() ? processor.getRvcVoiceName() + " is not on this computer" : juce::String ("No voice of RVC is chosen: page RVC");
+    }
+    else if (const double usual = processor.usualPitch(); processor.wantsNatural() && processor.getNaturalState().what == voices::LiveNatural::State::Working)
         source = usual > 0.0 ? "Your voice: usually " + ui::hertz (usual) + " (" + ui::noteName (usual) + ")" : juce::String ("Learning your voice: eight seconds of it are enough");
     else if (processor.hasProfile())
         source = "Your voice: usually " + ui::hertz (std::exp2 (processor.getProfile().normal.mu)) + " (" + ui::noteName (std::exp2 (processor.getProfile().normal.mu)) + ")" + (processor.getProfile().singing ? ", singing" : ", speech");
@@ -370,7 +392,7 @@ void ZygoteVoiceEditor::resized()
     stripArea = r.removeFromBottom (24);
     r.removeFromBottom (6);
     displayArea = r;
-    for (juce::Component* comp : std::initializer_list<juce::Component*> { &browser, &restore, &performance, &spectrogram, &chain, &file, &networks })
+    for (juce::Component* comp : std::initializer_list<juce::Component*> { &browser, &restore, &performance, &spectrogram, &chain, &file, &rvc, &networks })
         comp->setBounds (displayArea);
 }
 } // namespace zygote
