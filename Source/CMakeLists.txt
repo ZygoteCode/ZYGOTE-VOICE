@@ -111,4 +111,6 @@ add_custom_command(TARGET ZygoteVoice_VST3 POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ZYGOTE_ORT_DIR}/onnxruntime.dll" "$<TARGET_FILE_DIR:ZygoteVoice_VST3>/onnxruntime.dll"
     COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:ZygoteVoice_VST3>/../Resources/Licences"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ZYGOTE_ORT_DIR}/LICENSE" "$<TARGET_FILE_DIR:ZygoteVoice_VST3>/../Resources/Licences/ONNX Runtime.txt"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ZYGOTE_ORT_DIR}/ThirdPartyNotices.txt" "$<TARGET_FILE_DIR:ZygoteVoice_VST3>/../Resources/Licences/ONNX Runtime, third parties.txt")
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ZYGOTE_ORT_DIR}/ThirdPartyNotices.txt" "$<TARGET_FILE_DIR:ZygoteVoice_VST3>/../Resources/Licences/ONNX Runtime, third parties.txt"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${PROJECT_SOURCE_DIR}/ThirdParty/webrtc_vad/LICENSE" "$<TARGET_FILE_DIR:ZygoteVoice_VST3>/../Resources/Licences/WebRTC voice detector.txt"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${PROJECT_SOURCE_DIR}/ThirdParty/swift_f0/LICENSE" "$<TARGET_FILE_DIR:ZygoteVoice_VST3>/../Resources/Licences/SwiftF0.txt")

@@ -14,8 +14,11 @@ constexpr std::array<double, 18> kAllowances { 0.05, 0.06, 0.07, 0.08, 0.095, 0.
 constexpr double kUsually = 0.175; // as long as nobody knows
 /** The same for a voice of RVC, whose chunks are much shorter: a card says one in fifteen milliseconds, a processor needs longer ones. */
 constexpr std::array<double, 27> kRvcAllowances { 0.008, 0.01, 0.012, 0.015, 0.018, 0.022, 0.026, 0.031, 0.037, 0.044, 0.052, 0.062, 0.075, 0.09, 0.11, 0.13, 0.16, 0.2, 0.25, 0.31, 0.39, 0.5, 0.65, 0.85, 1.1, 1.5, 2.0 };
-constexpr double kRvcUsually = 0.026, kRvcShare = 0.6;                                                    // of the time the work may take, no more
-constexpr int kRvcChunks[] { 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 60, 80, 120, 160, 200, 273 }, kRvcFirst = 3; // hundredths of a second
+constexpr int kRvcChunks[] { 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 60, 80, 100, 120, 160, 200, 273 }; // hundredths of a second
+/** What is tried first, as long as nobody knows. A processor says a second of sound in half a second or more, so it needs long chunks and all of its time. */
+constexpr int firstChunk (int card) { return card < 0 ? 100 : 3; }
+constexpr double usualAllowance (int card) { return card < 0 ? 0.85 : 0.026; }
+constexpr double shareOf (int card) { return card < 0 ? 0.8 : 0.6; } // of the time the work may take, no more
 
 template <std::size_t N>
 double noLessThan (const std::array<double, N>& steps, double needed)
@@ -76,8 +79,8 @@ int LiveNatural::latencyOf (const Wish& w, int chunk, double allowance) const
     if (! w.rvc)
         return large::LiveStream::latencyFor (fs, 44100.0, w.size.chunk * 512, w.size.ahead * 512, allowance > 0.0 ? allowance : kUsually);
     const auto& kind = w.rvc->voice.kind;
-    const int wide = w.rvc->size.chunk > 0 ? w.rvc->size.chunk : chunk > 0 ? chunk : w.rvc->found > 0 ? w.rvc->found : kRvcFirst;
-    return large::LiveStream::latencyFor (fs, kind.rate(), wide * kind.hop(), w.rvc->size.ahead * kind.hop(), inBlocks (allowance > 0.0 ? allowance : kRvcUsually), 16000.0);
+    const int wide = w.rvc->size.chunk > 0 ? w.rvc->size.chunk : chunk > 0 ? chunk : w.rvc->found > 0 ? w.rvc->found : firstChunk (w.nets.card);
+    return large::LiveStream::latencyFor (fs, kind.rate(), wide * kind.hop(), w.rvc->size.ahead * kind.hop(), inBlocks (allowance > 0.0 ? allowance : usualAllowance (w.nets.card)), 16000.0);
 }
 
 bool LiveNatural::uses (voice::Param p) noexcept
@@ -390,14 +393,14 @@ juce::Result LiveNatural::open (const Wish& w)
     return takeOver (std::make_unique<Enveloped> (std::move (moments), envelope), allowance, allowance, 0);
 }
 
-/** Opens a voice of RVC and finds out how short its chunks may be here: the shortest for which the work takes no more than six tenths of its time, for a card also has to paint the screen. */
+/** Opens a voice of RVC and finds out how short its chunks may be here: the shortest for which the work takes no more than six tenths of its time, for a card also has to paint the screen (a processor: eight tenths). */
 juce::Result LiveNatural::openRvc (const Wish& w, const std::function<bool()>& still, const std::function<large::Progress (double, double)>& going, std::unique_ptr<large::Moments>& out, double& allowance, int& chunk)
 {
     const auto& ask = *w.rvc;
     const bool patient = unhurried.load(), open = ask.size.chunk <= 0;
     auto size = ask.size;
     if (open)
-        size.chunk = ask.found > 0 ? ask.found : kRvcFirst;
+        size.chunk = ask.found > 0 ? ask.found : firstChunk (w.nets.card);
     std::string error;
     auto moments = large::RvcMoments::open (w.nets, ask.voice, ask.ear, size, rvcTalk, going (0.0, 0.85), error);
     if (moments == nullptr)
@@ -421,17 +424,18 @@ juce::Result LiveNatural::openRvc (const Wish& w, const std::function<bool()>& s
         if (! open || round > 5)
             break;
         const auto fits = [typical] (int c, double share) { return typical <= share * 0.01 * c; };
+        const double kShare = shareOf (w.nets.card);
         int next = now;
-        if (! fits (now, kRvcShare))
+        if (! fits (now, kShare))
             for (const int c : kRvcChunks)
             {
                 next = c;
-                if (c > now && fits (c, kRvcShare))
+                if (c > now && fits (c, kShare))
                     break;
             }
         else if (round == 0) // it may have been found when somebody else was at the card
             for (const int c : kRvcChunks)
-                if (c < now && fits (c, 0.85 * kRvcShare))
+                if (c < now && fits (c, 0.85 * kShare))
                 {
                     next = c;
                     break;
@@ -455,7 +459,7 @@ juce::Result LiveNatural::openRvc (const Wish& w, const std::function<bool()>& s
             allowance = noLessThan (kRvcAllowances, needed);
     }
     else if (allowance <= 0.0)
-        allowance = kRvcUsually;
+        allowance = usualAllowance (w.nets.card);
     moments->reset();
     chunk = moments->getSize().chunk;
     out = std::move (moments);

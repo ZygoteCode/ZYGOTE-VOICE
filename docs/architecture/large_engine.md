@@ -74,16 +74,7 @@ ONNX Runtime 1.24.4 (MIT) viaggia accanto al plug-in e si apre solo quando serve
 
 ## 5. Voci di RVC e Applio
 
-Terza scelta della pagina FILE. Si aggiunge il `.pth` piccolo (55 MB) di RVC v2 a 32, 40 o 48 kHz e, se c'è, il suo `.index`; prima una sola domanda, se quella voce si può usare. Codice: `Source/Large/Rvc.*`, `ML/zvista/rvc.py`.
-
-- Il grafo è **scritto da noi** dalla struttura pubblicata e non contiene un solo numero di nessuna voce: anche i pesi più piccoli stanno fuori, perché cambiano da voce a voce. Il `.pth` si legge come numeri e basta, con lo stesso lettore dei pesi ufficiali: un file che vuole avviare un programma viene rifiutato.
-- L'indice faiss si legge direttamente (IVF con vettori interi), senza la libreria.
-- I passi sono quelli di RVC: ContentVec, RMVPE, vicini, metà strada dove non c'è nota. La fase del seno sotto il generatore corre in doppia precisione, i file lunghi si fanno a pezzi incrociati.
-- **Transpose** ne sposta l'altezza, **Accent of the Voice** è la quota dell'indice. Se il restauro è acceso, la voce sente la registrazione restaurata.
-- Servono ContentVec e RMVPE: si scaricano con il loro pulsante, oppure si indica il file. Chi ha Applio li ha già sul disco.
-- Rifiutati con una spiegazione: RVC v1, modelli senza altezza, RefineGAN e MRF.
-
-Contro Applio stesso, stesso file di 14 s, voce di prova fatta con i pesi pubblici: rete uguale entro 5·10⁻⁷, vicini uguali a faiss entro 5·10⁻⁷, stessa durata e stesso tempo, altezza a 2,7 cent, nessuna nota sbagliata, spettri a 2,3 dB (il rumore è diverso ogni volta anche in Applio). Sul solo processore 14 s in 19 s.
+Hanno un motore proprio, dal vivo e per i file, e una pagina propria: [voci di RVC e di Applio](rvc.md).
 
 ## 6. Restauro nel motore grande
 

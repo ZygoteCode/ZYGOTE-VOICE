@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0
+
+**Voices of RVC and Applio, live and for files, with every setting of Applio.** A page of their own, RVC.
+
+- Versions 1 and 2, with and without a pitch, HiFi-GAN, MRF HiFi-GAN and RefineGAN, 24, 32, 40 and 48 kHz. An index beside the .pth comes along. Files are read as numbers only.
+- **Live** (Quality: RVC) about 0.11 seconds late on an RTX 2060. *Chunk Size* at Auto finds the shortest chunk that your computer holds, 30 ms there, and remembers it. The sine under the voice, all noise and the past
+  go on from chunk to chunk, so nothing has to be searched for where two of them meet.
+- **Whole files** come out as Applio's own way through a recording makes them, step by step, up to the noise that is new every time. Three minutes take 17 seconds on an RTX 2060; without a card about as long as they last.
+- Pitch, index and Search Feature Ratio, Volume Envelope, Protect Consonants, Speaker ID, Autotune with its strength, Proposed Pitch, formants, pitch by RMVPE, FCPE, CREPE or SwiftF0; what is said by ContentVec, Spin,
+  Spin v2, Chinese, Japanese or Korean HuBERT, or one of your own. Live also chunk, crossfade, extra conversion, silence threshold and voice detection; for files Audio Cleanup (light, or DeepFilterNet3 for speech) and the
+  correction of very high notes. Both pages begin with Applio's defaults, and one button brings them back.
+- 34 presets, among them those of Applio.
+- The voice is chosen for every instance of the plug-in and saved with the session. Voices that were added with version 0.1.0 have to be added once more.
+
+**Files.** Several files or a whole folder one after the other, into the same folder or another one, as WAV, FLAC, OGG, MP3 or M4A. Each of them says in its metadata that a machine has made it.
+
+**The natural engine** has a Volume Envelope, live and for files: at 100 % the loudness of the new voice as before, at 0 % that of your performance. Input now counts for files too. What it says is what it said in 0.1.0.
+
+**Changed.** The live engine answers its host's thread at once instead of looking every half millisecond. The page SPECTROGRAM is called SPECTRUM.
+
 ## 0.1.0
 
 First version.

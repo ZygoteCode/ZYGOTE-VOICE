@@ -1,5 +1,10 @@
 # Models
 
+`large/` holds the graphs and tables of the big networks, without their numbers ([how they come into the plug-in](../docs/architecture/large_engine.md)); `large/rvc.zip` those for
+[voices of RVC and Applio](../docs/architecture/rvc.md). Only SwiftF0, 135 kB, is there as a whole.
+
+What follows is about the light engine.
+
 The networks inside the plug-in. Each `.zvn` file in this folder is embedded when the plug-in is built. **There are none yet:** the official
 training has not been run. Without the files everything builds, voices cannot be made, the original is passed through unchanged, and the plug-in says so.
 

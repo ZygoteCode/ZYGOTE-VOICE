@@ -87,6 +87,30 @@ TEST_CASE ("Bypass and a dry mix give the stereo original, late but exact", "[en
     CHECK (worst < 1.0e-6);
 }
 
+TEST_CASE ("A finished sound takes its place, whether the engine works beside it or rests", "[engine]")
+{
+    const Nets nets;
+    const auto l = singer (fs, 1.2, 140.0), finished = singer (fs, 1.2, 220.0, 9);
+    ParamSet p;
+    p.set (Param::Quality, (double) Quality::High);
+    p.set (Param::ConvertOn, 0.0);
+    p.set (Param::RestoreOn, GENERATE (0.0, 1.0));
+    p.set (Param::Mix, GENERATE (100.0, 60.0));
+    p.set (Param::OutputGain, -4.0);
+    std::array<std::array<std::vector<float>, 2>, 2> y;
+    for (const bool rests : { false, true })
+    {
+        VoiceEngine e;
+        e.setParameters (p);
+        e.prepare (fs, 1024, nets.setup);
+        e.offline.sound[0] = &finished;
+        e.offline.rests = rests;
+        y[rests ? 1 : 0] = run (e, l, l, 1024, nothing);
+    }
+    CHECK (y[0] == y[1]);
+    CHECK (std::any_of (y[0][0].begin(), y[0][0].end(), [] (float v) { return std::abs (v) > 0.01f; }));
+}
+
 TEST_CASE ("A change of quality is one short fade without a gap or a click", "[engine]")
 {
     const Nets nets;

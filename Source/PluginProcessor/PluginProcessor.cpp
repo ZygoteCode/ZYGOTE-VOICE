@@ -404,6 +404,7 @@ std::optional<voices::LiveNatural::Wish> ZygoteVoiceProcessor::wishForRvc (const
     w.nets = large->setup();
     voices::LiveNatural::Wish::Rvc r;
     r.voice = large->forEngine (v, embedder);
+    r.stamp = v.index().getLastModificationTime().toMilliseconds() + v.folder.getChildFile ("kind.txt").getLastModificationTime().toMilliseconds();
     r.ear = ear;
     const auto frames = [&p] (voice::Param q, double each) { return juce::roundToInt (p.get (q) / each); };
     const double ms = p.get (voice::Param::RvcChunk);

@@ -2,7 +2,7 @@
 
 Le decisioni del proprietario e l'ordine dei lavori sono in [PLAN.md](PLAN.md); in caso di differenza vale quello.
 
-Stato al 29 dicembre 2026. «Fatto» vuol dire scritto e coperto da un test o da una misura.
+Stato al 30 dicembre 2026. «Fatto» vuol dire scritto e coperto da un test o da una misura.
 
 | Traguardo | Contenuto | Stato |
 |---|---|---|
@@ -12,7 +12,8 @@ Stato al 29 dicembre 2026. «Fatto» vuol dire scritto e coperto da un test o da
 | Restauro | rete gemella, orecchio suo, quello che è sano resta com'è | fatto, approvato all'ascolto il 27 dicembre |
 | Restauro col testo | Whisper large v3 scrive, chi usa corregge, un orecchio che legge riascolta | fatto |
 | Dal vivo | le stesse reti a pezzi, con memoria, per clonazione e restauro; [come funziona](architecture/live_engine.md) | fatto |
-| Voci di RVC v2 e Applio | per i file, lette solo come numeri | fatto |
+| Voci di RVC e Applio | dal vivo e per i file, versioni 1 e 2, tutte le impostazioni di Applio, lette solo come numeri; [come funzionano](architecture/rvc.md) | fatto; provate con voci fatte di reti pubblicate, gli ascolti con voci vere da fare |
+| Più file insieme, FLAC, OGG, MP3, M4A | pagina FILE | fatto |
 | Reti con un pulsante | pagina, peso, licenza, impronta, prova sulla scheda | fatto; prova su schede AMD e Intel da fare |
 | Validazione | giudici indipendenti, persone e canzoni mai studiate, [risultati](validation/results.md) | fatta; ascolti di altri e prove nei DAW da fare |
 | Motore leggero | catena nostra sul processore, latenza bassissima | il codice c'è, le reti no: il plug-in non lo mostra |

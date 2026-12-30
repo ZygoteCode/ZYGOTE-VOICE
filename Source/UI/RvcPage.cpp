@@ -263,6 +263,12 @@ void RvcView::add (const juce::File& f)
     mayUse = false;
     message.clear();
     wrong = false;
+    if (juce::File::createLegalFileName (f.getFileNameWithoutExtension()) == processor.getRvcVoiceId() && processor.wantsRvc()) // the same once more: the live engine lets go of its files first
+    {
+        processor.chooseRvcVoice ({});
+        juce::Timer::callAfterDelay (700, [safe = juce::Component::SafePointer<RvcView> (this), f] { if (safe != nullptr) safe->add (f); });
+        return;
+    }
     if (! store.addVoice (f))
     {
         wrong = true;

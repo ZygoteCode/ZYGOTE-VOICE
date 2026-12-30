@@ -37,8 +37,9 @@ public:
             large::RvcVoice voice;
             large::PitchEar ear = large::PitchEar::Fcpe;
             large::RvcMoments::Size size; // chunk 0: the shortest that this computer holds
+            std::int64_t stamp = 0;       // when its files were written: a voice that was added once more is another one
             int found = 0;                // which one that was in an earlier session. Not a part of what is asked for
-            [[nodiscard]] bool operator== (const Rvc& o) const { return voice == o.voice && ear == o.ear && size == o.size; }
+            [[nodiscard]] bool operator== (const Rvc& o) const { return voice == o.voice && ear == o.ear && size == o.size && stamp == o.stamp; }
         };
         std::optional<Rvc> rvc;
         [[nodiscard]] bool operator== (const Wish& o) const;

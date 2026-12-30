@@ -22,7 +22,7 @@ In tutti e due i casi, per i file e dal vivo, restano intonazione, tecnica, inte
 | Rumore e riverbero | restano a ZYGOTE REPAIR |
 | Pesi | un pulsante li scarica dai siti ufficiali e da questa pagina, con controllo dell'impronta |
 | Computer | ogni scheda video tramite DirectML; il processore solo per i file |
-| Modelli RVC v2 e Applio | si caricano, come aggiunta |
+| Modelli RVC e Applio | dal vivo e per i file, con tutte le impostazioni di Applio e i suoi valori di partenza (30 dicembre 2026) |
 | Addestramento di una voce | dal plug-in, in un programma separato: dopo la prima versione |
 | Dati | raccolte libere, più il canto italiano di GTSinger; ognuna citata con la sua licenza ([registro](datasets/dataset_registry.md)) |
 | Consenso | una sola conferma; nessun marchio nel suono, dichiarazione nei metadati dei file ([pagina](legal/consent_and_provenance.md)) |

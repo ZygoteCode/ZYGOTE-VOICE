@@ -26,11 +26,11 @@ $dist = Join-Path $root 'dist'
 if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
 New-Item -ItemType Directory -Path $dist | Out-Null
 
-foreach ($f in 'Contents\x86_64-win\onnxruntime.dll', 'Contents\Resources\Licences\ONNX Runtime.txt') {
+foreach ($f in 'Contents\x86_64-win\onnxruntime.dll', 'Contents\Resources\Licences\ONNX Runtime.txt', 'Contents\Resources\Licences\WebRTC voice detector.txt', 'Contents\Resources\Licences\SwiftF0.txt') {
     if (-not (Test-Path (Join-Path $vst3 $f))) { throw "The bundle lacks $f (run scripts\build.ps1 again)" }
 }
 # The tables say where the networks lie: every one has to name an address, or nobody could load it.
-foreach ($n in 'walker', 'restorer', 'restorer_told', 'live', 'live_restorer', 'quick', 'quick_restorer', 'bigvgan', 'rmvpe', 'scribe_ear') {
+foreach ($n in 'walker', 'restorer', 'restorer_told', 'live', 'live_restorer', 'quick', 'quick_restorer', 'bigvgan', 'rmvpe', 'scribe_ear', 'contentvec', 'contentvec_old', 'fcpe', 'crepe', 'spin', 'spin_v2', 'hubert_zh', 'hubert_ja', 'hubert_ko') {
     $table = Join-Path $root "Models\large\$n.txt"
     if (-not (Test-Path $table)) { throw "There is no table for the network $n in Models\large" }
     if ((Get-Content $table -Raw) -notmatch "(?m)^url\thttps://") { throw "The table of $n names no address: such a build could not load it and must not be released." }
@@ -54,6 +54,7 @@ First steps
   it by its fingerprint. All of them take about 7 GB on the disk; without the one that writes down the words, 4 GB.
 - Page VOICES: press NEW VOICE, add recordings of a voice that you may use, MAKE THE VOICE. Ten seconds are enough to begin.
 - The voice becomes Target A. Speak or sing: the natural engine opens in about twenty seconds.
+- Page RVC: add a voice that was trained with RVC or Applio (.pth, and its .index), LOAD WHAT IS NEEDED (600 MB), then USE LIVE or CONVERT FILES.
 - Page RESTORE, or Restoration together with a file on the page FILE: a bad recording is said anew by its own voice. Press READ THE WORDS and correct them: that helps most.
 
 What it needs

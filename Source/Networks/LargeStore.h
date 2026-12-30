@@ -27,6 +27,7 @@ public:
         juce::String part;          // its table and its check have this name in the plug-in
         bool mayDownload = false;   // its licence is stated. Otherwise we only say where it is
         bool installed = false;
+        bool whole = false;         // and everything that lies in the same file: version 0.1 knew ContentVec without what voices of version 1 listen to
         juce::String problem;     // of the last attempt
     };
     [[nodiscard]] const std::vector<Item>& items() const noexcept { return list; }

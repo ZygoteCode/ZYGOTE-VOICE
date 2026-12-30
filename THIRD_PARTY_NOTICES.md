@@ -88,6 +88,16 @@ included in JUCE.
 Microsoft.ML.OnnxRuntime.DirectML. It is opened when the natural engine or the large one works. Its licence and the notices of its own third-party
 components are in `Contents/Resources/Licences`. DirectML itself is the one of Windows and is not distributed.
 
+## Voice detector of WebRTC
+
+`ThirdParty/webrtc_vad` holds the voice activity detector of WebRTC (The WebRTC project authors, BSD 3-Clause License) in the selection of py-webrtcvad (J. Wiseman, MIT License,
+https://github.com/wiseman/py-webrtcvad). Its licence is in `Contents/Resources/Licences`.
+
+## Code that follows that of others
+
+- `cleanLightly()` in `Source/Large/Rvc/Cleanup.cpp` follows the filter `afftdn` of FFmpeg (The FFmpeg Project, LGPL 2.1 or later, https://ffmpeg.org), used under the GPL 3 as that licence allows.
+- `cleanSpeech()` in the same file follows `libDF` of DeepFilterNet (H. Schröter, MIT or Apache License 2.0).
+
 ## Code of the same author
 
 The pitch tracker (`Source/DSP/Pitch`) is that of ZYGOTE TUNE (AGPL-3.0). The transforms, kernels and buffers in `Source/DSP/Core` and parts of the interface come
@@ -112,9 +122,19 @@ They learnt from the collections below, in part from GTSinger, whose licence is 
 - RMVPE (H. Wei et al., code under Apache License 2.0, https://github.com/Dream-High/RMVPE; the weights that are in use everywhere, MIT as their page states)
 - Whisper large v3 (OpenAI, Apache License 2.0, https://huggingface.co/openai/whisper-large-v3)
 
-Voices of RVC v2 and Applio run in a graph that was written from the published structure of RVC (RVC-Project, MIT License,
-https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI) and contains no number of any voice. They hear through ContentVec (K. Qian et al., code under
-the MIT License, https://github.com/auspicious3000/contentvec), whose weights are loaded from the page that distributes them, MIT as it states. Indexes of faiss are read without the library.
+**For voices of RVC and Applio, loaded from their own pages when somebody asks for them:**
+
+- ContentVec (K. Qian et al., code under the MIT License, https://github.com/auspicious3000/contentvec; the weights from the page that distributes them, MIT as it states)
+- FCPE (Y. Luo et al., code under the MIT License, https://github.com/CNChTu/FCPE; weights CC BY-NC-SA 4.0, https://huggingface.co/ChiTu/FCPE: they ask that the authors are named and that use is not commercial)
+- CREPE (J. W. Kim et al., MIT License) in the version of torchcrepe (M. Morrison, MIT License, https://github.com/maxrmorrison/torchcrepe)
+- Spin (from the page of Applio, MIT as it states) and Spin v2 (dr87, MIT License, https://huggingface.co/dr87/spinv2_rvc)
+- Chinese HuBERT (TencentGameMate, MIT License), Japanese HuBERT (rinna, Apache License 2.0), Korean HuBERT (team-lucid, Apache License 2.0)
+- DeepFilterNet3 (H. Schröter et al., MIT or Apache License 2.0, https://github.com/Rikorose/DeepFilterNet)
+
+SwiftF0 (L. Nieradzik, MIT License, https://github.com/lars76/swift-f0) is so small that it is a part of the plug-in, numbers and all; its licence is in `Contents/Resources/Licences`.
+
+Such voices run in graphs that were written from the published structure of RVC (RVC-Project, MIT License, https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI) and of Applio
+(IAHispano, MIT License, https://github.com/IAHispano/Applio), whose settings and way through a recording they follow. The graphs contain no number of any voice. Indexes of faiss are read without the library.
 
 The Listener learns from the answers of HuBERT base (W.-N. Hsu et al., Meta AI, Apache License 2.0,
 https://huggingface.co/facebook/hubert-base-ls960); neither the model nor any part of it is in the plug-in.

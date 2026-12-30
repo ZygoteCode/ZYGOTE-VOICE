@@ -228,7 +228,11 @@ void LargeStore::look()
         return large::LargeNets (where).has (r.name.c_str()) && (places().trusting || ((std::uint64_t) home.getChildFile (juce::String (r.name) + ".weights").getSize() == r.size && isFromThatFile (r, home)));
     };
     for (auto& i : list)
-        i.installed = i.recipe.name == large::kSpeechCleaner ? large::hasSpeechCleaner (nets) : there (i.recipe, homeOf (folder(), i)) && std::all_of (i.more.begin(), i.more.end(), [&there] (const large::Recipe& r) { return there (r, folder()); });
+    {
+        const bool first = i.recipe.name == large::kSpeechCleaner ? large::hasSpeechCleaner (nets) : there (i.recipe, homeOf (folder(), i));
+        i.whole = first && std::all_of (i.more.begin(), i.more.end(), [&there] (const large::Recipe& r) { return there (r, folder()); });
+        i.installed = i.part == kEar ? first : i.whole;
+    }
     std::vector<Voice> found_;
     for (const auto& f : folder().getChildFile ("RVC").findChildFiles (juce::File::findDirectories, false))
         if (const auto info = juce::JSON::parse (f.getChildFile ("voice.json")); info["confirmed"].operator bool())
@@ -312,7 +316,7 @@ std::vector<int> LargeStore::lacking (const std::optional<Voice>& v, int embedde
         out.push_back (-1);
     const auto want = [&] (const juce::String& part) {
         for (std::size_t i = 0; i < list.size(); ++i)
-            if (list[i].part == part && ! list[i].installed)
+            if (list[i].part == part && ! (list[i].installed && (list[i].whole || ! v || v->kind.version != 1)))
                 return out.push_back ((int) i);
     };
     if (who != Custom)
@@ -393,7 +397,7 @@ std::vector<int> LargeStore::missing (Engine e) const
 }
 bool LargeStore::downloadAll (std::vector<int> all)
 {
-    all.erase (std::remove_if (all.begin(), all.end(), [this] (int i) { return i < 0 || i >= (int) list.size() || list[(std::size_t) i].installed || ! list[(std::size_t) i].mayDownload; }), all.end());
+    all.erase (std::remove_if (all.begin(), all.end(), [this] (int i) { return i < 0 || i >= (int) list.size() || list[(std::size_t) i].whole || ! list[(std::size_t) i].mayDownload; }), all.end());
     if (all.empty() || isThreadRunning())
         return false;
     const int first = all.front();

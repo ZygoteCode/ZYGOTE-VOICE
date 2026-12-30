@@ -937,7 +937,7 @@ TEST_CASE ("A voice of RVC, live and for files", "[processor][file][rvc]")
         REQUIRE (p.wantsRvc());
         REQUIRE (p.getNaturalState().what == Live::Working);
         const int late = p.getLatencySamples();
-        CHECK (late < (int) ((0.11 + 0.001 * std::max (30.0, chunk)) * fs)); // the chunk, half a tenth ahead, and the time for the work
+        CHECK (late < (int) ((0.94 + 0.001 * (chunk < 20.0 ? 1000.0 : chunk)) * fs)); // the chunk (a second at first, on a processor), half a tenth ahead, and the time for the work
         const auto x = test::bursts (fs, 8.0, false);
         auto padded = x;
         padded.resize (x.size() + (std::size_t) late, 0.0f);
@@ -976,7 +976,7 @@ TEST_CASE ("A voice of RVC, live and for files", "[processor][file][rvc]")
         REQUIRE (p.getNaturalState().what == Live::Working);
         const int chunk = p.getNaturalState().chunk;
         CHECK (chunk >= 2);
-        CHECK (chunk <= 30);
+        CHECK (chunk <= 30); // much shorter than what is tried first
         auto some = stereo (std::vector<float> (4800, 0.0f));
         play (p, some, 480);
         p.tick(); // now the host hears of it
@@ -993,6 +993,12 @@ TEST_CASE ("A voice of RVC, live and for files", "[processor][file][rvc]")
         voice::VoiceEngine::Telemetry t;
         REQUIRE (q.readTelemetry (t));
         CHECK (std::abs (t.frame.sourceF0 - 220.0) < 8.0);
+        // A voice that is added once more, or gets another index, is opened again.
+        const auto before = q.getNaturalState().what;
+        CHECK (before == Live::Working);
+        REQUIRE (folder.getChildFile ("RVC/Echo/kind.txt").setLastModificationTime (juce::Time::getCurrentTime() + juce::RelativeTime::minutes (5)));
+        q.tick();
+        CHECK (q.getNaturalState().what == Live::Opening);
         // Another size of the host's blocks opens it again with another latency.
         q.prepareToPlay (fs, 2048);
         CHECK (q.getLatencySamples() > late);
@@ -1023,6 +1029,13 @@ TEST_CASE ("A voice of RVC, live and for files", "[processor][file][rvc]")
         Store& s = p.getLargeStore();
         s.removeVoice ("nobody");
         CHECK (s.voices().size() == 1);
+        // What version 0.1 has laid down of ContentVec is enough for voices of version 2.
+        REQUIRE (folder.getChildFile ("contentvec_old.weights").deleteFile());
+        const Store again;
+        auto v = again.voices().front();
+        CHECK (again.lacking (v, Store::Auto, large::PitchEar::Swift, false).empty());
+        v.kind.version = 1;
+        CHECK (again.lacking (v, Store::Auto, large::PitchEar::Swift, false) == std::vector<int> { 5 });
     }
     SECTION ("whole files, in every format")
     {
