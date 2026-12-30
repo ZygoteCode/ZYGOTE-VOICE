@@ -80,7 +80,8 @@ Drop the small .pth that a training leaves behind on the page RVC; an .index bes
 **Files** go the way that Applio goes, step by step: with the same noise given to both, the results differ by what a resampler rounds.
 
 **Live** nothing begins anew with a chunk: the tone under the voice, the noise and the past go on, so two chunks fit together without a search for the place where they do. That is why they can be short. On an RTX 2060
-a chunk is 30 ms and costs 14 ms of work; with the 50 ms that are heard ahead your DAW is told **112 to 118 ms**, and in our tests nothing came late. *Crossfade Overlap* at 20 ms makes it 30 ms less, a little rougher.
+a chunk is 30 ms and costs 14 ms of work; with the 50 ms that are heard ahead your DAW is told **112 to 118 ms**, and in our tests nothing came late. RMVPE or a very large index make it about 130; *Crossfade Overlap* at
+20 ms makes it about 20 less, a little rougher.
 [How in detail](docs/architecture/rvc.md).
 
 Voices are trained with RVC or Applio, not here. The voices of this plug-in's own engine need no training at all.

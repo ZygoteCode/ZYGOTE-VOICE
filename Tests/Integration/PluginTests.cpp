@@ -1157,6 +1157,12 @@ TEST_CASE ("Live, in real time, with the real networks", "[.card]")
         juce::Thread::sleep (50);
     }
     const double opening = std::chrono::duration<double> (Clock::now() - opened).count();
+    {
+        juce::AudioBuffer<float> nothing (2, kBlock); // the engine that is at work now says how late it is, and the host hears of it
+        nothing.clear();
+        juce::MidiBuffer none;
+        p.processBlock (nothing, none);
+    }
     p.tick();
     INFO (p.getNaturalState().problem);
     REQUIRE (p.getNaturalState().what == Natural::Working);
@@ -1265,21 +1271,25 @@ TEST_CASE ("The networks are loaded, laid down and tried, the way everybody does
                 CHECK (s.items()[(std::size_t) i].problem.isEmpty());
                 CHECK (s.items()[(std::size_t) i].installed);
             }
-    if (env ("ZYGOTE_ONLY").isEmpty() && ! s.missing (Store::Natural).empty())
+    const auto engine = env ("ZYGOTE_ENGINE").isEmpty() ? Store::Natural : (Store::Engine) env ("ZYGOTE_ENGINE").getIntValue(); // 2: voices of RVC
+    if (env ("ZYGOTE_ONLY").isEmpty() && ! s.missing (engine).empty())
     {
-        REQUIRE (s.downloadAll (Store::Natural));
+        REQUIRE (s.downloadAll (engine));
         wait();
     }
     for (const auto& i : s.items())
     {
         INFO (i.title << ": " << i.problem);
         CHECK (i.problem.isEmpty());
-        CHECK ((i.installed || i.role[(std::size_t) Store::Natural] == 0 || env ("ZYGOTE_ONLY").isNotEmpty()));
+        const int role = i.role[(std::size_t) engine];
+        CHECK ((i.installed || role == 0 || role == 3 || env ("ZYGOTE_ONLY").isNotEmpty()));
     }
     if (env ("ZYGOTE_ONLY").isNotEmpty())
         return;
-    s.setEngine (Store::Natural);
+    s.setEngine (engine);
     CHECK (s.ready());
+    if (engine != Store::Natural)
+        return;
     CHECK (s.canWrite());
     CHECK (s.canWorkLive (false));
     CHECK (s.canWorkLive (true));

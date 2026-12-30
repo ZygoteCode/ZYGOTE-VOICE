@@ -76,10 +76,15 @@ Nel plug-in, al passo dell'orologio, su una RTX 2060:
 
 | | pezzi | ritardo detto all'host | lavoro | buchi |
 |---|---|---|---|---|
-| Versione 2, 48 kHz, FCPE, blocchi da 256 | 30 ms | 112 ms | circa metà del tempo | nessuno |
-| Versione 2, 48 kHz, RMVPE | 40 ms | 116 ms | 52 % | nessuno |
-| Versione 1, 48 kHz, SwiftF0 | 30 ms | 116 ms | circa metà | nessuno |
-| RefineGAN, 32 kHz, blocchi da 1024 | 30 ms | 130 ms | circa metà | nessuno |
+| Versione 2, 48 kHz, FCPE | 30 ms | **112 ms** | circa metà del tempo | nessuno |
+| lo stesso con blocchi da 512 | 30 ms | 118 ms | circa metà | nessuno |
+| RefineGAN, 32 kHz, FCPE | 30 ms | 112 ms | circa metà | nessuno |
+| con un indice di 58.000 suoni al 40 % | 40 ms | 128 ms | 54 % | nessuno |
+| Versione 1, 48 kHz, SwiftF0 | 40 ms | 128 ms | circa metà | nessuno |
+| Versione 2, 48 kHz, RMVPE | 40 ms | 134 ms | 55 % | nessuno |
+| FCPE, Crossfade Overlap a 20 ms | 40 ms | 98 ms | circa metà | nessuno |
+
+Blocchi dell'host da 256 campioni a 44,1 kHz, se non è scritto altro. Sul solo processore i pezzi durano più di un secondo e tutto arriva tre o quattro secondi dopo: là conviene la pagina FILE.
 
 Un pezzo di 30 ms costa 14 ms: orecchio 6,6, nota 1,8, parole 2,6, suono 3,5. Un indice da 58.000 suoni ne aggiunge 6: si guardano solo le liste vicine, e i vicini trovati sono gli stessi che guardando tutto.
 
