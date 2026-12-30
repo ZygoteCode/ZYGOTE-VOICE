@@ -912,7 +912,7 @@ NetworksView::NetworksView (ZygoteVoiceProcessor& p)
     addAndMakeVisible (text);
     const auto& n = p.getNetworks();
     juce::String t;
-    t << "The natural engine, and voices of RVC and Applio, live and for files. Everything runs on this computer and nothing is sent anywhere. A network is loaded with a button on the FILE page or the RVC page, checked by its fingerprint, and tried before it is used.\n\n";
+    t << "The natural engine, and voices of RVC and Applio, live and for files. Everything runs on this computer and nothing is sent anywhere. A network is loaded with a button on the FILE page or the RVC page, checked by its fingerprint, and tried before it is used. They lie in " << networks::LargeStore::folder().getFullPathName() << "\n\n";
     for (const auto& i : p.getLargeStore().items())
         t << i.title << (i.installed ? "   installed\n   " : "   not installed\n   ") << i.purpose << "\n   " << juce::String (i.recipe.licence) << "\n\n";
     if (n.ready())

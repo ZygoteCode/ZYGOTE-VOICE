@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+**Everything in one place, if you like.** Where a folder `Networks` lies beside `ZYGOTE VOICE.vst3`, the plug-in loads its networks from there and keeps them there, with its settings and your voices of RVC. Copy the folder that
+holds both to another computer, and it works there without loading anything. An empty folder is enough to begin with. Without one all is as before, in your documents. If nobody may write to it, the networks are used from there and
+the rest stays in your documents. The page NETWORKS says where they lie.
+
 ## 0.2.0
 
 **Voices of RVC and Applio, live and for files, with every setting of Applio.** A page of their own, RVC.

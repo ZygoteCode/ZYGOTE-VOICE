@@ -44,7 +44,7 @@ Who performs and who lends the voice is written [here](docs/audio/README.md).
 
 ## Install
 
-1. Download `ZYGOTE-VOICE-v0.2.0-windows-x64-VST3.zip` from the [releases](https://github.com/ZygoteCode/ZYGOTE-VOICE/releases), and copy the folder `ZYGOTE VOICE.vst3` to `C:\Program Files\Common Files\VST3\`.
+1. Download `ZYGOTE-VOICE-v0.2.1-windows-x64-VST3.zip` from the [releases](https://github.com/ZygoteCode/ZYGOTE-VOICE/releases), and copy the folder `ZYGOTE VOICE.vst3` to `C:\Program Files\Common Files\VST3\`.
 2. Rescan plug-ins in your DAW and open it on a track.
 3. Page **FILE**, button **LOAD EVERYTHING**: the plug-in shows what is loaded, from where, how large it is and under which licence. After your yes it loads the networks, checks each one by its fingerprint and
    tries it on your graphics card.
@@ -52,6 +52,9 @@ Who performs and who lends the voice is written [here](docs/audio/README.md).
 Then page **VOICES**, **NEW VOICE**, add a recording, **MAKE THE VOICE**, and speak or sing.
 
 Only voices of RVC or Applio? Then step 3 is the page **RVC**: **ADD VOICE**, **LOAD WHAT IS NEEDED** (600 MB), **USE LIVE**.
+
+Everything in one place, or a computer without the internet? Put `ZYGOTE VOICE.vst3` into a folder of its own below `VST3`, and a folder `Networks` beside it. The plug-in then keeps its networks, its settings and your
+voices of RVC there instead of in your documents, and the whole folder can be copied to another computer.
 
 ![The voices](docs/images/voices.png)
 

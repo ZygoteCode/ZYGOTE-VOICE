@@ -48,6 +48,8 @@ VST3 installation (Windows 10/11 x64)
    category Fx | Pitch Shift. Layouts: stereo -> stereo, mono -> stereo, mono -> mono.
 
    onnxruntime.dll inside the bundle has to stay where it is: the engine for files needs it.
+   Everything in one place: put the bundle into a folder of its own, and a folder "Networks" beside it. The
+   plug-in then keeps its networks, settings and voices of RVC there instead of in your documents.
 
 First steps
 - Page FILE: load the networks with their buttons, one after the other. The plug-in shows what is loaded, from where, how large it is and under which licence, and checks

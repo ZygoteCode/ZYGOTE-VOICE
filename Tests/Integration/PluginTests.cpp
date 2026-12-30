@@ -262,6 +262,24 @@ TEST_CASE ("A newer version puts its graphs beside the numbers that are already 
     }
 }
 
+TEST_CASE ("Everything in one place: a folder of networks beside the plug-in", "[large]")
+{
+    using Store = networks::LargeStore;
+    const auto place = scratch().getChildFile ("One place");
+    const auto binary = place.getChildFile ("ZYGOTE VOICE.vst3/Contents/x86_64-win/ZYGOTE VOICE.vst3"), beside = place.getChildFile ("Networks");
+    REQUIRE (binary.create().wasOk());
+    CHECK (Store::besides (binary) == juce::File()); // nobody has asked for it
+    REQUIRE (beside.createDirectory().wasOk());
+    CHECK (Store::besides (binary) == beside); // empty: an invitation
+    REQUIRE (beside.getChildFile ("somebody else.txt").replaceWithText ("not ours"));
+    CHECK (Store::besides (binary) == juce::File());
+    REQUIRE (beside.getChildFile ("rmvpe.txt").replaceWithText ("a table"));
+    CHECK (Store::besides (binary) == beside);
+    CHECK (Store::besides (place.getChildFile ("tool/a/b/tool.exe")) == juce::File()); // no bundle
+    // The tests have a folder of their own, and everything of it lies there.
+    CHECK (Store::folder() == Store::home());
+}
+
 TEST_CASE ("Damaged voice files are refused without a crash", "[voices]")
 {
     const auto v = makeVoice ("To be damaged", 190.0, 4);

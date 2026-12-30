@@ -82,9 +82,38 @@ large::Recipe speechCleaner()
 constexpr const char* kSpeechGraphs[] = { "enc.onnx", "erb_dec.onnx", "df_dec.onnx" };
 } // namespace
 
+namespace
+{
+juce::File inDocuments() { return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("ZYGOTE VOICE").getChildFile ("Networks"); }
+} // namespace
+
+juce::File LargeStore::besides (const juce::File& executable)
+{
+    const auto bundle = executable.getParentDirectory().getParentDirectory().getParentDirectory(); // ZYGOTE VOICE.vst3/Contents/x86_64-win/ZYGOTE VOICE.vst3
+    const auto f = bundle.getSiblingFile ("Networks");
+    if (! bundle.hasFileExtension ("vst3") || ! f.isDirectory())
+        return {};
+    bool ours = f.getNumberOfChildFiles (juce::File::findFilesAndDirectories) == 0 || f.getChildFile (kSwift).existsAsFile();
+    for (int i = 0; i < ZygoteVoiceLarge::namedResourceListSize && ! ours; ++i)
+        if (const juce::String name = ZygoteVoiceLarge::getNamedResourceOriginalFilename (ZygoteVoiceLarge::namedResourceList[i]); name.endsWith (".txt"))
+            ours = f.getChildFile (name).existsAsFile();
+    return ours ? f : juce::File();
+}
+
 juce::File LargeStore::folder()
 {
-    return places().folder != juce::File() ? places().folder : juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("ZYGOTE VOICE").getChildFile ("Networks");
+    if (places().folder != juce::File())
+        return places().folder;
+    static const auto beside = besides (juce::File::getSpecialLocation (juce::File::currentExecutableFile));
+    return beside != juce::File() ? beside : inDocuments();
+}
+
+juce::File LargeStore::home()
+{
+    if (places().folder != juce::File())
+        return places().folder;
+    static const bool writable = ! folder().isDirectory() || folder().hasWriteAccess();
+    return writable ? folder() : inDocuments();
 }
 juce::File LargeStore::library() { return places().library != juce::File() ? places().library : juce::File::getSpecialLocation (juce::File::currentExecutableFile).getSiblingFile ("onnxruntime.dll"); }
 void LargeStore::setPlaces (const juce::File& f, const juce::File& l, bool trusting) { places() = { f, l, trusting }; }
@@ -154,7 +183,7 @@ LargeStore::LargeStore() : Thread ("ZYGOTE VOICE networks")
     o.applicationName = "settings";
     o.filenameSuffix = ".xml";
     o.millisecondsBeforeSaving = 500;
-    settings = std::make_unique<juce::PropertiesFile> (folder().getChildFile ("settings.xml"), o);
+    settings = std::make_unique<juce::PropertiesFile> (home().getChildFile ("settings.xml"), o);
     found = large::Runtime::cards();
     look();
 }
@@ -205,13 +234,13 @@ void LargeStore::renewGraphs()
         for (const auto& m : i.more)
             renew (m, folder(), m.name);
     }
-    if (const auto own = folder().getChildFile (homeOfEmbedder (Custom)); own.getChildFile (juce::String (kEar) + ".weights").existsAsFile())
+    if (const auto own = home().getChildFile (homeOfEmbedder (Custom)); own.getChildFile (juce::String (kEar) + ".weights").existsAsFile())
         for (const auto& f : { juce::String (kEar) + ".onnx", juce::String (kEar) + ".live.card.onnx" })
             put (own.getChildFile (f), resource (f));
     if (folder().isDirectory())
         put (folder().getChildFile (kSwift), resource (kSwift));
     if (closely && ! places().trusting)
-        for (const auto& f : folder().getChildFile ("RVC").findChildFiles (juce::File::findDirectories, false))
+        for (const auto& f : home().getChildFile ("RVC").findChildFiles (juce::File::findDirectories, false))
             if (const auto kind = large::RvcKind::read (f.getChildFile ("kind.txt").loadFileAsString().toStdString()))
                 good = large::renewRvcGraphs (*kind, pathOf (f), rvcPart) && good;
     if (closely && good && folder().isDirectory())
@@ -222,10 +251,17 @@ void LargeStore::look()
 {
     renewGraphs();
     const large::LargeNets nets (setup());
-    const auto there = [] (const large::Recipe& r, const juce::File& home) {
+    // Where nobody may write, the graphs of an older version stay beside the right numbers: these networks are not ours then.
+    const bool fixed = folder().isDirectory() && ! folder().hasWriteAccess();
+    const auto graphsFit = [fixed] (const juce::String& name, const juce::File& home) {
+        auto files = graphsBeside (name);
+        files.add (name + ".onnx");
+        return ! fixed || std::all_of (files.begin(), files.end(), [&home] (const juce::String& f) { return (std::size_t) home.getChildFile (f).getSize() == resource (f).getSize(); });
+    };
+    const auto there = [&graphsFit] (const large::Recipe& r, const juce::File& home) {
         auto where = large::LargeNets::Setup {};
         where.folder = pathOf (home);
-        return large::LargeNets (where).has (r.name.c_str()) && (places().trusting || ((std::uint64_t) home.getChildFile (juce::String (r.name) + ".weights").getSize() == r.size && isFromThatFile (r, home)));
+        return large::LargeNets (where).has (r.name.c_str()) && (places().trusting || ((std::uint64_t) home.getChildFile (juce::String (r.name) + ".weights").getSize() == r.size && isFromThatFile (r, home) && graphsFit (r.name, home)));
     };
     for (auto& i : list)
     {
@@ -234,7 +270,7 @@ void LargeStore::look()
         i.installed = i.part == kEar ? first : i.whole;
     }
     std::vector<Voice> found_;
-    for (const auto& f : folder().getChildFile ("RVC").findChildFiles (juce::File::findDirectories, false))
+    for (const auto& f : home().getChildFile ("RVC").findChildFiles (juce::File::findDirectories, false))
         if (const auto info = juce::JSON::parse (f.getChildFile ("voice.json")); info["confirmed"].operator bool())
         {
             Voice v { f.getFileName(), info["name"].toString(), f, {}, false };
@@ -302,11 +338,13 @@ LargeStore::Embedder LargeStore::embedderOf (const Voice& v, int chosen)
 
 large::RvcVoice LargeStore::forEngine (const Voice& v, int embedder) const
 {
-    const auto home = homeOfEmbedder (embedderOf (v, embedder));
-    return { v.kind, pathOf (v.folder), v.index().existsAsFile() ? pathOf (v.index()) : std::filesystem::path(), pathOf (home.isEmpty() ? folder() : folder().getChildFile (home)) };
+    const auto who = embedderOf (v, embedder);
+    const auto all = who == Custom ? home() : folder();
+    const auto its = homeOfEmbedder (who);
+    return { v.kind, pathOf (v.folder), v.index().existsAsFile() ? pathOf (v.index()) : std::filesystem::path(), pathOf (its.isEmpty() ? all : all.getChildFile (its)) };
 }
 
-bool LargeStore::hasCustomEmbedder() const { return folder().getChildFile (homeOfEmbedder (Custom)).getChildFile (juce::String (kEar) + ".weights").existsAsFile(); }
+bool LargeStore::hasCustomEmbedder() const { return home().getChildFile (homeOfEmbedder (Custom)).getChildFile (juce::String (kEar) + ".weights").existsAsFile(); }
 
 std::vector<int> LargeStore::lacking (const std::optional<Voice>& v, int embedder, large::PitchEar ear, bool cleansSpeech) const
 {
@@ -471,7 +509,7 @@ juce::Result LargeStore::workVoice()
     if (! kind)
         return juce::Result::fail (error);
     const auto name = given.getFileNameWithoutExtension();
-    const auto home = folder().getChildFile ("RVC").getChildFile (juce::File::createLegalFileName (name));
+    const auto home = LargeStore::home().getChildFile ("RVC").getChildFile (juce::File::createLegalFileName (name));
     if (const auto r = home.createDirectory(); r.failed())
         return r;
     const auto need = (juce::int64) large::sizeOfRvcVoice (*kind, rvcPart) + (100 << 20);
@@ -511,7 +549,7 @@ juce::Result LargeStore::workVoice()
 /** Nobody knows the fingerprint of what somebody has trained himself: it is taken if all numbers of such a network are in it and it answers in numbers. Its tensors may have any of the names that the official ones have. */
 juce::Result LargeStore::workEmbedder()
 {
-    const auto home = folder().getChildFile (homeOfEmbedder (Custom));
+    const auto home = LargeStore::home().getChildFile (homeOfEmbedder (Custom));
     if (const auto r = home.createDirectory(); r.failed())
         return r;
     const auto weights = home.getChildFile (juce::String (kEar) + ".weights"), graph = home.getChildFile (juce::String (kEar) + ".onnx");

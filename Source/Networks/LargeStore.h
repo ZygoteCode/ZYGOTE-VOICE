@@ -140,7 +140,12 @@ public:
     void setOption (const char* key, const juce::String& value) { settings->setValue (key, value); }
 
     [[nodiscard]] large::LargeNets::Setup setup() const;
+    /** The networks: in the folder "Networks" beside the plug-in, where somebody keeps everything in one place, otherwise in the documents of the user. */
     [[nodiscard]] static juce::File folder();
+    /** The settings, the voices of RVC and an embedder of the user's own: with the networks, or in his documents where that folder cannot be written to. */
+    [[nodiscard]] static juce::File home();
+    /** The folder "Networks" beside the bundle that this file is the binary of; none: there is none, or it is somebody else's. An empty one is taken as an invitation. */
+    [[nodiscard]] static juce::File besides (const juce::File& executable);
     [[nodiscard]] static juce::File library();
     /** What lies in the folder under this name comes from the very file that this build knows, and its numbers lie where this build looks for them. The networks of an older version have the same names and the same
         size, and are none of ours any more. */

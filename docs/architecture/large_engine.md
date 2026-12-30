@@ -64,6 +64,9 @@ Il plug-in non contiene pesi altrui e non esegue codice scaricato.
 | RMVPE | `rmvpe.pt`, pagina indicata nel [registro](../datasets/pretrained_registry.md) | 181,2 MB | MIT, secondo la pagina che lo distribuisce | necessario, si scarica |
 | HuBERT base | `pytorch_model.bin`, facebook/hubert-base-ls960 | 377,6 MB | Apache-2.0 | non proposto, perché oggi non serve |
 
+**Dove stanno.** In `Documenti\ZYGOTE VOICE\Networks`, oppure in una cartella `Networks` accanto a `ZYGOTE VOICE.vst3`, se c'è ed è vuota o nostra: allora reti, impostazioni e voci di RVC stanno tutte lì (`LargeStore::besides`, `folder`, `home`). Se lì
+non si può scrivere, le reti si usano da lì e il resto resta nei documenti; se i grafi sono di un'altra versione, quelle reti non contano come installate.
+
 ## 4. Calcolo
 
 ONNX Runtime 1.24.4 (MIT) viaggia accanto al plug-in e si apre solo quando serve. DirectML è quello di Windows: qualunque scheda con DirectX 12, altrimenti il processore.
