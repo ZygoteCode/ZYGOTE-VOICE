@@ -5,6 +5,570 @@
   {
    "schema": "zygote-voice-preset",
    "schemaVersion": 1,
+   "name": "Applio's Defaults",
+   "category": "RVC Files",
+   "description": "What both pages of Applio begin with.",
+   "intendedSource": "Any recording, and the live voice.",
+   "expectedBehavior": "Sets the defaults.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {}
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Good For Anything",
+   "category": "RVC Files",
+   "description": "Applio's preset of this name: mostly your own loudness, and consonants that do not tear.",
+   "intendedSource": "Any recording, voices with an index.",
+   "expectedBehavior": "Sets Volume Envelope 30, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileEnvelope": 30,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Music",
+   "category": "RVC Files",
+   "description": "Applio's preset of this name: three quarters of your own loudness.",
+   "intendedSource": "Songs.",
+   "expectedBehavior": "Sets Volume Envelope 25, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileEnvelope": 25,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Low Voice For A High One",
+   "category": "RVC Files",
+   "description": "An octave up, and half of your loudness.",
+   "intendedSource": "A low singer, a high voice.",
+   "expectedBehavior": "Sets Pitch 12, Volume Envelope 50, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFilePitch": 12,
+    "rvcFileEnvelope": 50,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "High Voice For A Low One",
+   "category": "RVC Files",
+   "description": "An octave down, and half of your loudness.",
+   "intendedSource": "A high singer, a low voice.",
+   "expectedBehavior": "Sets Pitch -12, Volume Envelope 50, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFilePitch": -12,
+    "rvcFileEnvelope": 50,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Finds A Low Voice",
+   "category": "RVC Files",
+   "description": "Looks for the way from your usual pitch to that of the voice by itself, in whole semitones.",
+   "intendedSource": "Speech for a voice around 155 Hz.",
+   "expectedBehavior": "Sets Proposed Pitch on, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileProposed": true,
+    "rvcFileProposedHz": 155,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Finds A High Voice",
+   "category": "RVC Files",
+   "description": "The same for higher voices.",
+   "intendedSource": "Speech for a voice around 255 Hz.",
+   "expectedBehavior": "Sets Proposed Pitch on, Proposed Pitch Threshold 255, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileProposed": true,
+    "rvcFileProposedHz": 255,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Tuned Lead",
+   "category": "RVC Files",
+   "description": "Goes six tenths of the way to the nearest note.",
+   "intendedSource": "Sung takes that are nearly right.",
+   "expectedBehavior": "Sets Autotune on, Autotune Strength 60, Volume Envelope 40, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileAutotune": true,
+    "rvcFileAutotuneAmount": 60,
+    "rvcFileEnvelope": 40,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Hard Tune",
+   "category": "RVC Files",
+   "description": "All of the way to the nearest note.",
+   "intendedSource": "Hooks and effects.",
+   "expectedBehavior": "Sets Autotune on, Volume Envelope 60, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileAutotune": true,
+    "rvcFileAutotuneAmount": 100,
+    "rvcFileEnvelope": 60,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Larger Body",
+   "category": "RVC Files",
+   "description": "Moves the resonances of the recording down before the voice says it.",
+   "intendedSource": "From female to male.",
+   "expectedBehavior": "Sets Formant Shifting on, Formant Timbre 0.8, Pitch -7, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileFormant": true,
+    "rvcFileTimbre": 0.8,
+    "rvcFilePitch": -7,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Smaller Body",
+   "category": "RVC Files",
+   "description": "Moves the resonances of the recording up before the voice says it.",
+   "intendedSource": "From male to female.",
+   "expectedBehavior": "Sets Formant Shifting on, Formant Timbre 1.2, Pitch 7, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileFormant": true,
+    "rvcFileTimbre": 1.2,
+    "rvcFilePitch": 7,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Noisy Speech",
+   "category": "RVC Files",
+   "description": "Cleaned by a network that knows speech, then converted.",
+   "intendedSource": "Speech with a noisy room behind it.",
+   "expectedBehavior": "Sets Audio Cleanup Speech, Noise Reduction Limit 18, Volume Envelope 60, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileCleanup": "Speech",
+    "rvcFileCleanupDb": 18,
+    "rvcFileEnvelope": 60,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Hiss Behind A Song",
+   "category": "RVC Files",
+   "description": "Takes a little of the noise away, evenly, and leaves held notes alone.",
+   "intendedSource": "Songs with steady noise.",
+   "expectedBehavior": "Sets Audio Cleanup Light, Noise Reduction Limit 10, Volume Envelope 30, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileCleanup": "Light",
+    "rvcFileCleanupDb": 10,
+    "rvcFileEnvelope": 30,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Highest Notes",
+   "category": "RVC Files",
+   "description": "Notes above 1040 Hz come out as high as they were sung.",
+   "intendedSource": "Sopranos, whistle notes.",
+   "expectedBehavior": "Sets High Notes True Pitch, Volume Envelope 40, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileHigh": "True Pitch",
+    "rvcFileEnvelope": 40,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Highest Notes, Folded",
+   "category": "RVC Files",
+   "description": "Such notes come an octave lower instead of breaking.",
+   "intendedSource": "The same for voices that have never learnt them.",
+   "expectedBehavior": "Sets High Notes Fold, Volume Envelope 40, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileHigh": "Fold",
+    "rvcFileEnvelope": 40,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Your Loudness",
+   "category": "RVC Files",
+   "description": "Exactly as loud as the original at every moment.",
+   "intendedSource": "Takes that already sit in a mix.",
+   "expectedBehavior": "Sets Volume Envelope 0, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileEnvelope": 0,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "All Of The Voice",
+   "category": "RVC Files",
+   "description": "All of the way to the sounds of the training: the strongest accent and colour.",
+   "intendedSource": "Voices with a good index.",
+   "expectedBehavior": "Sets Search Feature Ratio 100, Protect Consonants 0.2.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileIndex": 100,
+    "rvcFileProtect": 0.2
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Few Artefacts",
+   "category": "RVC Files",
+   "description": "Leans little on the index and leaves consonants alone.",
+   "intendedSource": "Difficult recordings, small trainings.",
+   "expectedBehavior": "Sets Search Feature Ratio 30, Protect Consonants 0.2, Volume Envelope 60.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileIndex": 30,
+    "rvcFileProtect": 0.2,
+    "rvcFileEnvelope": 60
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Clean And Dry Song",
+   "category": "RVC Files",
+   "description": "CREPE hears the pitch, which likes clean recordings.",
+   "intendedSource": "Studio vocals without effects.",
+   "expectedBehavior": "Sets Pitch Algorithm CREPE, Volume Envelope 30, Protect Consonants 0.33.",
+   "limitations": "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFileEar": "CREPE",
+    "rvcFileEnvelope": 30,
+    "rvcFileProtect": 0.33
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live Talk",
+   "category": "RVC Live",
+   "description": "As Applio does it, with a little of your own loudness.",
+   "intendedSource": "Calls, streams, games.",
+   "expectedBehavior": "Sets Volume Envelope 70.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcEnvelope": 70
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live Song",
+   "category": "RVC Live",
+   "description": "Held notes and breath pass the gate, RMVPE hears the pitch, and most of the loudness is yours.",
+   "intendedSource": "Singing.",
+   "expectedBehavior": "Sets Pitch Algorithm RMVPE, Voice Detection False, Silence Threshold -70, Volume Envelope 40.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcEar": "RMVPE",
+    "rvcVad": false,
+    "rvcSilence": -70,
+    "rvcEnvelope": 40
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "As Soon As Possible",
+   "category": "RVC Live",
+   "description": "Hears only two hundredths of a second ahead: thirty milliseconds earlier, a little rougher.",
+   "intendedSource": "Talking to people who hear you live.",
+   "expectedBehavior": "Sets Crossfade Overlap 20.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcCrossfade": 20
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "As In A File",
+   "category": "RVC Live",
+   "description": "Hears further ahead and further back: later, and nearer to what the FILE page gives.",
+   "intendedSource": "Recording with the live voice.",
+   "expectedBehavior": "Sets Crossfade Overlap 120, Extra Conversion Size 4, Pitch Algorithm RMVPE.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcCrossfade": 120,
+    "rvcExtra": 4,
+    "rvcEar": "RMVPE"
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live, An Octave Up",
+   "category": "RVC Live",
+   "description": "Twelve semitones up.",
+   "intendedSource": "A low voice that speaks as a high one.",
+   "expectedBehavior": "Sets Pitch 12.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcPitch": 12
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live, An Octave Down",
+   "category": "RVC Live",
+   "description": "Twelve semitones down.",
+   "intendedSource": "A high voice that speaks as a low one.",
+   "expectedBehavior": "Sets Pitch -12.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcPitch": -12
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live, Finds A Low Voice",
+   "category": "RVC Live",
+   "description": "Finds the way from your usual pitch to that of the voice while you speak.",
+   "intendedSource": "Voices around 155 Hz.",
+   "expectedBehavior": "Sets Proposed Pitch on.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcProposed": true,
+    "rvcProposedHz": 155
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live, Finds A High Voice",
+   "category": "RVC Live",
+   "description": "The same for higher voices.",
+   "intendedSource": "Voices around 255 Hz.",
+   "expectedBehavior": "Sets Proposed Pitch on, Proposed Pitch Threshold 255.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcProposed": true,
+    "rvcProposedHz": 255
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live Tuned",
+   "category": "RVC Live",
+   "description": "Six tenths of the way to the nearest note.",
+   "intendedSource": "Singing on a stage.",
+   "expectedBehavior": "Sets Autotune on, Autotune Strength 60, Voice Detection False, Volume Envelope 50.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcAutotune": true,
+    "rvcAutotuneAmount": 60,
+    "rvcVad": false,
+    "rvcEnvelope": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live Hard Tune",
+   "category": "RVC Live",
+   "description": "All of the way to the nearest note.",
+   "intendedSource": "The effect.",
+   "expectedBehavior": "Sets Autotune on, Voice Detection False, Volume Envelope 70.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcAutotune": true,
+    "rvcAutotuneAmount": 100,
+    "rvcVad": false,
+    "rvcEnvelope": 70
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live With Index",
+   "category": "RVC Live",
+   "description": "Half of the way to the sounds of the training: more of its accent, a little more work.",
+   "intendedSource": "Voices with an index, fast computers.",
+   "expectedBehavior": "Sets Search Feature Ratio 50.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcIndex": 50
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live, Your Loudness",
+   "category": "RVC Live",
+   "description": "As loud as you are, half a second at a time.",
+   "intendedSource": "Expressive speech.",
+   "expectedBehavior": "Sets Volume Envelope 0.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcEnvelope": 0
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live, Larger Body",
+   "category": "RVC Live",
+   "description": "Resonances down and seven semitones lower.",
+   "intendedSource": "From female to male.",
+   "expectedBehavior": "Sets Formant Shifting on, Formant Timbre 0.8, Pitch -7.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFormant": true,
+    "rvcTimbre": 0.8,
+    "rvcPitch": -7
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live, Smaller Body",
+   "category": "RVC Live",
+   "description": "Resonances up and seven semitones higher.",
+   "intendedSource": "From male to female.",
+   "expectedBehavior": "Sets Formant Shifting on, Formant Timbre 1.2, Pitch 7.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcFormant": true,
+    "rvcTimbre": 1.2,
+    "rvcPitch": 7
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
+   "name": "Live In A Noisy Room",
+   "category": "RVC Live",
+   "description": "Only what is louder than -45 dB and sounds like a voice comes through.",
+   "intendedSource": "Keyboards, fans, other people.",
+   "expectedBehavior": "Sets Silence Threshold -45, Volume Envelope 80.",
+   "limitations": "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are.",
+   "author": "ZygoteCode",
+   "version": "1.0.0",
+   "parameters": {
+    "rvcSilence": -45,
+    "rvcEnvelope": 80
+   }
+  },
+  {
+   "schema": "zygote-voice-preset",
+   "schemaVersion": 1,
    "name": "Straight Reading",
    "category": "Natural Speech",
    "description": "Goes to the usual pitch of the voice. Your accents stay, a little softer; in files half of what excitement adds to your pitch stays.",

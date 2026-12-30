@@ -80,7 +80,7 @@ void FileRenderer::run()
     result = render (job, [this] (double p) {
         progress = p;
         return ! threadShouldExit();
-    }, said.get());
+    }, said.get(), &workshop);
     spoken = said->script.words.empty() && ! said->isOf (job.input) ? nullptr : std::move (said); // also when the rest has failed: the words are known now
     if (job.text.only)
         return triggerAsyncUpdate();
@@ -100,6 +100,8 @@ void FileRenderer::handleAsyncUpdate()
     job = {};
     if (onFinished)
         onFinished (r, f);
+    if (! isThreadRunning()) // nobody has given it the next file at once
+        workshop.reset();
 }
 
 std::shared_ptr<const SpokenText> FileRenderer::takeText() { return isThreadRunning() ? nullptr : std::exchange (spoken, nullptr); }
@@ -124,7 +126,7 @@ std::unordered_map<juce::String, juce::String> FileRenderer::provenance (const O
              { juce::WavAudioFormat::riffInfoKeywords, changed ? "AI-generated; synthetic voice; voice conversion" : "AI-processed; voice restoration" } };
 }
 
-juce::Result FileRenderer::render (const Order& o, const std::function<bool (double)>& keepGoing, SpokenText* said)
+juce::Result FileRenderer::render (const Order& o, const std::function<bool (double)>& keepGoing, SpokenText* said, std::unique_ptr<large::RvcWorkshop>* shop)
 {
     SpokenText unread;
     auto& text = said != nullptr ? *said : unread;
@@ -276,6 +278,10 @@ juce::Result FileRenderer::render (const Order& o, const std::function<bool (dou
         const auto part = [&keepGoing] (double from, double to) { return [&keepGoing, from, to] (double q) { return keepGoing (from + (to - from) * q); }; };
         std::vector<float> y;
         double made = 44100.0;
+        std::unique_ptr<large::RvcWorkshop> once;
+        auto& workshop = shop != nullptr ? *shop : once;
+        if (o.rvc == nullptr || restoring || (workshop != nullptr && (workshop->where().card != o.nets.card || workshop->where().folder != o.nets.folder)))
+            workshop.reset(); // others need the room
         // What is said in it: the restoration hears better with the text in its hand.
         // If the scribe cannot work here (a card with too little memory) it does without, and says so.
         if (restoring || o.himself)
@@ -314,15 +320,18 @@ juce::Result FileRenderer::render (const Order& o, const std::function<bool (dou
                 return juce::Result::fail (error);
             const auto heard = large::resampleAsSoxr (x, rate, 16000.0);
             auto how = r.settings;
+            nets.forget();
+            if (workshop == nullptr)
+                workshop = std::make_unique<large::RvcWorkshop> (o.nets);
             // A card with little memory may hold twenty seconds at a time, or ten, where it cannot hold forty.
-            while (! large::convertWithRvc (nets, r.voice, heard, how, y, part (0.20, 0.95), error))
+            while (! workshop->convert (r.voice, heard, how, y, part (0.20, 0.95), error))
             {
+                workshop->clear();
                 if (! keepGoing (0.20))
                     return juce::Result::fail ("Stopped.");
                 if (o.nets.card < 0 || how.longest <= 12.0 || (double) heard.size() / 16000.0 <= 0.5 * how.longest)
                     return juce::Result::fail (error);
                 how.longest *= 0.5;
-                nets.forget();
             }
             made = r.voice.kind.rate();
         }
@@ -366,7 +375,7 @@ juce::Result FileRenderer::render (const Order& o, const std::function<bool (dou
                 return juce::Result::fail (error);
             large::withLoudnessOf (heard, 44100.0, y, 44100.0, p.unit (voice::Param::Envelope));
         }
-        fresh[0] = large::resample (y, made, rate);
+        fresh[0] = o.rvc != nullptr ? large::resampleQuickly (y, made, rate) : large::resample (y, made, rate);
         fresh[0].resize ((std::size_t) total, 0.0f);
         engine->offline.sound[0] = &fresh[0];
         engine->offline.rests = true;

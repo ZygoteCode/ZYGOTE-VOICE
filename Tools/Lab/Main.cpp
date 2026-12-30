@@ -1350,7 +1350,7 @@ int naturalVoice (int argc, char** argv)
         names: pitch index envelope protect ear speaker autotune strength proposed wanted formants quefrency timbre high ceiling cleanup db formula hear=<folder of another ear>
                live: chunk ahead before silence voice (0: no gate for voices)
     rvc pitch <in.wav> <rmvpe|fcpe|crepe|swiftf0> <out.f64> <folder of the big networks> <card> [high] | clean <in.wav> <out.wav> <light|speech> <dB> <folder of the big networks>
-    rvc bend <in.wav> <out.wav> <quefrency> <timbre> | gate <in.wav> <samples of a block> | index <voice.index> <rows.f32> <out.f32> <width> [all] */
+    rvc bend <in.wav> <out.wav> <quefrency> <timbre> | gate <in.wav> <samples of a block> | index <voice.index> <rows.f32> <out.f32> <width> [near | whole] */
 int rvcVoice (int argc, char** argv)
 {
     std::string error;
@@ -1371,8 +1371,9 @@ int rvcVoice (int argc, char** argv)
         std::memcpy (rows.data(), raw.data(), rows.size() * sizeof (float));
         const auto t = std::chrono::steady_clock::now();
         const int count = (int) rows.size() / width;
-        if (argc > 7)
-            index->leanAll (rows.data(), count, 1.0f);
+        if (argc > 7) // eight rows at a time, as the live engine asks
+            for (int k = 0; k < count; k += 8)
+                index->leanAll (rows.data() + (std::ptrdiff_t) k * width, std::min (8, count - k), 1.0f, argv[7][0] == 'w');
         else
             for (int k = 0; k < count; ++k)
                 index->lean (rows.data() + (std::ptrdiff_t) k * width, 1.0f);
@@ -1417,7 +1418,8 @@ int rvcVoice (int argc, char** argv)
             return fail();
         large::LargeNets nets ({ ZYGOTE_ORT_LIBRARY, argv[6], std::atoi (argv[7]), 4 });
         std::vector<double> hz;
-        if (! large::pitchOf (nets, earOf (argv[4]), large::resample (x, rate, 16000.0), argc > 8 ? (large::HighNotes) std::atoi (argv[8]) : large::HighNotes::Off, 1250.0, hz, nullptr, error))
+        const auto net = large::WholePitch::open (nets.where(), earOf (argv[4]), (double) x.size() / rate, error);
+        if (net == nullptr || ! net->hear (large::resample (x, rate, 16000.0), argc > 8 ? (large::HighNotes) std::atoi (argv[8]) : large::HighNotes::Off, 1250.0, hz, nullptr, error))
             return fail();
         std::ofstream (argv[5], std::ios::binary).write (reinterpret_cast<const char*> (hz.data()), (std::streamsize) (hz.size() * sizeof (double)));
         return 0;
@@ -1479,7 +1481,7 @@ int rvcVoice (int argc, char** argv)
         s.ceiling = number ("ceiling", s.ceiling);
         s.formula = number ("formula", 0) > 0.5;
         const auto t = std::chrono::steady_clock::now();
-        if (! large::cleanUp (nets, (large::Cleanup) (int) number ("cleanup", 0), number ("db", 12.0), x, rate, nullptr, error) || ! large::convertWithRvc (nets, voice, large::resampleAsSoxr (x, rate, 16000.0), s, y, nullptr, error))
+        if (! large::cleanUp (nets, (large::Cleanup) (int) number ("cleanup", 0), number ("db", 12.0), x, rate, nullptr, error) || ! large::convertWithRvc (nets.where(), voice, large::resampleAsSoxr (x, rate, 16000.0), s, y, nullptr, error))
             return fail();
         std::printf ("%.1f s of sound in %.1f s\n", (double) x.size() / rate, secondsSince (t));
         out.channels = { y };

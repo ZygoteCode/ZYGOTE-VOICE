@@ -1182,6 +1182,46 @@ TEST_CASE ("Live, in real time, with the real networks", "[.card]")
     }
 }
 
+TEST_CASE ("A whole file with a real voice of RVC", "[.rvcfile]")
+{
+    // ZYGOTE_LIVE = folder of the networks, ZYGOTE_CARD, ZYGOTE_RVC = a .pth, ZYGOTE_INDEX = its index, ZYGOTE_SAYS = a recording, ZYGOTE_OUT = where the result goes, ZYGOTE_SET = "rvcFilePitch=12,..".
+    const auto env = [] (const char* name) { return juce::SystemStats::getEnvironmentVariable (name, {}); };
+    if (env ("ZYGOTE_LIVE").isEmpty())
+        SKIP ("no networks given");
+    networks::LargeStore::setPlaces (juce::File (env ("ZYGOTE_LIVE")), juce::File (ZYGOTE_ORT_LIBRARY));
+    ZygoteVoiceProcessor p;
+    auto& s = p.getLargeStore();
+    s.setCard (env ("ZYGOTE_CARD").getIntValue());
+    REQUIRE (s.addVoice (juce::File (env ("ZYGOTE_RVC"))));
+    while (s.working() >= 0)
+        juce::Thread::sleep (20);
+    INFO (s.voiceProblem());
+    REQUIRE (s.voiceProblem().isEmpty());
+    if (env ("ZYGOTE_INDEX").isNotEmpty())
+        REQUIRE (s.addIndex (s.lastVoice(), juce::File (env ("ZYGOTE_INDEX"))).wasOk());
+    for (const auto& one : juce::StringArray::fromTokens (env ("ZYGOTE_SET"), ",", {}))
+        if (auto* r = p.getValueTreeState().getParameter (one.upToFirstOccurrenceOf ("=", false, false)))
+            r->setValueNotifyingHost (r->convertTo0to1 (one.fromFirstOccurrenceOf ("=", false, false).getFloatValue()));
+    voices::FileRenderer::Order o;
+    o.input = juce::File (env ("ZYGOTE_SAYS"));
+    o.output = juce::File (env ("ZYGOTE_OUT"));
+    o.parameters = p.readSettings();
+    o.setups = p.getNetworks().setups();
+    o.nets = s.setup();
+    const auto v = s.findVoice (s.lastVoice());
+    REQUIRE (v.has_value());
+    CHECK (s.lacking (v, o.parameters.choice (Param::RvcFileEmbedder), (large::PitchEar) o.parameters.choice (Param::RvcFileEar), o.parameters.choice (Param::RvcFileCleanup) == 2).empty());
+    auto r = std::make_shared<voices::FileRenderer::Order::Rvc>();
+    r->voice = s.forEngine (*v, o.parameters.choice (Param::RvcFileEmbedder));
+    r->follow (o.parameters);
+    o.rvc = r;
+    const auto begun = juce::Time::getMillisecondCounterHiRes();
+    const auto done = voices::FileRenderer::render (o, [] (double) { return true; });
+    INFO (done.getErrorMessage());
+    REQUIRE (done.wasOk());
+    std::printf ("%s in %.1f s\n", o.output.getFileName().toRawUTF8(), 0.001 * (juce::Time::getMillisecondCounterHiRes() - begun));
+}
+
 TEST_CASE ("The networks are loaded, laid down and tried, the way everybody does it", "[.install]")
 {
     // ZYGOTE_TO = the folder where they shall lie. ZYGOTE_FROM = "walker=<file>;bigvgan=<file>;..", official files that are at hand; what is not named there is loaded from its page (gigabytes).

@@ -20,7 +20,12 @@ for m in re.finditer(r'^ZV_(FLOAT|CHOICE|BOOL)\s*\((\w+),\s*"(\w+)",\s*"([^"]+)"
 SHORT = dict(sim="similarity", tim="timbre", acc="accent", tex="texture", sta="stability", form="formant", blend="blend", mode="pitchMode", st="transpose", det="pitchDetail", pro="prosody", lock="melodyLock", vib="vibrato",
              emo="emotion", exp="expression", art="articulation", bre="breath", reg="register", mat="material", lane="layerOn", lvl="layerLevel", pan="layerPan", lst="layerPitch", late="layerDelay", mix="mix",
              rest="restoreOn", clean="restore", lost="lost", enh="enhance", same="samePerson", change="convertOn")
-CHOICE = dict(speech="Speech", singing="Singing", auto="Auto", voice="Match Voice", octave="Match Octave", own="As Performed", on="On", off="Off")
+# Voices of RVC: f.. for files, l.. for live.
+for one, of in (("f", "rvcFile"), ("l", "rvc")):
+    SHORT.update({one + k: of + v for k, v in dict(pitch="Pitch", index="Index", env="Envelope", prot="Protect", ear="Ear", tune="Autotune", much="AutotuneAmount", find="Proposed", hz="ProposedHz", body="Formant", tim="Timbre").items()})
+SHORT.update(fclean="rvcFileCleanup", fdb="rvcFileCleanupDb", fhigh="rvcFileHigh", lnear="rvcCrossfade", lpast="rvcExtra", lquiet="rvcSilence", lvoice="rvcVad")
+CHOICE = dict(speech="Speech", singing="Singing", auto="Auto", voice="Match Voice", octave="Match Octave", own="As Performed", on="On", off="Off",
+              rmvpe="RMVPE", fcpe="FCPE", crepe="CREPE", swift="SwiftF0", light="Light", true="True Pitch", fold="Fold")
 
 B = "Needs a voice in Target B; without one it sounds like Target A alone."
 L2 = "The second lane costs as much processor time as the first."
@@ -28,7 +33,47 @@ R = "How close it comes depends on the reference: ten seconds are enough to begi
 OWN = "Give your own voice, recorded on a good day, as the target. It does not remove noise or room."
 DRY = "It removes neither noise nor room: clean those first. The voice change is off."
 N = "For the natural engine: it needs its networks (page FILE) and, live, a graphics card. "  # sets only what that engine follows (LiveNatural::usesForFiles): a build without the light engine shows no others
+RF = "For a voice of RVC or Applio on the FILE page. Speaker ID and Embedder belong to the voice and stay as they are."
+RL = "For a voice of RVC or Applio while you speak or sing: Quality has to be RVC. Chunk Size, Speaker ID and Embedder stay as they are."
 TABLE = {
+"RVC Files": ("", RF, """
+Applio's Defaults | Any recording, and the live voice | What both pages of Applio begin with. |
+Good For Anything | Any recording, voices with an index | Applio's preset of this name: mostly your own loudness, and consonants that do not tear. | fenv=30 fprot=0.33
+Music | Songs | Applio's preset of this name: three quarters of your own loudness. | fenv=25 fprot=0.33
+Low Voice For A High One | A low singer, a high voice | An octave up, and half of your loudness. | fpitch=12 fenv=50 fprot=0.33
+High Voice For A Low One | A high singer, a low voice | An octave down, and half of your loudness. | fpitch=-12 fenv=50 fprot=0.33
+Finds A Low Voice | Speech for a voice around 155 Hz | Looks for the way from your usual pitch to that of the voice by itself, in whole semitones. | ffind=on fhz=155 fprot=0.33
+Finds A High Voice | Speech for a voice around 255 Hz | The same for higher voices. | ffind=on fhz=255 fprot=0.33
+Tuned Lead | Sung takes that are nearly right | Goes six tenths of the way to the nearest note. | ftune=on fmuch=60 fenv=40 fprot=0.33
+Hard Tune | Hooks and effects | All of the way to the nearest note. | ftune=on fmuch=100 fenv=60 fprot=0.33
+Larger Body | From female to male | Moves the resonances of the recording down before the voice says it. | fbody=on ftim=0.8 fpitch=-7 fprot=0.33
+Smaller Body | From male to female | Moves the resonances of the recording up before the voice says it. | fbody=on ftim=1.2 fpitch=7 fprot=0.33
+Noisy Speech | Speech with a noisy room behind it | Cleaned by a network that knows speech, then converted. | fclean=speech fdb=18 fenv=60 fprot=0.33
+Hiss Behind A Song | Songs with steady noise | Takes a little of the noise away, evenly, and leaves held notes alone. | fclean=light fdb=10 fenv=30 fprot=0.33
+Highest Notes | Sopranos, whistle notes | Notes above 1040 Hz come out as high as they were sung. | fhigh=true fenv=40 fprot=0.33
+Highest Notes, Folded | The same for voices that have never learnt them | Such notes come an octave lower instead of breaking. | fhigh=fold fenv=40 fprot=0.33
+Your Loudness | Takes that already sit in a mix | Exactly as loud as the original at every moment. | fenv=0 fprot=0.33
+All Of The Voice | Voices with a good index | All of the way to the sounds of the training: the strongest accent and colour. | findex=100 fprot=0.2
+Few Artefacts | Difficult recordings, small trainings | Leans little on the index and leaves consonants alone. | findex=30 fprot=0.2 fenv=60
+Clean And Dry Song | Studio vocals without effects | CREPE hears the pitch, which likes clean recordings. | fear=crepe fenv=30 fprot=0.33
+"""),
+"RVC Live": ("", RL, """
+Live Talk | Calls, streams, games | As Applio does it, with a little of your own loudness. | lenv=70
+Live Song | Singing | Held notes and breath pass the gate, RMVPE hears the pitch, and most of the loudness is yours. | lear=rmvpe lvoice=off lquiet=-70 lenv=40
+As Soon As Possible | Talking to people who hear you live | Hears only two hundredths of a second ahead: thirty milliseconds earlier, a little rougher. | lnear=20
+As In A File | Recording with the live voice | Hears further ahead and further back: later, and nearer to what the FILE page gives. | lnear=120 lpast=4 lear=rmvpe
+Live, An Octave Up | A low voice that speaks as a high one | Twelve semitones up. | lpitch=12
+Live, An Octave Down | A high voice that speaks as a low one | Twelve semitones down. | lpitch=-12
+Live, Finds A Low Voice | Voices around 155 Hz | Finds the way from your usual pitch to that of the voice while you speak. | lfind=on lhz=155
+Live, Finds A High Voice | Voices around 255 Hz | The same for higher voices. | lfind=on lhz=255
+Live Tuned | Singing on a stage | Six tenths of the way to the nearest note. | ltune=on lmuch=60 lvoice=off lenv=50
+Live Hard Tune | The effect | All of the way to the nearest note. | ltune=on lmuch=100 lvoice=off lenv=70
+Live With Index | Voices with an index, fast computers | Half of the way to the sounds of the training: more of its accent, a little more work. | lindex=50
+Live, Your Loudness | Expressive speech | As loud as you are, half a second at a time. | lenv=0
+Live, Larger Body | From female to male | Resonances down and seven semitones lower. | lbody=on ltim=0.8 lpitch=-7
+Live, Smaller Body | From male to female | Resonances up and seven semitones higher. | lbody=on ltim=1.2 lpitch=7
+Live In A Noisy Room | Keyboards, fans, other people | Only what is louder than -45 dB and sounds like a voice comes through. | lquiet=-45 lenv=80
+"""),
 "Natural Speech": ("mat=speech", N + R, """
 Straight Reading | Audiobooks, courses, documentaries | Goes to the usual pitch of the voice. Your accents stay, a little softer; in files half of what excitement adds to your pitch stays. | exp=80 emo=50
 Actor | Scenes and characters | Your accents and a little more of them, and all of the height to which a mood lifts you. | exp=125

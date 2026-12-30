@@ -71,8 +71,9 @@ public:
     [[nodiscard]] static std::unique_ptr<const RvcIndex> read (const std::filesystem::path& file, int width, std::string& error);
     /** share of the way to the mean of the eight nearest neighbours, each by the inverse square of its squared distance. The neighbours are looked for as faiss does it: in the lists whose middles are nearest. */
     void lean (float* x, float share) const;
-    /** The same for `count` rows at once, with the neighbours that really are the nearest of all. For the live engine, as Applio does it there. */
-    void leanAll (float* x, int count, float share) const;
+    /** The same for `count` rows at once that follow each other in time, with the neighbours that are the nearest of all, as Applio's live engine has it. whole: really everybody is looked at, where otherwise lists that lie
+        far off are left out. */
+    void leanAll (float* x, int count, float share, bool whole = false) const;
     [[nodiscard]] std::size_t size() const noexcept { return vectors.size() / width; }
 
 private:

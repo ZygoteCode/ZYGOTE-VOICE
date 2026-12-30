@@ -2,6 +2,7 @@
 #include "Large/Rvc/RvcLive.h"
 #include "Large/Rvc/RvcTools.h"
 #include "Large/Rvc/Vad.h"
+#include "Large/Signal.h"
 #include "Support/Echo.h"
 #include "Support/Signals.h"
 
@@ -152,12 +153,27 @@ TEST_CASE ("Rumble goes and the voice stays, and resonances move the right way",
     shift.whole (wide, 1.0, 1.3);
     shift.whole (narrow, 1.0, 0.75);
     REQUIRE (wide.size() == same.size());
-    const double usual = middle (same), up = middle (narrow), down = middle (wide);
-    INFO (usual << " Hz; timbre 0.75: " << up << ", 1.3: " << down);
-    CHECK (up != usual);
-    CHECK ((up - usual) * (down - usual) < 0.0); // the two go opposite ways
-    CHECK (std::abs (up - usual) > 50.0);
-    CHECK (std::abs (down - usual) > 50.0);
+    const double usual = middle (same), below = middle (narrow), above = middle (wide);
+    INFO (usual << " Hz; timbre 0.75: " << below << ", 1.3: " << above);
+    CHECK (above > usual + 50.0); // a smaller body
+    CHECK (below < usual - 50.0);
+}
+
+TEST_CASE ("The quick resampler says what the other one says", "[rvc]")
+{
+    std::vector<float> x (44100);
+    for (std::size_t i = 0; i < x.size(); ++i)
+        x[i] = (float) (0.4 * std::sin (0.031 * (double) i) + 0.2 * std::sin (0.6 * (double) i + 1.0));
+    for (const auto& [from, to] : { std::pair { 44100.0, 16000.0 }, std::pair { 48000.0, 44100.0 }, std::pair { 16000.0, 32000.0 }, std::pair { 40000.0, 96000.0 }, std::pair { 44100.0, 44100.0 }, std::pair { 47999.3, 44100.0 } })
+    {
+        const auto a = resample (x, from, to), b = resampleQuickly (x, from, to);
+        REQUIRE (a.size() == b.size());
+        double worst = 0.0;
+        for (std::size_t i = 0; i < a.size(); ++i)
+            worst = std::max (worst, (double) std::abs (a[i] - b[i]));
+        INFO (from << " to " << to);
+        CHECK (worst < 2.0e-6);
+    }
 }
 
 TEST_CASE ("The gate knows a voice from a quiet room, whatever the size of the pieces", "[rvc]")

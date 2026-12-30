@@ -18,6 +18,8 @@ public:
     void refresh();
     bool isInterestedInFileDrag (const juce::StringArray& files) override;
     void filesDropped (const juce::StringArray& files, int, int) override;
+    /** Those for files, or those for live. */
+    void showSettings (bool files);
     /** Somebody wants to convert files with the voice. */
     std::function<void()> onFiles;
 
@@ -25,7 +27,6 @@ private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
     void listVoices();
     void listNetworks();
-    void showSettings (bool files);
     void add (const juce::File& f);
     void setAll (bool files, bool toDefaults);
     [[nodiscard]] std::vector<int> lacking() const;

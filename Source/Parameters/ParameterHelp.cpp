@@ -72,7 +72,7 @@ const char* helpFor (voice::Param p) noexcept
         case Param::RvcQuefrency:
         case Param::RvcFileQuefrency: return "Up to where the shape of a spectrum counts as resonance, in milliseconds. 1 is usual.";
         case Param::RvcTimbre:
-        case Param::RvcFileTimbre: return "How far the resonances move. 1: not at all. Above: a larger body. Below: a smaller one. Usual from female to male 0.8, the other way 1.2.";
+        case Param::RvcFileTimbre: return "How far the resonances move. 1: not at all. Above: up, as in a smaller body. Below: down, as in a larger one. Usual from female to male 0.8, the other way 1.2.";
         case Param::RvcChunk: return "How much is said at a time. The shorter, the sooner it comes and the harder the card works. Auto: the shortest that this computer holds. The latency is reported to the host.";
         case Param::RvcCrossfade: return "How much is heard ahead of what is said, and what two chunks have in common. It is a part of the latency. Less: sooner. More: nearer to what a whole file would sound like.";
         case Param::RvcExtra: return "How much of what you have said before is heard again with every chunk. More: surer, and more work.";

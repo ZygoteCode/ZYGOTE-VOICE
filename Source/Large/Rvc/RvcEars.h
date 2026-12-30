@@ -29,8 +29,22 @@ enum class HighNotes
     Fold  // half of it where it was wrong, for voices that have never learnt higher ones
 };
 
-/** The pitch of a whole recording at 16 kHz: a value for every 160 samples, 0 where nobody sings, as Applio finds it: windows of ten seconds with one second of what is around them, and what lies between them is told only once. */
-[[nodiscard]] bool pitchOf (LargeNets& nets, PitchEar ear, const std::vector<float>& x, HighNotes high, double ceiling, std::vector<double>& hz, const Progress& progress, std::string& error);
+/** The pitch of whole recordings at 16 kHz: a value for every 160 samples, 0 where nobody sings, as Applio finds it: windows of ten seconds with one second of what is around them, and what lies between them is told only once.
+    The networks stay open as long as this lives. */
+class WholePitch
+{
+public:
+    /** seconds: about as long as the recordings are. FCPE and SwiftF0 are small enough for the processor; RMVPE hears the whole windows of a long recording on the card, and odd ones on the processor, which takes any length: a card has
+        to plan for each of them, and that takes longer than all of the hearing. */
+    [[nodiscard]] static std::unique_ptr<WholePitch> open (const LargeNets::Setup& setup, PitchEar ear, double seconds, std::string& error);
+    [[nodiscard]] PitchEar which() const noexcept { return ear; }
+    [[nodiscard]] bool isForLong() const noexcept { return whole != nullptr; }
+    [[nodiscard]] bool hear (const std::vector<float>& x, HighNotes high, double ceiling, std::vector<double>& hz, const Progress& progress, std::string& error);
+
+private:
+    PitchEar ear = PitchEar::Rmvpe;
+    std::unique_ptr<Network> any, whole;
+};
 
 /** The same while it sounds: always the last moment, of the same length. */
 class LivePitch

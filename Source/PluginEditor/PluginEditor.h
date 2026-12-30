@@ -40,6 +40,8 @@ public:
     /** One refresh of displays and meters (timer; also called by the snapshot tool). */
     void refreshFromProcessor();
     ui::VoiceBrowser& getBrowser() noexcept { return browser; }
+    ui::RvcView& getRvc() noexcept { return rvc; }
+    ui::FileView& getFiles() noexcept { return file; }
 
 private:
     void timerCallback() override { refreshFromProcessor(); }

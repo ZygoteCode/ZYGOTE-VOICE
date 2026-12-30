@@ -239,6 +239,7 @@ RvcView::~RvcView() { store.removeChangeListener (this); }
 void RvcView::showSettings (bool f)
 {
     showsFiles = f;
+    (f ? files : live).setToggleState (true, juce::dontSendNotification);
     for (auto& c : cells)
         c.control->setVisible (c.forFiles == f);
     refresh();

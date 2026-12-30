@@ -66,8 +66,8 @@ public:
 
     /** What was said in the last file, once somebody has written it down or looked for it again; whoever takes it gets it once. Not while a file is being worked on. */
     [[nodiscard]] std::shared_ptr<const SpokenText> takeText();
-    /** said: gets the text of the file, when the scribe has been at work. */
-    static juce::Result render (const Order& order, const std::function<bool (double)>& keepGoing, SpokenText* said = nullptr);
+    /** said: gets the text of the file, when the scribe has been at work. shop: where the networks of a voice of RVC stay open for the next file. */
+    static juce::Result render (const Order& order, const std::function<bool (double)>& keepGoing, SpokenText* said = nullptr, std::unique_ptr<large::RvcWorkshop>* shop = nullptr);
     /** What the file says about itself: RIFF INFO and a machine-readable statement (docs/legal/consent_and_provenance.md). */
     [[nodiscard]] static std::unordered_map<juce::String, juce::String> provenance (const Order& order);
 
@@ -77,6 +77,7 @@ private:
     Order job;
     juce::Result result { juce::Result::ok() };
     std::shared_ptr<const SpokenText> spoken;
+    std::unique_ptr<large::RvcWorkshop> workshop;
     std::atomic<double> progress { 0.0 }, cost { 0.0 };
 };
 } // namespace zygote::voices

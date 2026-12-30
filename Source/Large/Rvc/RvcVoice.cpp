@@ -429,7 +429,7 @@ void RvcIndex::lean (float* x, float share) const
     move (x, share, best);
 }
 
-void RvcIndex::leanAll (float* x, int count, float share) const
+void RvcIndex::leanAll (float* x, int count, float share, bool whole) const
 {
     if (share <= 0.0f || count <= 0)
         return;
@@ -441,9 +441,35 @@ void RvcIndex::leanAll (float* x, int count, float share) const
     std::vector<float> own ((std::size_t) count);
     for (int r = 0; r < count; ++r)
         own[(std::size_t) r] = k.dot (x + (std::size_t) r * width, x + (std::size_t) r * width, (int) width);
-    for (std::size_t from = 0; from < size(); from += block)
+    // Of a large index only the lists that lie near to one of the rows: a tenth of all for each, where a neighbour of this row practically always is. The rows are moments of the same sound and want the same lists.
+    const std::size_t lists = first.size() - 1, some = std::max<std::size_t> (16, lists / 10);
+    std::vector<char> wanted (lists, whole || lists <= 2 * some || size() < 3000 ? 1 : 0);
+    if (std::find (wanted.begin(), wanted.end(), 0) != wanted.end())
     {
-        const auto n = std::min (block, size() - from);
+        std::vector<float> near (lists);
+        std::vector<Near> order (lists);
+        for (std::size_t r = 0; r < (std::size_t) count; ++r)
+        {
+            k.multiply (centres.data(), (int) lists, (int) width, (int) width, x + r * width, near.data());
+            for (std::size_t i = 0; i < lists; ++i)
+                order[i] = { middles[i] - 2.0f * near[i], i };
+            std::nth_element (order.begin(), order.begin() + (std::ptrdiff_t) some, order.end());
+            for (std::size_t i = 0; i < some; ++i)
+                wanted[order[i].which] = 1;
+        }
+    }
+    std::vector<std::pair<std::size_t, std::size_t>> parts;
+    for (std::size_t l = 0; l < lists; ++l)
+        if (wanted[l] != 0)
+            for (std::size_t from = first[l]; from < first[l + 1]; from += block)
+            {
+                if (! parts.empty() && parts.back().first + parts.back().second == from && parts.back().second + first[l + 1] - from <= block)
+                    parts.back().second += first[l + 1] - from;
+                else
+                    parts.emplace_back (from, std::min (block, first[l + 1] - from));
+            }
+    for (const auto& [from, n] : parts)
+    {
         for (std::size_t r = 0; r < (std::size_t) count; ++r)
         {
             k.multiply (vectors.data() + from * width, (int) n, (int) width, (int) width, x + r * width, products.data());

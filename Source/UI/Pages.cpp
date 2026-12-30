@@ -679,7 +679,7 @@ void FileView::refresh()
     {
         const juce::File folder (store.option ("outputFolder"));
         const bool set = store.option ("outputFolder").isNotEmpty();
-        place.setButtonText (set ? "IN " + folder.getFileName() : juce::String ("BESIDE IT"));
+        place.setButtonText (set ? "IN " + folder.getFileName() : juce::String ("SAME FOLDER"));
     }
     showButton.setEnabled (output.existsAsFile());
     const auto which = store.engine();

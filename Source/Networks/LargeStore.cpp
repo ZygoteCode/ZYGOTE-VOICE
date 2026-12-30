@@ -702,7 +702,7 @@ juce::Result LargeStore::unpack (const Item& i, const juce::File& official)
     int laid = 0;
     for (std::size_t place = 0; place + 512 <= tar.getSize() && data[place] != 0;) // a header of 512 bytes for every file: its name, at 124 its size in octal digits
     {
-        const auto name = juce::String::fromUTF8 (data + place, 100).upToFirstOccurrenceOf (juce::String::charToString (0), false, false).fromLastOccurrenceOf ("/", false, false);
+        const std::string whole (data + place, data + place + strnlen (data + place, 100)), name = whole.substr (whole.find_last_of ('/') + 1);
         std::uint64_t size = 0;
         for (int k = 0; k < 11; ++k)
             if (const char c = data[place + 124 + (std::size_t) k]; c >= '0' && c <= '7')

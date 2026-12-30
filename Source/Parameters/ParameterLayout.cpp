@@ -48,7 +48,7 @@ String valueText (Param p, float v)
     switch (info.unit)
     {
         case Unit::Percent: return p == Param::LayerPan ? (std::abs (v) < 0.5f ? String ("C") : String (roundToInt (std::abs (v))) + (v < 0.0f ? " L" : " R")) : String (roundToInt (v)) + " %";
-        case Unit::Db: return (v > 0.05f ? "+" : "") + String (std::abs (v) < 0.05f ? 0.0f : v, 1) + " dB";
+        case Unit::Db: return (v > 0.05f && p != Param::RvcFileCleanupDb ? "+" : "") + String (std::abs (v) < 0.05f ? 0.0f : v, 1) + " dB";
         case Unit::Semitones: return sign (v) + String (std::abs (v) < 0.005f ? 0.0f : v, 2) + " st";
         case Unit::Ms: return p == Param::RvcChunk && v < 20.0f ? String ("Auto") : String (v, v < 9.95f ? 1 : 0) + " ms";
         case Unit::Seconds: return String (v, 1) + " s";

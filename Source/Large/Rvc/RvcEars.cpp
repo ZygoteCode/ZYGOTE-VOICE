@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <future>
 #include <limits>
 #include <numeric>
 
@@ -298,72 +299,79 @@ std::vector<double> overFrames (const std::vector<float>& given, const std::vect
     return hz;
 }
 
-bool pitchOf (LargeNets& nets, PitchEar ear, const std::vector<float>& x, HighNotes high, double ceiling, std::vector<double>& hz, const Progress& progress, std::string& error)
+namespace
 {
+constexpr int kBatch = 256;  // moments that CREPE hears at once
+constexpr int kWhole = 1216; // frames of a window of RMVPE with both of its surroundings, filled up
+} // namespace
+
+std::unique_ptr<WholePitch> WholePitch::open (const LargeNets::Setup& setup, PitchEar ear, double seconds, std::string& error)
+{
+    std::unique_ptr<WholePitch> p (new WholePitch);
+    p->ear = ear;
+    auto processor = setup;
+    processor.card = -1;
+    LargeNets here (setup), own (processor);
+    switch (ear)
+    {
+        case PitchEar::Fcpe: p->any = own.open ("fcpe", {}, error); break;
+        case PitchEar::Swift: p->any = own.open (setup.folder / "swiftf0.onnx", {}, error); break;
+        case PitchEar::Crepe: p->any = here.open ("crepe", { { "moments", kBatch } }, error); break;
+        case PitchEar::Rmvpe:
+        {
+            std::future<void> other;
+            std::string trouble; // without the card the processor does it all
+            if (setup.card >= 0 && seconds > 45.0)
+                other = std::async (std::launch::async, [&] { p->whole = here.open ("rmvpe", { { "frames", kWhole } }, trouble); });
+            p->any = own.open ("rmvpe", {}, error);
+            if (other.valid())
+                other.wait();
+            break;
+        }
+    }
+    return p->any != nullptr ? std::move (p) : nullptr;
+}
+
+bool WholePitch::hear (const std::vector<float>& x, HighNotes high, double ceiling, std::vector<double>& hz, const Progress& progress, std::string& error)
+{
+    auto& net = *any;
     const auto frames = (int) (x.size() / kHop) + 1;
     switch (ear)
     {
-        case PitchEar::Fcpe:
-        {
-            // Small enough for the processor, which takes windows of any length: its norm goes over all of a window, so they have to be the same ones.
-            auto setup = nets.where();
-            setup.card = -1;
-            LargeNets own (setup);
-            const auto net = own.open ("fcpe", {}, error);
-            return net != nullptr && inWindows (x, hz, progress, error, [&net] (const std::vector<float>& piece, std::vector<double>& out, std::string& e) {
+        case PitchEar::Fcpe: // its norm goes over all of a window, so they have to be the same ones as there
+            return inWindows (x, hz, progress, error, [&net] (const std::vector<float>& piece, std::vector<double>& out, std::string& e) {
                 const auto mel = melForFcpe (piece);
                 std::vector<Array> y;
-                if (! net->run ({ { { 1, mel.frames, mel.bands }, mel.rows } }, y, e) || ! answersIn (y, (std::size_t) mel.frames * kBins, "FCPE", e))
+                if (! net.run ({ { { 1, mel.frames, mel.bands }, mel.rows } }, y, e) || ! answersIn (y, (std::size_t) mel.frames * kBins, "FCPE", e))
                     return false;
                 out.clear();
                 for (int t = 0; t < mel.frames; ++t)
                     out.push_back (fromFcpe (y[0].data.data() + (std::ptrdiff_t) t * kBins));
                 return true;
             });
-        }
         case PitchEar::Crepe:
-        {
-            const int kBatch = 256;
-            const auto net = nets.open ("crepe", { { "moments", kBatch } }, error);
-            return net != nullptr && inWindows (x, hz, progress, error, [&net, kBatch] (const std::vector<float>& piece, std::vector<double>& out, std::string& e) {
+            return inWindows (x, hz, progress, error, [&net] (const std::vector<float>& piece, std::vector<double>& out, std::string& e) {
                 const int n = (int) (piece.size() / kHop) + 1;
                 std::vector<float> likely;
                 std::vector<Array> in { { { kBatch, kMoment }, std::vector<float> ((std::size_t) kBatch * kMoment) } }, y;
                 for (int from = 0; from < n; from += kBatch)
                 {
                     momentsOf (piece, from, kBatch, in[0].data.data());
-                    if (! net->run (in, y, e) || ! answersIn (y, (std::size_t) kBatch * kBins, "CREPE", e))
+                    if (! net.run (in, y, e) || ! answersIn (y, (std::size_t) kBatch * kBins, "CREPE", e))
                         return false;
                     likely.insert (likely.end(), y[0].data.begin(), y[0].data.begin() + (std::ptrdiff_t) std::min (kBatch, n - from) * kBins);
                 }
                 out = wayThrough (likely, n);
                 return true;
             });
-        }
-        case PitchEar::Swift:
-        {
-            auto setup = nets.where();
-            setup.card = -1;
-            LargeNets own (setup);
-            const auto net = own.open (setup.folder / "swiftf0.onnx", {}, error);
-            return net != nullptr && swiftOn (*net, x, frames, hz, error) && (! progress || progress (1.0) || (error = "Stopped.", false));
-        }
+        case PitchEar::Swift: return swiftOn (net, x, frames, hz, error) && (! progress || progress (1.0) || (error = "Stopped.", false));
         case PitchEar::Rmvpe: break;
     }
-    // Its memory runs through the whole window from both ends, so the window has to be the same one, filled up to a multiple of 32 with its own mirror. A card plans anew for every length: there are three at the most.
-    std::unique_ptr<Network> net;
-    int opened = 0;
-    const auto hear = [&] (const std::vector<float>& sound, std::vector<double>& out, const Progress& p) {
+    // Its memory runs through the whole window from both ends, so the window has to be the same one, filled up to a multiple of 32 with its own mirror.
+    const auto all = [&] (const std::vector<float>& sound, std::vector<double>& out, const Progress& p) {
         return inWindows (sound, out, p, error, [&] (const std::vector<float>& piece, std::vector<double>& some, std::string& e) {
             const auto mel = melForPitch (piece);
             const int n = mel.frames, wide = (n + 31) / 32 * 32;
-            if (net == nullptr || opened != wide)
-            {
-                net.reset();
-                if ((net = nets.open ("rmvpe", { { "frames", wide } }, e)) == nullptr)
-                    return false;
-                opened = wide;
-            }
             Array in { { 1, mel.bands, wide }, std::vector<float> ((std::size_t) mel.bands * (std::size_t) wide) };
             for (int t = 0; t < wide; ++t)
             {
@@ -372,7 +380,7 @@ bool pitchOf (LargeNets& nets, PitchEar ear, const std::vector<float>& x, HighNo
                     in.data[(std::size_t) b * (std::size_t) wide + (std::size_t) t] = mel.rows[(std::size_t) from * (std::size_t) mel.bands + (std::size_t) b];
             }
             std::vector<Array> y;
-            if (! net->run ({ std::move (in) }, y, e) || ! answersIn (y, (std::size_t) wide * kBins, "RMVPE", e))
+            if (! (whole != nullptr && wide == kWhole ? *whole : net).run ({ std::move (in) }, y, e) || ! answersIn (y, (std::size_t) wide * kBins, "RMVPE", e))
                 return false;
             some.clear();
             for (int t = 0; t < n; ++t)
@@ -380,14 +388,14 @@ bool pitchOf (LargeNets& nets, PitchEar ear, const std::vector<float>& x, HighNo
             return true;
         });
     };
-    if (! hear (x, hz, [&] (double p) { return progress == nullptr || progress (high == HighNotes::Off ? p : 0.4 * p); }))
+    if (! all (x, hz, [&] (double p) { return progress == nullptr || progress (high == HighNotes::Off ? p : 0.4 * p); }))
         return false;
     hz.resize ((std::size_t) frames, 0.0);
     if (high == HighNotes::Off)
         return true;
     // The same recording at half speed: what is an octave too high for the network is not any more. Two of its values are one of ours.
     std::vector<double> slow, guide ((std::size_t) frames, 0.0);
-    if (! hear (resample (x, 16000.0, 32000.0), slow, [&] (double p) { return progress == nullptr || progress (0.4 + 0.6 * p); }))
+    if (! all (resampleQuickly (x, 16000.0, 32000.0), slow, [&] (double p) { return progress == nullptr || progress (0.4 + 0.6 * p); }))
         return false;
     for (std::size_t t = 0; t < guide.size(); ++t)
         if (2 * t < slow.size() && slow[2 * t] > 0.0)

@@ -1,8 +1,9 @@
 // zvoice_ui_snapshot - draws the editor off-screen after processing a WAV file, so the interface can be reviewed and documented
 // without a host.
 //
-//   zvoice_ui_snapshot out.png [--in file.wav] [--size WxH] [--scale 1] [--view voices|restore|performance|spectrogram|chain|file|networks]
-//                      [--models folder] [--voice "Name=reference.wav"]... [--form 1] [--large folder] [--card n] [--said "file.wav=word:0.9 .."] [--set key=value]...
+//   zvoice_ui_snapshot out.png [--in file.wav] [--size WxH] [--scale 1] [--view voices|restore|performance|spectrogram|chain|file|rvc|networks]
+//                      [--models folder] [--voice "Name=reference.wav"]... [--form 1] [--large folder] [--card n] [--said "file.wav=word:0.9 .."] [--rvc voice.pth] [--files a.wav;b.wav] [--set key=value]...
+//   --rvc: a voice of RVC, which is added to the folder of the networks. --form 1 with --view rvc: its settings for files. --files: what lies on the page FILE.
 //   --large: the engine for files is the large one, with the networks of this folder. Voices are made in a temporary library; the first one becomes the target. --models: *.zvn files in place of those in the binary.
 
 #include "PluginEditor/PluginEditor.h"
@@ -30,7 +31,7 @@ int main (int argc, char** argv)
     presets::PresetManager::setRootDirectoryOverride (scratch.getChildFile ("Presets"));
     networks::LargeStore::setPlaces (scratch.getChildFile ("Networks"), juce::File (ZYGOTE_ORT_LIBRARY));
     juce::String view ("voices"), in, size ("1300x840");
-    juce::String said;
+    juce::String said, rvc, files;
     int large = 0, card = -2;
     float scale = 1.0f; // points of the picture for one of the page
     bool form = false;
@@ -52,6 +53,8 @@ int main (int argc, char** argv)
         else if (key == "--engine") large = value.getIntValue();
         else if (key == "--card") card = value.getIntValue(); // -1: the processor
         else if (key == "--said") said = value; // recording.wav=word:0.9 word:0.3 ..: what is said in the file, and how sure the scribe is of every word
+        else if (key == "--rvc") rvc = value;
+        else if (key == "--files") files = value;
         else if (key == "--models") models = here.getChildFile (value);
         else if (key == "--voice") make.add (value);
         else if (key == "--set") settings.emplace_back (value.upToFirstOccurrenceOf ("=", false, false), value.fromFirstOccurrenceOf ("=", false, false).getFloatValue());
@@ -74,6 +77,16 @@ int main (int argc, char** argv)
         if (card > -2)
             processor.getLargeStore().setCard (card);
         processor.setNonRealtime (true); // the natural engine is waited for
+        if (rvc.isNotEmpty())
+        {
+            auto& s = processor.getLargeStore();
+            if (s.addVoice (here.getChildFile (rvc)))
+                while (s.working() >= 0)
+                    juce::Thread::sleep (20);
+            if (s.voiceProblem().isNotEmpty())
+                std::fprintf (stderr, "%s\n", s.voiceProblem().toRawUTF8());
+            processor.chooseRvcVoice (s.lastVoice());
+        }
         if (said.isNotEmpty())
         {
             auto& t = processor.getSpokenText();
@@ -131,12 +144,21 @@ int main (int argc, char** argv)
         if (editor == nullptr)
             return 1;
         editor->setSize (size.upToFirstOccurrenceOf ("x", false, true).getIntValue(), size.fromFirstOccurrenceOf ("x", false, true).getIntValue());
-        const char* views[] = { "voices", "restore", "performance", "spectrogram", "chain", "file", "networks" };
+        const char* views[] = { "voices", "restore", "performance", "spectrogram", "chain", "file", "rvc", "networks" };
         for (int i = 0; i < (int) ZygoteVoiceEditor::View::Count; ++i)
             if (view == views[i])
                 editor->showView ((ZygoteVoiceEditor::View) i);
-        if (form)
+        if (form && view == "rvc")
+            editor->getRvc().showSettings (true);
+        else if (form)
             editor->getBrowser().openForm (true);
+        if (files.isNotEmpty())
+        {
+            juce::StringArray all;
+            for (const auto& f : juce::StringArray::fromTokens (files, ";", {}))
+                all.add (here.getChildFile (f).getFullPathName());
+            editor->getFiles().filesDropped (all, 0, 0);
+        }
 
         juce::AudioBuffer<float> buffer (2, block);
         juce::MidiBuffer midi;

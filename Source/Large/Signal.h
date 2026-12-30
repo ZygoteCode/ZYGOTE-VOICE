@@ -11,6 +11,8 @@ namespace zygote::large
 [[nodiscard]] std::vector<float> resample (const std::vector<float>& x, double from, double to, bool sharp = false);
 /** The same as the resampler does it that RVC and Applio use for their recordings (soxr, very high quality): everything up to 0.911 of the lower half rate, nothing from its end on, 175 dB. */
 [[nodiscard]] std::vector<float> resampleAsSoxr (const std::vector<float>& x, double from, double to);
+/** What resample() does, many times as fast between whole numbers of samples in a second; the last bits may be others. */
+[[nodiscard]] std::vector<float> resampleQuickly (const std::vector<float>& x, double from, double to);
 /** The rate that a recording is worked on at: its own from 32 kHz on; one of a telephone or a messenger is raised, so that there is room for what it
     lacks. */
 [[nodiscard]] double workingRate (double rate) noexcept;
